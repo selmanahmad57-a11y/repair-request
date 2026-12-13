@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
     branches: [main]
+  # Lancement manuel (Actions › CI › Run workflow) : sur main, rejoue aussi les migrations de preproduction.
+  workflow_dispatch:
 
 # Une exécution par pull request (ou par branche pour les push).
 # Sur une pull request, un nouveau push annule l'exécution précédente : sa branche Neon
@@ -115,3 +117,49 @@ jobs:
           project_id: ${{ vars.NEON_PROJECT_ID }}
           api_key: ${{ secrets.NEON_API_KEY }}
           branch: ${{ steps.neon.outputs.branch_id }}
+
+  # Après chaque fusion sur main (contrôles et e2e verts) : migrations sur la branche Neon preproduction.
+  # Uniquement les migrations (drizzle-kit migrate) : aucune donnée n'est écrite. Même clé API Neon (limitée au projet),
+  # aucun secret supplémentaire : l'adresse de connexion est obtenue à l'exécution et masquée dans les journaux.
+  migrate-preproduction:
+    name: Migrations sur preproduction
+    needs: [checks, e2e]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      needs.checks.result == 'success' &&
+      (needs.e2e.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    # Une seule migration à la fois, jamais annulée en cours.
+    concurrency:
+      group: neon-preproduction-migrations
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      - name: Adresse de connexion directe de preproduction
+        env:
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+          BRANCH: ${{ vars.NEON_CI_PARENT_BRANCH }}
+          PROJECT: ${{ vars.NEON_PROJECT_ID }}
+        run: |
+          # Garde-fou : jamais la production.
+          if [ "$BRANCH" != "preproduction" ]; then
+            echo "::error::NEON_CI_PARENT_BRANCH doit valoir « preproduction » (valeur actuelle : « $BRANCH »)."
+            exit 1
+          fi
+          url="$(npx --yes neonctl@2 connection-string "$BRANCH" --project-id "$PROJECT" --api-key "$NEON_API_KEY")"
+          case "$url" in
+            postgres*://*) ;;
+            *) echo "::error::Adresse de connexion introuvable pour la branche $BRANCH."; exit 1 ;;
+          esac
+          echo "::add-mask::$url"
+          echo "DATABASE_URL_UNPOOLED=$url" >> "$GITHUB_ENV"
+
+      - name: Appliquer les migrations
+        run: pnpm db:migrate
