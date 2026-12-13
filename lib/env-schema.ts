@@ -49,6 +49,13 @@ export const serverEnvSchema = z
     PLATE_ENCRYPTION_KEY_ID: keyId,
     // Anciennes clés, après une rotation : « id:clé,id:clé » (facultatif).
     PLATE_ENCRYPTION_PREVIOUS_KEYS: previousPlateKeys,
+    // En-tête HTTP qui porte l'adresse IP réelle du client, écrasé par l'hébergeur (ex. « x-forwarded-for »,
+    // « x-real-ip », « cf-connecting-ip »). Dépend de l'hébergeur : voir le cahier des charges, §12.
+    CLIENT_IP_HEADER: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .regex(/^[a-z0-9-]+$/, "nom d'en-tête HTTP invalide (lettres, chiffres et « - »)"),
     // Secret du hachage (HMAC) des adresses IP pour la limite de création de demandes : l'IP n'est jamais stockée en clair.
     RATE_LIMIT_IP_SECRET: z.base64().refine((value) => Buffer.from(value, "base64").length >= PLATE_KEY_BYTES, {
       message: "RATE_LIMIT_IP_SECRET doit faire au moins 32 octets (openssl rand -base64 32).",

@@ -6,6 +6,7 @@ const SECRETS = {
   PLATE_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
   PLATE_ENCRYPTION_KEY_ID: "k1",
   RATE_LIMIT_IP_SECRET: randomBytes(32).toString("base64"),
+  CLIENT_IP_HEADER: "x-forwarded-for",
 };
 
 describe("serverEnvSchema", () => {
@@ -27,6 +28,20 @@ describe("serverEnvSchema", () => {
 
   it("refuse une variable absente", () => {
     expect(serverEnvSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("CLIENT_IP_HEADER", () => {
+  const env = {
+    DATABASE_URL: "postgresql://u:p@ep-test-123-pooler.eu-central-1.aws.neon.tech/db?sslmode=require",
+    ...SECRETS,
+  };
+  it("est obligatoire et normalisé en minuscules", () => {
+    expect(serverEnvSchema.parse({ ...env, CLIENT_IP_HEADER: " X-Real-IP " }).CLIENT_IP_HEADER).toBe("x-real-ip");
+    expect(serverEnvSchema.safeParse({ ...env, CLIENT_IP_HEADER: undefined }).success).toBe(false);
+  });
+  it("refuse un nom d'en-tête invalide", () => {
+    expect(serverEnvSchema.safeParse({ ...env, CLIENT_IP_HEADER: "x forwarded: for" }).success).toBe(false);
   });
 });
 

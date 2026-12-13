@@ -63,6 +63,8 @@ jobs:
             echo "PLATE_ENCRYPTION_KEY=$key"
             echo "PLATE_ENCRYPTION_KEY_ID=ci"
             echo "RATE_LIMIT_IP_SECRET=$ip_secret"
+            # Les tests e2e simulent l'adresse du client par cet en-tête.
+            echo "CLIENT_IP_HEADER=x-forwarded-for"
           } >> "$GITHUB_ENV"
 
       - name: Date d'expiration de la branche Neon

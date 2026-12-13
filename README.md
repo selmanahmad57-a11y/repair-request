@@ -66,7 +66,7 @@ Changer de clé (rotation), sans perdre les anciennes plaques :
 ### Demande et lien de suivi
 
 - Lien `/<langue>/request/<jeton>` : jeton aléatoire de 256 bits (refusé sous 128 bits) ; en base, seule son empreinte SHA-256. Page servie avec `noindex`, `Referrer-Policy: no-referrer` et `Cache-Control: private, no-store`.
-- Limite de création par adresse IP : `request.create_limit_per_ip` demandes par `request.create_limit_window_minutes`. L'IP n'est stockée qu'en empreinte HMAC (`RATE_LIMIT_IP_SECRET`), purgée à la fin de la fenêtre. L'IP est lue dans `X-Forwarded-For`, que l'hébergeur doit écraser (c'est le cas de Vercel).
+- Limite de création par adresse IP : `request.create_limit_per_ip` demandes par `request.create_limit_window_minutes`. L'IP n'est stockée qu'en empreinte HMAC (`RATE_LIMIT_IP_SECRET`), purgée à la fin de la fenêtre. L'IP est lue dans l'en-tête nommé par `CLIENT_IP_HEADER` (ex. `x-forwarded-for` sur Vercel), qui doit être écrasé par l'hébergeur : hébergeur à choisir, voir le cahier des charges §12.
 
 Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `curation.json`, puis `vehicles:fetch` et `vehicles:import`.
 

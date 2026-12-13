@@ -83,7 +83,7 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
 - Catalogue des véhicules stocké en base, jamais dans le code. Import reproductible depuis Wikidata et ADEME (voir §12) ; les sources et leurs licences sont mentionnées sur la page de choix du véhicule.
 - Fin de F1 : la demande est créée en brouillon ; les étapes suivantes la complètent.
   - Lien de suivi par jeton aléatoire d'au moins 128 bits (256 générés), stocké uniquement sous forme d'empreinte ; page non indexée, sans transmission du lien en Referer.
-  - Nombre de demandes créées par adresse IP limité sur une fenêtre de temps (valeurs en paramètres) ; l'IP n'est conservée que sous forme d'empreinte, le temps de la fenêtre.
+  - Nombre de demandes créées par adresse IP limité sur une fenêtre de temps (valeurs en paramètres) ; l'IP n'est conservée que sous forme d'empreinte, le temps de la fenêtre ; elle est lue dans l'en-tête fixé par l'hébergeur (`CLIENT_IP_HEADER`, voir §12).
 - Le véhicule choisi **filtre le catalogue de pannes** (ex. pas de vidange pour une voiture électrique).
 
 ### F2 — Catalogue de pannes et recherche
@@ -328,4 +328,5 @@ Aucune donnée Google Maps / Places n'est stockée.
   - import reproductible versionné dans `/scripts/vehicles` (`vehicles:fetch` → instantané `snapshot.json` → `vehicles:import`), qui écrit en base et jamais dans le code ; règles de nettoyage dans `curation.json` ;
   - limite connue : Wikidata n'a pas de dates pour la plupart des modèles, la liste contient donc des modèles anciens ; à masquer progressivement via l'administration (F9) et `curation.json`.
   - **Option payante pour plus tard** : cars-data.com (licence d'affichage public) ou Auto-Data.net, pour des motorisations détaillées et des données plus complètes.
+- Hébergeur à choisir avant le lancement (Vercel région Francfort, Scaleway ou Clever Cloud), en vérifiant comment il transmet la vraie adresse IP. Le nom de l'en-tête lu est paramétrable (`CLIENT_IP_HEADER`) ; il doit être un en-tête que l'hébergeur écrase lui-même, sinon la limite par IP peut être contournée.
 - Relecture juridique des conditions d'utilisation.

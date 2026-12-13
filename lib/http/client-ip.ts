@@ -1,10 +1,10 @@
 /**
  * Adresse IP du client, pour la limite de création de demandes.
- * Hypothèse d'hébergement : le proxy de l'hébergeur (ex. Vercel) écrase X-Forwarded-For avec l'IP réelle ;
- * on lit donc la première adresse. Derrière un autre proxy, vérifier qu'il en fait autant.
+ * L'en-tête lu est paramétré par CLIENT_IP_HEADER (variable d'environnement) : il doit être écrasé par
+ * l'hébergeur ou son proxy, sinon un client pourrait choisir sa propre adresse (voir cahier des charges, §12).
+ * Si l'en-tête contient une liste (« client, proxy1, proxy2 »), la première adresse est retenue.
  * Jamais loggée, jamais stockée en clair (voir lib/rate-limit).
  */
-export function clientIp(headers: Headers): string {
-  const forwarded = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || headers.get("x-real-ip")?.trim() || "unknown";
+export function clientIp(headers: Headers, headerName: string): string {
+  return headers.get(headerName)?.split(",")[0]?.trim() || "unknown";
 }
