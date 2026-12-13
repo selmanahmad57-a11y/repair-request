@@ -66,6 +66,9 @@ Plateforme multilingue de demande de réparation automobile. Le cahier des charg
 ### 6. Secrets
 - Jamais de fichier `.env` commité. Fournir `.env.example` à jour, sans valeurs réelles.
 
+### 7. Processus
+- Ne jamais arrêter un processus qu'on n'a pas lancé soi-même. Arrêter uniquement ses propres processus, par leur numéro (PID).
+
 ## Contrôles CI obligatoires avant tout push / merge
 1. `pnpm lint` — ESLint, avec règle interdisant les chaînes en dur dans le JSX
 2. `pnpm typecheck` — `tsc --noEmit`
