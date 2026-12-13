@@ -73,7 +73,9 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
   - transmis tel quel au garage, **non décodé** ;
   - format validé selon le pays (règle en configuration) ;
   - donnée personnelle : visible uniquement par les garages destinataires, supprimée selon la durée de conservation (§9).
-- Catalogue des véhicules stocké en base, jamais dans le code.
+- **Motorisation simplifiée** : énergie obligatoire (essence, diesel, hybride, électrique, GPL), cylindrée et puissance facultatives. Quand des versions précises sont connues (source ADEME), l'automobiliste peut en choisir une, ce qui renseigne cylindrée et puissance.
+- La génération est facultative : choix « Je ne sais pas » possible.
+- Catalogue des véhicules stocké en base, jamais dans le code. Import reproductible depuis Wikidata et ADEME (voir §12) ; les sources et leurs licences sont mentionnées sur la page de choix du véhicule.
 - Le véhicule choisi **filtre le catalogue de pannes** (ex. pas de vidange pour une voiture électrique).
 
 ### F2 — Catalogue de pannes et recherche
@@ -205,7 +207,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `countries` | Pays : code, monnaie, taux de TVA, format de plaque, langue par défaut, actif |
 | `languages` | Langues actives, sens d'écriture (ltr/rtl) |
 | `settings` | Paramètres globaux et par pays (délais, plafonds, nombre de garages max…) |
-| `vehicle_makes`, `vehicle_models`, `vehicle_variants` | Marques, modèles, motorisations (énergie, cylindrée, puissance, années) |
+| `vehicle_makes`, `vehicle_models`, `vehicle_generations`, `vehicle_variants` | Marques, modèles, générations (années), versions connues (énergie, cylindrée, puissance) ; chaque ligne garde sa source et son identifiant externe |
+| `data_sources` | Sources des données externes : licence, adresse, date de mise à jour (mention obligatoire) |
 | `repair_systems`, `repair_items`, `symptoms` | Catalogue à 3 niveaux |
 | `symptom_items` | Liens symptôme → pièces probables |
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
@@ -308,5 +311,10 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Fournisseur SMS et coût par message.
 - Stockage objet UE pour les photos et l'audio.
 - Région UE du projet Neon et extensions disponibles.
-- Liste initiale des véhicules (source et licence).
+- ~~Liste initiale des véhicules (source et licence).~~ **Décidé (décembre 2026)** :
+  - **Wikidata** (CC0) pour les marques, modèles et générations, limité aux 40 marques les plus vendues en France (rangs 1 à 20 : immatriculations 2025, PFA ; rangs 21 à 40 : complément à valider) ;
+  - **ADEME Car Labelling** (Licence Ouverte v2.0, Etalab) en complément pour les versions des modèles récents, avec mention de la source et de la date de mise à jour ;
+  - import reproductible versionné dans `/scripts/vehicles` (`vehicles:fetch` → instantané `snapshot.json` → `vehicles:import`), qui écrit en base et jamais dans le code ; règles de nettoyage dans `curation.json` ;
+  - limite connue : Wikidata n'a pas de dates pour la plupart des modèles, la liste contient donc des modèles anciens ; à masquer progressivement via l'administration (F9) et `curation.json`.
+  - **Option payante pour plus tard** : cars-data.com (licence d'affichage public) ou Auto-Data.net, pour des motorisations détaillées et des données plus complètes.
 - Relecture juridique des conditions d'utilisation.

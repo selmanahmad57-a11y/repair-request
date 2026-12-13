@@ -12,6 +12,7 @@ pnpm install
 cp .env.example .env.local   # renseigner les URL Neon (pooler + directe)
 pnpm db:migrate              # applique /drizzle (extensions pg_trgm, unaccent, tables de configuration)
 pnpm db:seed                 # langues, pays, paramètres (scripts/seed/data/*.json)
+pnpm vehicles:import         # référentiel véhicules (scripts/vehicles/snapshot.json)
 pnpm dev                     # http://localhost:3000
 ```
 
@@ -30,6 +31,24 @@ pnpm test:e2e    # parcours Playwright (nécessite une base Neon migrée et seed
 | `pnpm db:check` | Migrations cohérentes et aucun changement de schéma sans migration |
 
 Exception justifiée à `hardcode:check` : commentaire `// hardcode-ok: raison` sur la ligne concernée.
+
+## Référentiel véhicules (F1)
+
+Sources : **Wikidata** (CC0) pour marques, modèles et générations ; **ADEME Car Labelling** (Licence Ouverte v2.0) pour les versions des modèles récents. Les données sont en base, jamais dans le code.
+
+```sh
+pnpm vehicles:fetch    # interroge Wikidata et l'ADEME → scripts/vehicles/snapshot.json (à commiter)
+pnpm vehicles:import   # charge l'instantané en base (idempotent ; les lignes disparues sont désactivées)
+```
+
+| Fichier | Rôle |
+|---|---|
+| `scripts/vehicles/brands.json` | Les 40 marques importées, leurs identifiants Wikidata et noms ADEME |
+| `scripts/vehicles/curation.json` | Règles de nettoyage (motifs exclus, exclusions par marque) |
+| `scripts/vehicles/config.json` | Année minimale, adresses des sources, correspondance des énergies ADEME |
+| `scripts/vehicles/snapshot.json` | Instantané versionné : la CI et les tests l'importent sans appeler Wikidata |
+
+Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `curation.json`, puis `vehicles:fetch` et `vehicles:import`.
 
 ## Configuration
 

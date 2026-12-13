@@ -1,0 +1,37 @@
+{
+  "_doc": "Paramètres de l'import du référentiel véhicules (scripts/vehicles). Données, pas de code applicatif.",
+  "minYear": 1990,
+  "wikidata": {
+    "sparqlEndpoint": "https://query.wikidata.org/sparql",
+    "userAgent": "repair-request-vehicle-import/0.1",
+    "delayMs": 1500,
+    "maxRetries": 5,
+    "source": {
+      "name": "Wikidata",
+      "license": "CC0 1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "url": "https://www.wikidata.org"
+    }
+  },
+  "ademe": {
+    "csvUrl": "https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/raw",
+    "metadataUrl": "https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling",
+    "source": {
+      "name": "ADEME — Car Labelling",
+      "license": "Licence Ouverte v2.0 (Etalab)",
+      "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence",
+      "url": "https://www.data.gouv.fr/datasets/ademe-car-labelling"
+    },
+    "energyMap": {
+      "ESSENCE": "petrol",
+      "SUPERETHANOL": "petrol",
+      "GAZOLE": "diesel",
+      "ESS+ELEC HNR": "hybrid",
+      "GAZ+ELEC HNR": "hybrid",
+      "ELEC+ESSENC HR": "hybrid",
+      "ELEC+GAZOLE HR": "hybrid",
+      "ELECTRIC": "electric",
+      "ESS+G.P.L.": "lpg"
+    }
+  }
+}

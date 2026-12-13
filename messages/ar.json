@@ -17,11 +17,47 @@
       "vehicle": "حدِّد سيارتك",
       "problem": "ابحث عن العطل أو صِفه: نصًا أو صوتًا أو صورة",
       "quote": "احصل على سعر ثابت، ومعلومات توفر القطع، وموعد"
-    }
+    },
+    "cta": "ابدأ طلبي"
   },
   "NotFound": {
     "title": "الصفحة غير موجودة",
     "body": "الصفحة التي تبحث عنها غير موجودة.",
     "backHome": "العودة إلى الصفحة الرئيسية"
+  },
+  "Vehicle": {
+    "metaTitle": "سيارتك",
+    "title": "ما هي سيارتك؟",
+    "intro": "اختر العلامة والطراز ونوع الوقود. باقي المعلومات اختيارية.",
+    "legend": "سيارتك",
+    "make": "العلامة التجارية",
+    "model": "الطراز",
+    "generation": "الجيل",
+    "generationHint": "غالبًا ما يُذكر رقم الجيل في البطاقة الرمادية أو في دفتر الصيانة.",
+    "generationUnknown": "لا أعرف",
+    "generationYears": "{name} ({start}–{end})",
+    "generationFrom": "{name} (منذ {start})",
+    "energy": "نوع الوقود",
+    "energies": {
+      "petrol": "بنزين",
+      "diesel": "ديزل",
+      "hybrid": "هجين",
+      "electric": "كهربائي",
+      "lpg": "غاز البترول المسال"
+    },
+    "variant": "النسخة (اختياري)",
+    "variantUnknown": "لا أعرف / أخرى",
+    "displacement": "سعة المحرك بالسنتيمتر المكعب (اختياري)",
+    "power": "القوة بالحصان (اختياري)",
+    "choose": "اختر…",
+    "continue": "متابعة",
+    "summaryTitle": "سيارتك",
+    "change": "تعديل",
+    "noModels": "لا توجد طرازات متاحة لهذه العلامة.",
+    "sourcesTitle": "مصادر بيانات السيارات",
+    "sourceLicense": "الترخيص: {license}",
+    "sourceUpdated": "الترخيص: {license} — تحديث البيانات: {date}",
+    "displacementValue": "{value, number} سم³",
+    "powerKwValue": "{value, number} كيلوواط"
   }
 }

@@ -22,7 +22,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:check": "tsx scripts/db-check.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm i18n:check && pnpm hardcode:check && pnpm db:check && pnpm build"
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm i18n:check && pnpm hardcode:check && pnpm db:check && pnpm build",
+    "vehicles:fetch": "tsx scripts/vehicles/fetch.ts",
+    "vehicles:import": "tsx scripts/vehicles/import.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
