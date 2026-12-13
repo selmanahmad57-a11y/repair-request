@@ -16,14 +16,13 @@ export function sql() {
 
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
-/**
- * Adresse IP de documentation (RFC 5737) propre au test, dans l'en-tête paramétré (CLIENT_IP_HEADER) :
- * la limite par IP ne dépend pas des autres tests.
- */
+// En-tête lu par l'application pour l'IP du client : CLIENT_IP_HEADER s'il est défini (voir PR « en-tête de
+// l'adresse IP paramétrable »), sinon x-forwarded-for, l'en-tête lu par défaut.
+const CLIENT_IP_HEADER = process.env.CLIENT_IP_HEADER ?? "x-forwarded-for";
+
+/** Adresse IP de documentation (RFC 5737) propre au test : la limite par IP ne dépend pas des autres tests. */
 export async function useOwnIp(page: Page) {
-  const header = process.env.CLIENT_IP_HEADER;
-  if (!header) throw new Error("CLIENT_IP_HEADER manquante pour les tests e2e");
-  await page.setExtraHTTPHeaders({ [header]: `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
+  await page.setExtraHTTPHeaders({ [CLIENT_IP_HEADER]: `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
 }
 
 /** Demandes créées par les tests d'un fichier, supprimées à la fin (cleanupRequests). */
