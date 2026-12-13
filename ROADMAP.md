@@ -1,0 +1,86 @@
+# Roadmap par semaine — Première version (MVP)
+
+Hypothèse : développeur seul, **environ 15 h par semaine**. À temps plein, compter environ 2,5 fois plus vite (≈ 9 à 10 semaines jusqu'au lancement).
+Référence : `CAHIER_DES_CHARGES.md` (sections F1 à F10).
+
+Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — Décision finale : fin août 2027.
+
+---
+
+## Phase 0 — Socle (semaines 1-2)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S1** | 4 janv. | Vérifier la marque (INPI, EUIPO) et acheter les domaines (.com, .fr). Créer le dépôt `repair-request`. Mettre en place la CI complète (lint, typecheck, tests, `i18n:check`, `hardcode:check`, `db:check`, build). Créer le projet Neon en région UE, branches production / préproduction. | CI verte sur un projet vide ; domaine acheté |
+| **S2** | 11 janv. | Schéma Drizzle de base (`countries`, `languages`, `settings`) + migrations, extensions `pg_trgm` et `unaccent`. Lecture de la configuration (`/lib/config`). next-intl en français, anglais, arabe, portugais, avec affichage RTL. Mise en page accessible. | Page d'accueil dans les 4 langues, arabe de droite à gauche |
+
+## Phase 1 — Véhicule et catalogue (semaines 3-7)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S3** | 18 janv. | **F1** Tables véhicules (marques, modèles, motorisations), choix de la source de données, import initial. Sélection en cascade. | Choisir « Renault › Clio IV › 1.5 dCi » |
+| **S4** | 25 janv. | **F1** Barre de recherche véhicule (« clio 4 diesel »). Champ plaque facultatif, validé selon le pays, chiffré en base. Tests. | Recherche véhicule + plaque enregistrée chiffrée |
+| **S5** | 1er févr. | **F2** Catalogue à 3 niveaux (systèmes, pièces, symptômes), traductions, synonymes, règles de filtrage par véhicule. 100 premières entrées. | Catalogue consultable, filtré pour une voiture électrique |
+| **S6** | 8 févr. | **F2** Recherche intelligente : fautes, accents, synonymes, suggestions dès 2 caractères, recherche par symptôme. Enregistrement des recherches sans résultat. Tests dédiés. | « colecteur dadmision » trouve « collecteur d'admission » |
+| **S7** | 15 févr. | **F2** Catalogue porté à 300 entrées et traduit. Administration minimale du catalogue. **En parallèle : lister 20 garages indépendants d'Angers.** | 300 entrées en 4 langues ; liste de 20 garages |
+
+## Phase 2 — Garages (semaines 8-9)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S8** | 22 févr. | **F8** Inscription garage : SIRET → remplissage automatique (API Recherche d'entreprises), vérification du code NAF (liste autorisée, paramétrée par pays). Connexion par lien e-mail. | Inscription d'un garage test en moins de 5 min |
+| **S9** | 1er mars | **F8** Profil (horaires, prestations, langues parlées, rayon). Page publique gratuite + QR code. | Page publique d'un garage partageable |
+
+## Phase 3 — Description libre par IA (semaines 10-13)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S10** | 8 mars | Choisir les fournisseurs (IA, stockage de fichiers UE, SMS). Interfaces `/lib/ai`, `/lib/storage`, `/lib/notify`. Prompts versionnés dans `/prompts`. | Fournisseurs choisis, interfaces testées avec des faux |
+| **S11** | 15 mars | **F3** Description par texte : détection de langue, propositions du catalogue, fiche garage en français, estimation indicative, validation Zod, mode dégradé. | Une description en arabe donne une fiche garage en français |
+| **S12** | 22 mars | **F3** Voix (transcription, 60 s max) et photos (3 max). Messages d'alerte pour freinage, direction et pneus. | Message vocal + photo → fiche garage |
+| **S13** | 29 mars | **F3** Jeu de test de 100 descriptions, mesure de la qualité, plafonds de coût par demande et par jour. | Rapport de qualité ; coût moyen par demande |
+
+> **🚦 Porte de décision S13 :** au moins **5 garages engagés**. Sinon, mettre le développement en pause et démarcher avant de coder la mise en relation.
+
+## Phase 4 — Mise en relation (semaines 14-17)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S14** | 5 avril | **F4** Parcours complet automobiliste : véhicule → panne → ville ou géolocalisation → choix de 1 à 3 garages → contact → lien de suivi. Statuts et expiration. | Une demande complète envoyée à un garage test |
+| **S15** | 12 avril | **F5** Réponse garage : prix ferme, pièces (disponibles, à commander, délai), 1 à 3 créneaux, refus avec motif. Règle anti-annulation. | Le garage répond, l'automobiliste voit la réponse traduite |
+| **S16** | 19 avril | **F6** Confirmation du rendez-vous, annulations, rappel la veille. **F7** Notifications e-mail et SMS dans la langue de chacun. | Parcours de bout en bout avec notifications |
+| **S17** | 26 avril | **F9** Administration : validation des garages, recherches sans résultat, tableau des indicateurs. | Tableau de bord avec les indicateurs du §10 |
+
+## Phase 5 — Qualité, conformité, bêta (semaines 18-21)
+
+| Semaine | Dates | Objectifs | Livrable vérifiable |
+|---|---|---|---|
+| **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité). Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants). | Audit accessibilité et RGPD passé |
+| **S19** | 10 mai | Tests e2e complets, performance sur mobile 4G. Conditions d'utilisation envoyées au juriste. **📣 Début des réseaux sociaux** : vidéo de démonstration. | CI e2e verte ; première vidéo publiée |
+| **S20** | 17 mai | **Bêta privée** : 5 garages et 10 à 20 automobilistes. Corrections. 📣 Publications + lien « Prévenez-moi au lancement ». | 20 vraies demandes traitées en bêta |
+| **S21** | 24 mai | Corrections de la bêta, catalogue enrichi avec les recherches sans résultat. Inscription sur place de garages, objectif 10. 📣 Publications. | 10 garages inscrits ; CGU validées |
+
+## Phase 6 — Lancement et suivi (semaine 22 et suivantes)
+
+| Semaine | Dates | Objectifs |
+|---|---|---|
+| **S22** | 31 mai | **🚀 Lancement à Angers.** E-mail à tous les inscrits, publications, groupes Facebook locaux. |
+| **S23 à S34** | juin → août | Suivi chaque semaine : garages actifs, demandes, délai de réponse, rendez-vous, annulations, coûts. Une amélioration par semaine, choisie d'après les indicateurs. |
+| **Fin août** | — | **🚦 Décision finale** (voir ci-dessous). |
+
+---
+
+## Portes de décision
+
+| Moment | Condition | Si non atteinte |
+|---|---|---|
+| S13 | ≥ 5 garages engagés | Pause du développement, démarchage |
+| S20 | Bêta : ≥ 20 demandes traitées sans blocage | Prolonger la bêta de 1 à 2 semaines |
+| Fin août | **Feu vert** : ≥ 10 garages actifs et ≥ 30 % des demandes avec un devis en moins de 24 h | **Arrêt** si < 5 garages actifs ou < 30 demandes au total |
+
+## Après le feu vert (hors MVP)
+1. Autres villes en France, une par une
+2. Paiement en ligne, avis clients
+3. Invitation automatique des garages non inscrits
+4. Décodage de plaque via un fournisseur agréé
+5. International : Belgique → Maroc → Côte d'Ivoire et Sénégal

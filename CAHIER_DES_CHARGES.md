@@ -1,0 +1,312 @@
+# Cahier des charges — Première version (MVP)
+
+> Plateforme multilingue de demande de réparation automobile.
+> L'automobiliste décrit sa panne avec ses mots, dans sa langue ; le garage reçoit une fiche claire et répond avec un prix ferme.
+
+Version : 0.1 — décembre 2026
+Ville de lancement : Angers (France). Architecture prête pour plusieurs pays, activité lancée pays par pays.
+
+---
+
+## 1. Objectif de la première version
+
+Faire **une seule chose parfaitement** :
+
+> Un automobiliste identifie son véhicule, trouve ou décrit sa panne (liste, texte, voix ou photo, dans sa langue), et un garage indépendant reçoit une fiche claire dans sa langue, puis répond avec un **prix ferme**, la **disponibilité des pièces** et un **créneau**.
+
+### Dans le périmètre
+- Identification du véhicule (modèle + plaque facultative)
+- Catalogue de pannes avec recherche intelligente
+- Description libre (texte, voix, photo) analysée par IA
+- Demande de devis envoyée à un ou plusieurs garages
+- Réponse du garage : prix ferme, pièces disponibles, créneaux
+- Confirmation du rendez-vous
+- Page gratuite pour chaque garage
+- Notifications e-mail et SMS
+- Espace d'administration minimal
+- Interface multilingue
+
+### Hors périmètre (versions suivantes)
+Paiement en ligne, avis clients, application mobile native, rappels d'entretien, invitation automatique des garages non inscrits, décodage automatique de la plaque, lancement dans d'autres pays.
+
+---
+
+## 2. Utilisateurs
+
+| Rôle | Compte | Besoin principal |
+|---|---|---|
+| Automobiliste | Non obligatoire (lien de suivi par e-mail ou SMS) | Se faire comprendre et obtenir un prix ferme sans annulation |
+| Garage | Oui | Recevoir des demandes claires, répondre vite, remplir son planning |
+| Administrateur | Oui | Gérer le catalogue, les garages, voir les recherches sans résultat |
+
+---
+
+## 3. Parcours automobiliste
+
+1. Choisit sa langue (détection automatique du navigateur, modifiable).
+2. Identifie son véhicule (F1).
+3. Cherche sa panne dans le catalogue (F2) **ou** clique « Je ne trouve pas ma panne » (F3).
+4. Indique sa ville ou se géolocalise (avec son accord).
+5. Choisit un ou plusieurs garages proches parmi les inscrits.
+6. Laisse un moyen de contact (e-mail et/ou téléphone) et accepte les conditions.
+7. Reçoit un lien de suivi.
+8. Reçoit les réponses des garages (prix ferme, pièces, créneaux), traduites dans sa langue.
+9. Choisit une réponse et un créneau → rendez-vous confirmé.
+
+## 4. Parcours garage
+
+1. S'inscrit : saisit son **SIRET** → nom, adresse et code d'activité remplis automatiquement (API publique Recherche d'entreprises) ; puis e-mail, téléphone, langue, horaires, prestations proposées, langues parlées et **rayon d'intervention** (voir F8).
+2. Reçoit sa page publique gratuite et son lien/QR code à partager (fiche Google, site, WhatsApp).
+3. Reçoit une demande (e-mail + SMS) avec une fiche claire dans sa langue.
+4. Répond : prix ferme TTC, pièces disponibles (oui / non / délai), 1 à 3 créneaux, commentaire.
+5. Peut refuser une demande avec un motif.
+6. Voit le rendez-vous confirmé.
+
+---
+
+## 5. Fonctionnalités détaillées
+
+### F1 — Identification du véhicule
+- Sélection en cascade : **marque → modèle → génération/année → motorisation** (énergie, cylindrée, puissance).
+- Barre de recherche : « clio 4 diesel » doit proposer les bonnes motorisations.
+- Champ **plaque d'immatriculation facultatif** :
+  - transmis tel quel au garage, **non décodé** ;
+  - format validé selon le pays (règle en configuration) ;
+  - donnée personnelle : visible uniquement par les garages destinataires, supprimée selon la durée de conservation (§9).
+- Catalogue des véhicules stocké en base, jamais dans le code.
+- Le véhicule choisi **filtre le catalogue de pannes** (ex. pas de vidange pour une voiture électrique).
+
+### F2 — Catalogue de pannes et recherche
+**Structure à 3 niveaux :**
+- **Système** : moteur, freinage, embrayage/transmission, direction/suspension, échappement, électricité, climatisation, carrosserie/vitrage, entretien…
+- **Pièce / prestation** : collecteur d'admission, vanne EGR, alternateur, vidange + 3 filtres…
+- **Symptôme** : bruit au freinage, fumée noire, voyant moteur, la voiture tire à gauche…
+
+Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoie vers les pièces probables.
+
+**Barre de recherche :**
+- tolérance aux fautes (« colecteur dadmision » → collecteur d'admission) ;
+- insensible aux accents et à la casse ;
+- synonymes (« pipe d'admission » = « collecteur d'admission ») ;
+- suggestions dès 2 caractères ;
+- recherche dans la langue de l'utilisateur ;
+- résultats filtrés selon le véhicule (énergie, boîte, etc.).
+
+**Recherches sans résultat :** chaque recherche sans résultat est enregistrée (texte, langue, véhicule, date) et visible dans l'administration pour enrichir le catalogue.
+
+**Catalogue initial :** 300 à 500 entrées courantes, construites manuellement (TecDoc est sous licence payante, à envisager plus tard).
+
+### F3 — « Je ne trouve pas ma panne » : description libre
+- Saisie par **texte**, **message vocal** (60 s max) ou **photos** (3 max) ; combinables.
+- Dans n'importe quelle langue supportée.
+- L'IA :
+  1. transcrit la voix ;
+  2. détecte la langue ;
+  3. propose 1 à 3 entrées du catalogue les plus proches (avec score de confiance) ;
+  4. produit une **fiche garage** structurée dans la langue du garage : symptômes, contexte (depuis quand, à chaud/froid, bruit…), pièces probables, urgence estimée ;
+  5. produit pour l'automobiliste une **cause probable** et une **fourchette de prix indicative**.
+- L'automobiliste valide ou corrige la proposition avant envoi.
+- Si la confiance est faible : la demande part quand même, avec la description originale + traduction, marquée « à préciser ».
+
+**Garde-fous obligatoires :**
+- tout résultat IA est affiché comme **« estimation indicative »**, jamais comme un diagnostic ;
+- le **prix ferme vient toujours du garage** ;
+- pour les systèmes de sécurité (freinage, direction, pneus), message d'alerte : « ne roulez pas si… » ;
+- la description originale est toujours conservée et transmise au garage à côté de la traduction ;
+- coût IA plafonné par demande (paramètre).
+
+### F4 — Demande de devis
+- Contenu : véhicule, plaque (si fournie), panne(s) catalogue et/ou fiche IA, photos, description originale + traduction, ville, disponibilités souhaitées, contact.
+- Envoi à **1 à 3 garages** choisis (nombre maximal en paramètre).
+- **Garages proposés** : garages validés et actifs dont le **rayon d'intervention couvre la position du client** (distance calculée depuis les coordonnées GPS du garage) et qui proposent au moins une des prestations demandées ; tri par distance. Les garages parlant la langue du client sont signalés.
+- Statuts : `brouillon` → `envoyée` → `répondue` → `acceptée` → `rdv_confirmé` / `annulée` / `expirée`.
+- Expiration automatique si aucune réponse après un délai (paramètre, ex. 48 h).
+
+### F5 — Réponse du garage
+- Prix ferme TTC (et HT selon le pays), décomposition facultative pièces / main-d'œuvre.
+- Pièces : disponibles / à commander (délai en jours) / indisponibles.
+- 1 à 3 créneaux proposés.
+- Commentaire libre (traduit pour l'automobiliste).
+- Refus possible avec motif.
+- **Règle anti-annulation** : un créneau ne peut être proposé que si les pièces sont disponibles ou si le délai de commande est compatible avec la date.
+
+### F6 — Confirmation du rendez-vous
+- L'automobiliste choisit une réponse et un créneau.
+- Confirmation envoyée aux deux parties, rappel la veille (délai en paramètre).
+- Annulation possible des deux côtés avec motif ; les annulations sont comptées par garage (indicateur de fiabilité, non public en V1).
+
+### F7 — Notifications
+- E-mail et SMS, dans la langue de chaque destinataire.
+- Modèles de messages en fichiers de traduction, jamais dans le code.
+- Événements : nouvelle demande, nouvelle réponse, rendez-vous confirmé, rappel, annulation, expiration.
+
+### F8 — Inscription et page gratuite du garage
+
+**Inscription (objectif : moins de 5 minutes)**
+- Saisie du **SIRET** → appel à l'API publique Recherche d'entreprises → remplissage automatique du nom, de l'adresse et du code d'activité (NAF).
+- Contrôles automatiques :
+  - établissement **actif** ;
+  - code NAF dans la liste autorisée (paramètre par pays ; en France : `45.20A` entretien et réparation de véhicules automobiles légers, `45.20B` autres véhicules).
+- Si les deux contrôles passent → garage **validé automatiquement**. Sinon → statut `à_vérifier`, validation manuelle dans l'administration (F9).
+- Connexion par lien envoyé par e-mail (pas de mot de passe).
+- Profil : horaires, prestations (cases à cocher tirées du catalogue F2), langues parlées, **rayon d'intervention en km** (valeur par défaut et maximum en paramètres).
+- Acceptation des conditions, dont : « le devis envoyé engage le garage ».
+- Vérifier avant développement les conditions d'utilisation de l'API (limites de requêtes, données renvoyées).
+
+**Page publique**
+- URL publique : nom, adresse, horaires, prestations, langues parlées.
+- Bouton « Demander un devis » qui ouvre le parcours avec ce garage présélectionné.
+- QR code et lien à partager.
+- Le garage peut l'utiliser avec ses propres clients, même sans trafic venant de la plateforme.
+
+### F9 — Administration
+- Gestion du catalogue (pannes, synonymes, traductions) et des véhicules.
+- Liste des recherches sans résultat, avec bouton « ajouter au catalogue ».
+- File des garages au statut `à_vérifier` (SIRET inactif ou code NAF hors liste) : valider ou refuser avec motif. Les garages qui passent les contrôles automatiques de F8 n'y apparaissent pas.
+- Tableau de bord des indicateurs (§10).
+
+### F10 — Multilingue
+- Langues de départ : français, anglais, arabe, portugais (liste en configuration).
+- **Arabe : interface de droite à gauche (RTL)** à prévoir dès le départ.
+- Toutes les chaînes d'interface dans des fichiers de traduction.
+- Catalogue, synonymes et messages traduits en base.
+- Ajouter une langue = ajouter des fichiers et des lignes en base, **sans modifier le code**.
+
+---
+
+## 6. Architecture technique
+
+| Élément | Choix |
+|---|---|
+| Application | Next.js (App Router) + TypeScript strict |
+| Base de données | **Neon** (PostgreSQL serverless), région UE |
+| Accès base | Drizzle ORM + driver serverless Neon |
+| Migrations | drizzle-kit, versionnées dans le dépôt |
+| Recherche | PostgreSQL : extensions `pg_trgm` (fautes) et `unaccent` (accents) + table de synonymes |
+| Traductions | next-intl |
+| Fichiers (photos, audio) | Stockage objet compatible S3 hébergé en UE (Neon ne stocke pas de fichiers) |
+| Authentification garages | Lien magique par e-mail (pas de mot de passe en V1) |
+| E-mail / SMS | Fournisseur UE (ex. Brevo) derrière une interface interne |
+| IA | Fournisseur derrière une interface interne (transcription, traduction, vision, structuration) — remplaçable |
+| Hébergement | Région UE |
+
+**Neon — points à respecter :**
+- utiliser une **branche Neon par environnement** (production, préproduction) et des branches éphémères pour la CI si possible ;
+- activer `pg_trgm` et `unaccent` par migration ;
+- connexions via le pooler pour les fonctions serverless ;
+- vérifier la région UE du projet avant la mise en production.
+
+---
+
+## 7. Modèle de données (aperçu)
+
+| Table | Rôle |
+|---|---|
+| `countries` | Pays : code, monnaie, taux de TVA, format de plaque, langue par défaut, actif |
+| `languages` | Langues actives, sens d'écriture (ltr/rtl) |
+| `settings` | Paramètres globaux et par pays (délais, plafonds, nombre de garages max…) |
+| `vehicle_makes`, `vehicle_models`, `vehicle_variants` | Marques, modèles, motorisations (énergie, cylindrée, puissance, années) |
+| `repair_systems`, `repair_items`, `symptoms` | Catalogue à 3 niveaux |
+| `symptom_items` | Liens symptôme → pièces probables |
+| `catalog_translations` | Libellés traduits (entité, langue, texte) |
+| `catalog_synonyms` | Synonymes par langue |
+| `item_vehicle_rules` | Règles de filtrage (ex. pas de vidange pour électrique) |
+| `garages` | Garage : SIRET, code NAF, date de vérification, adresse, coordonnées GPS, **rayon d'intervention (km)**, langue, pays, statut (`validé`, `à_vérifier`, `refusé`, `suspendu`) |
+| `garage_languages` | Langues parlées dans le garage |
+| `garage_hours`, `garage_services` | Horaires et prestations proposées |
+| `customers` | Automobiliste : contact, langue (minimum de données) |
+| `requests` | Demande : véhicule, plaque (chiffrée), statut, langue, ville, dates |
+| `request_items` | Pannes du catalogue sélectionnées |
+| `request_media` | Photos et audio (références au stockage objet) |
+| `request_ai_analysis` | Transcription, traduction, propositions, confiance, coût, version du prompt |
+| `request_recipients` | Garages destinataires et statut par garage |
+| `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
+| `quote_slots` | Créneaux proposés |
+| `appointments` | Rendez-vous confirmés, annulations, motifs |
+| `search_misses` | Recherches sans résultat |
+| `notifications_log` | Historique des envois |
+| `audit_log` | Actions sensibles (admin, suppression de données) |
+
+Aucune donnée Google Maps / Places n'est stockée.
+
+---
+
+## 8. IA — règles de mise en œuvre
+- Toutes les consignes (prompts) sont **versionnées dans le dépôt** (`/prompts`), jamais écrites en dur dans le code.
+- Chaque analyse enregistre : fournisseur, modèle, version du prompt, coût, durée.
+- Sortie structurée validée par un schéma (Zod) ; en cas d'échec → mode dégradé (description originale + traduction simple).
+- Nom, téléphone et plaque **ne sont jamais envoyés à l'IA**.
+- Plafond de coût par demande et par jour (paramètres).
+- Jeu de test de 100 descriptions réelles anonymisées pour mesurer la qualité avant chaque changement de prompt ou de modèle.
+
+---
+
+## 9. Exigences non fonctionnelles
+
+**RGPD**
+- Minimisation : seulement ce qui sert à la demande.
+- Plaque chiffrée en base, visible uniquement par les garages destinataires.
+- Durées de conservation en paramètres (ex. demandes non abouties : 6 mois ; plaque : supprimée 30 jours après le rendez-vous).
+- Registre des traitements, politique de confidentialité, mentions sur l'usage de l'IA.
+- Hébergement et sous-traitants en UE, ou garanties équivalentes.
+
+**Accessibilité**
+- Objectif WCAG 2.1 niveau AA (RGAA en France).
+- Gros boutons, contrastes suffisants, parcours en peu d'étapes, compatible lecteurs d'écran, saisie vocale.
+
+**Performance**
+- Pages principales utilisables sur mobile 4G ; suggestions de recherche en moins de 300 ms côté serveur.
+
+**Sécurité**
+- Secrets uniquement en variables d'environnement.
+- Limitation du nombre de demandes par contact et par adresse IP.
+- Liens de suivi non devinables et expirants.
+
+**Juridique**
+- Conditions d'utilisation et politique de confidentialité relues par un juriste avant lancement.
+- Mentions claires : la plateforme ne fait ni diagnostic ni réparation ; le devis engage le garage.
+
+---
+
+## 10. Indicateurs et seuils de décision
+
+| Indicateur | Mesure |
+|---|---|
+| Garages actifs | Ont répondu à au moins 1 demande sur 30 jours |
+| Demandes | Nombre par semaine, par langue, par canal (plateforme / page garage) |
+| Taux de réponse | Demandes ayant au moins un devis |
+| Délai de réponse | Médiane entre envoi et premier devis |
+| Taux de rendez-vous | Demandes aboutissant à un rendez-vous |
+| Annulations | Par garage et par motif |
+| Recherches sans résultat | Volume et thèmes |
+| Coût IA et SMS | Par demande |
+
+**Seuils (3 mois après le lancement à Angers) :**
+- **Arrêt** : moins de 5 garages actifs ou moins de 30 demandes.
+- **Feu vert** : au moins 10 garages actifs et au moins 30 % des demandes avec un devis en moins de 24 h.
+
+**Condition avant de coder la mise en relation (F4 à F6) :** au moins 5 garages engagés.
+
+---
+
+## 11. Ordre de développement
+
+1. Socle : dépôt, CI, Neon, migrations, i18n (dont RTL), configuration pays/paramètres.
+2. F1 Identification du véhicule + données de base.
+3. F2 Catalogue et recherche (avec tests de tolérance aux fautes et synonymes).
+4. F8 Page garage + inscription garage.
+5. F3 Description libre IA (texte, puis voix, puis photo).
+6. F4 → F6 Demande, réponse, rendez-vous.
+7. F7 Notifications.
+8. F9 Administration et indicateurs.
+9. Accessibilité, RGPD, relecture juridique, lancement.
+
+---
+
+## 12. Points à valider avant le développement
+- Fournisseur IA (prix, hébergement UE, conditions sur les données).
+- Fournisseur SMS et coût par message.
+- Stockage objet UE pour les photos et l'audio.
+- Région UE du projet Neon et extensions disponibles.
+- Liste initiale des véhicules (source et licence).
+- Relecture juridique des conditions d'utilisation.
