@@ -77,6 +77,7 @@ describe("variables d'environnement des plaques", () => {
     PLATE_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
     PLATE_ENCRYPTION_KEY_ID: "k2",
     RATE_LIMIT_IP_SECRET: randomBytes(32).toString("base64"),
+    CLIENT_IP_HEADER: "x-forwarded-for",
   };
   it("exige une clé de 32 octets et un identifiant", () => {
     expect(serverEnvSchema.safeParse(base).success).toBe(true);

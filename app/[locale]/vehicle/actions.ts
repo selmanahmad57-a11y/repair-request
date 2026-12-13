@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getConfig } from "@/lib/config";
+import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
 import { checkPlate, sealPlate } from "@/lib/plate";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -45,7 +46,7 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
   ]);
   const allowed = await consumeRateLimit(
     { action: "request.create", limit, windowMinutes },
-    clientIp(await headers()),
+    clientIp(await headers(), getServerEnv().CLIENT_IP_HEADER),
   );
   if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes, plate: rawPlate };
 

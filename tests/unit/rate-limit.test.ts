@@ -15,9 +15,19 @@ describe("limite par adresse IP", () => {
     expect(hashSubject("203.0.113.7", randomBytes(32))).not.toBe(hash);
   });
 
-  it("lit l'IP du client (première adresse de X-Forwarded-For)", () => {
-    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }))).toBe("203.0.113.7");
-    expect(clientIp(new Headers({ "x-real-ip": "198.51.100.2" }))).toBe("198.51.100.2");
-    expect(clientIp(new Headers())).toBe("unknown");
+  it("lit l'IP dans l'en-tête paramétré (première adresse d'une liste)", () => {
+    const headers = new Headers({
+      "x-forwarded-for": "203.0.113.7, 10.0.0.1",
+      "x-real-ip": "198.51.100.2",
+      "cf-connecting-ip": "192.0.2.9",
+    });
+    expect(clientIp(headers, "x-forwarded-for")).toBe("203.0.113.7");
+    expect(clientIp(headers, "x-real-ip")).toBe("198.51.100.2");
+    expect(clientIp(headers, "cf-connecting-ip")).toBe("192.0.2.9");
+  });
+
+  it("n'utilise pas un autre en-tête que celui paramétré", () => {
+    expect(clientIp(new Headers({ "x-forwarded-for": "203.0.113.7" }), "x-real-ip")).toBe("unknown");
+    expect(clientIp(new Headers(), "x-forwarded-for")).toBe("unknown");
   });
 });

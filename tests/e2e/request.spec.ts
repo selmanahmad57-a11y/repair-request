@@ -18,9 +18,14 @@ function sql() {
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
-/** Adresse IP de documentation (RFC 5737) propre au test : la limite par IP ne dépend pas des autres tests. */
+/**
+ * Adresse IP de documentation (RFC 5737) propre au test, dans l'en-tête paramétré (CLIENT_IP_HEADER) :
+ * la limite par IP ne dépend pas des autres tests.
+ */
 async function useOwnIp(page: Page) {
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
+  const header = process.env.CLIENT_IP_HEADER;
+  if (!header) throw new Error("CLIENT_IP_HEADER manquante pour les tests e2e");
+  await page.setExtraHTTPHeaders({ [header]: `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
 }
 
 /** Choisit « Renault Clio IV diesel » par la recherche. */
