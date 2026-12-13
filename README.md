@@ -13,6 +13,7 @@ cp .env.example .env.local   # renseigner les URL Neon (pooler + directe) et les
 pnpm db:migrate              # applique /drizzle (extensions pg_trgm, unaccent, tables de configuration)
 pnpm db:seed                 # langues, pays, paramètres, mots d'énergie (scripts/seed/data/*.json)
 pnpm vehicles:import         # référentiel véhicules + index de recherche (scripts/vehicles/snapshot.json)
+pnpm catalog:import          # catalogue de pannes (scripts/catalog/catalog.json)
 pnpm dev                     # http://localhost:3000
 ```
 
@@ -69,6 +70,16 @@ Changer de clé (rotation), sans perdre les anciennes plaques :
 - Limite de création par adresse IP : `request.create_limit_per_ip` demandes par `request.create_limit_window_minutes`. L'IP n'est stockée qu'en empreinte HMAC (`RATE_LIMIT_IP_SECRET`), purgée à la fin de la fenêtre. L'IP est lue dans l'en-tête nommé par `CLIENT_IP_HEADER` (ex. `x-forwarded-for` sur Vercel), qui doit être écrasé par l'hébergeur : hébergeur à choisir, voir le cahier des charges §12.
 
 Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `curation.json`, puis `vehicles:fetch` et `vehicles:import`.
+
+## Catalogue de pannes (F2)
+
+Fichier versionné [scripts/catalog/catalog.json](scripts/catalog/catalog.json), chargé par `pnpm catalog:import` (idempotent : mise à jour par clé, désactivation de ce qui disparaît ; traductions, synonymes, liens et règles remplacés en une transaction).
+
+- `systems`, `items` (pièces / prestations), `symptoms` (avec `items` : pièces probables, de la plus à la moins probable) ;
+- `labels` : un libellé par langue du seed, **toutes obligatoires** ; `synonyms` : par langue (utilisés par la recherche, S6) ;
+- `energies` : énergies auxquelles l'entrée s'applique, en liste ou par groupe nommé de `energyGroups` (`ice` = thermiques…) ; absent = toutes.
+
+La validation (clés uniques, références, langues, énergies) est testée par `pnpm test` ; ajouter une langue impose donc ses libellés dans ce fichier.
 
 ## Configuration
 

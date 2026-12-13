@@ -80,13 +80,28 @@
   "Request": {
     "metaTitle": "Votre demande",
     "title": "Votre demande est commencée",
-    "intro": "Votre véhicule est enregistré. La description de la panne sera la prochaine étape.",
+    "intro": "Votre véhicule est enregistré. Indiquez maintenant la panne.",
     "vehicleTitle": "Véhicule",
     "plate": "Plaque d'immatriculation",
     "plateSaved": "Enregistrée (chiffrée)",
     "plateNone": "Non renseignée",
     "displacement": "Cylindrée",
     "power": "Puissance",
-    "powerHpValue": "{value, number} ch"
+    "powerHpValue": "{value, number} ch",
+    "nextStepTitle": "Étape suivante",
+    "nextStep": "Choisissez un symptôme ou une pièce dans le catalogue adapté à votre véhicule.",
+    "chooseRepair": "Choisir la panne"
+  },
+  "Repair": {
+    "metaTitle": "Votre panne",
+    "title": "Quelle est la panne ?",
+    "intro": "Catalogue adapté à votre véhicule : {vehicle}.",
+    "backToRequest": "Retour à la demande",
+    "bySymptom": "Par symptôme",
+    "bySymptomHint": "Ouvrez un symptôme pour voir les pièces le plus souvent en cause. C'est une indication, pas un diagnostic.",
+    "probableItems": "Pièces ou prestations probables :",
+    "byItem": "Par pièce ou prestation",
+    "systemCount": "{system} ({count, plural, one {# entrée} other {# entrées}})",
+    "filteredFor": "Énergie du véhicule : {energy}. Les pannes qui ne la concernent pas sont masquées."
   }
 }

@@ -106,6 +106,11 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 
 **Catalogue initial :** 300 à 500 entrées courantes, construites manuellement (TecDoc est sous licence payante, à envisager plus tard).
 
+**Données et filtrage (S5) :**
+- Catalogue versionné dans `scripts/catalog/catalog.json` (clés stables, libellés dans toutes les langues actives, synonymes par langue), chargé en base par `pnpm catalog:import` ; jamais dans le code. Première version : 10 systèmes, 63 pièces / prestations, 39 symptômes.
+- Filtrage par énergie : une pièce ou un symptôme peut être réservé à certaines énergies (ex. vidange : pas pour l'électrique ; batterie de traction : électrique et hybride). Un symptôme n'est proposé que s'il lui reste au moins une pièce probable compatible ; un système, que s'il lui reste une entrée.
+- Consultation depuis la demande (`/request/<jeton>/repair`) : par symptôme (avec ses pièces probables, présentées comme une indication et non un diagnostic) ou par pièce, groupés par système.
+
 ### F3 — « Je ne trouve pas ma panne » : description libre
 - Saisie par **texte**, **message vocal** (60 s max) ou **photos** (3 max) ; combinables.
 - Dans n'importe quelle langue supportée.
@@ -223,7 +228,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `symptom_items` | Liens symptôme → pièces probables |
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
 | `catalog_synonyms` | Synonymes par langue |
-| `item_vehicle_rules` | Règles de filtrage (ex. pas de vidange pour électrique) |
+| `item_vehicle_rules`, `symptom_vehicle_rules` | Règles de filtrage : énergies auxquelles la pièce ou le symptôme s'applique (aucune règle = toutes ; ex. pas de vidange pour électrique) |
 | `garages` | Garage : SIRET, code NAF, date de vérification, adresse, coordonnées GPS, **rayon d'intervention (km)**, langue, pays, statut (`validé`, `à_vérifier`, `refusé`, `suspendu`) |
 | `garage_languages` | Langues parlées dans le garage |
 | `garage_hours`, `garage_services` | Horaires et prestations proposées |

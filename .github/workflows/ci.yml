@@ -91,6 +91,7 @@ jobs:
           pnpm db:migrate
           pnpm db:seed
           pnpm vehicles:import
+          pnpm catalog:import
 
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build

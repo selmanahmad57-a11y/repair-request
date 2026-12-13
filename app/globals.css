@@ -441,3 +441,62 @@ input[aria-invalid="true"] {
   margin: 0;
   font-weight: 600;
 }
+
+/* Catalogue de pannes (F2) */
+.catalog {
+  margin-block: var(--space-3);
+  max-inline-size: 44rem;
+}
+
+.catalog__system {
+  margin-block: var(--space-2);
+}
+
+.catalog__system h3 {
+  font-size: 1.125rem;
+  margin-block: var(--space-2) var(--space-1);
+}
+
+.catalog__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.catalog__entry {
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  padding-inline: var(--space-2);
+}
+
+.catalog__entry > summary {
+  min-block-size: var(--target-size);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.catalog__entry[open] {
+  border-color: var(--color-primary);
+  padding-block-end: var(--space-1);
+}
+
+.catalog__entry ul {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+}
+
+.catalog__entry > .catalog__list {
+  padding-inline-start: 0;
+  padding-block-end: var(--space-1);
+}
+
+.catalog__probable-title {
+  margin-block: 0 0.25rem;
+  color: var(--color-muted);
+  font-size: 1rem;
+}

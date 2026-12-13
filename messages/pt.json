@@ -80,13 +80,28 @@
   "Request": {
     "metaTitle": "O seu pedido",
     "title": "O seu pedido foi iniciado",
-    "intro": "O seu veículo foi guardado. A descrição da avaria será o próximo passo.",
+    "intro": "O seu veículo foi guardado. Indique agora a avaria.",
     "vehicleTitle": "Veículo",
     "plate": "Matrícula",
     "plateSaved": "Guardada (cifrada)",
     "plateNone": "Não indicada",
     "displacement": "Cilindrada",
     "power": "Potência",
-    "powerHpValue": "{value, number} cv"
+    "powerHpValue": "{value, number} cv",
+    "nextStepTitle": "Próximo passo",
+    "nextStep": "Escolha um sintoma ou uma peça no catálogo adaptado ao seu veículo.",
+    "chooseRepair": "Escolher a avaria"
+  },
+  "Repair": {
+    "metaTitle": "A sua avaria",
+    "title": "Qual é a avaria?",
+    "intro": "Catálogo adaptado ao seu veículo: {vehicle}.",
+    "backToRequest": "Voltar ao pedido",
+    "bySymptom": "Por sintoma",
+    "bySymptomHint": "Abra um sintoma para ver as peças mais frequentemente envolvidas. É uma indicação, não um diagnóstico.",
+    "probableItems": "Peças ou serviços prováveis:",
+    "byItem": "Por peça ou serviço",
+    "systemCount": "{system} ({count, plural, one {# entrada} other {# entradas}})",
+    "filteredFor": "Combustível do veículo: {energy}. As avarias que não se aplicam estão ocultas."
   }
 }
