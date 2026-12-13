@@ -43,6 +43,8 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
     vehicle || query === "" ? null : searchVehicles(query),
   ]);
 
+  const formKey = JSON.stringify(selection);
+
   // Sélection renvoyée au formulaire final, revalidée par l'action serveur.
   const requestFields = vehicle
     ? Object.fromEntries(
@@ -113,7 +115,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
-      <form method="get" className="form" aria-labelledby="step-title">
+      {/* La clé recrée le formulaire à chaque sélection : après une navigation côté client (ex. clic sur une
+          suggestion), React n'appliquerait pas les nouvelles valeurs par défaut aux listes déjà affichées. */}
+      <form key={formKey} method="get" className="form" aria-labelledby="step-title">
         <h2 id="step-title">{vehicle ? t("changeTitle") : t("stepTitle")}</h2>
         <fieldset>
           <legend>{t("legend")}</legend>
