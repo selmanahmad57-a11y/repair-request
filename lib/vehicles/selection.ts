@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { vehicleEnergy } from "@/lib/db/schema";
+import { UNKNOWN_GENERATION } from "./constants";
+
+export { UNKNOWN_GENERATION };
 
 export const ENERGIES = vehicleEnergy.enumValues;
 export type Energy = (typeof ENERGIES)[number];
 
-/** Valeur du champ « génération » quand l'automobiliste ne la connaît pas. */
-export const UNKNOWN_GENERATION = "unknown";
 
 const id = z.coerce.number().int().positive();
 const optionalPositive = z.preprocess(

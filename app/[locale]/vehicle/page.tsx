@@ -176,6 +176,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
             </div>
           )}
 
+          {/* Énergie déjà connue (ex. reconnue par la recherche) : conservée tant que la génération n'est pas choisie. */}
+          {!generationDecided && selection.energy && <input type="hidden" name="energy" value={selection.energy} />}
+
           {generationDecided && (
             <fieldset className="field">
               <legend>{t("energy")}</legend>

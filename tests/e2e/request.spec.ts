@@ -64,6 +64,39 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
     expect(row?.plate_encrypted).toBeNull();
   });
 
+  test("suggestion de modèle sans génération (« 208 électrique ») : demande créée avec « Je ne sais pas »", async ({
+    page,
+  }) => {
+    await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "208 électrique" })}`);
+    const first = page.locator(".vehicle-search__result").first();
+    await expect(first.locator(".vehicle-search__name")).toHaveText("Peugeot 208");
+    await first.click();
+
+    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    const token = await tokenFrom(page);
+
+    const [row] = await sql().query(
+      "select r.generation_id, r.energy, m.name as model from requests r join vehicle_models m on m.id = r.model_id where access_token_hash = $1",
+      [sha256(token)],
+    );
+    expect(row).toMatchObject({ generation_id: null, energy: "electric", model: "208" });
+  });
+
+  test("suggestion de modèle sans énergie (« 208 ») : génération « Je ne sais pas », énergie à choisir", async ({ page }) => {
+    await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "208" })}`);
+    await page.locator(".vehicle-search__result").first().click();
+    await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
+    await expect(page.getByRole("button", { name: "Continuer ma demande" })).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Électrique" }).check();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await tokenFrom(page);
+  });
+
   test("page de la demande : noindex et Referrer-Policy no-referrer", async ({ page }) => {
     await chooseClio4Diesel(page);
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
