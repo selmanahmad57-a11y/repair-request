@@ -44,7 +44,6 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   if (outcome && !outcome.tooShort && outcome.results.length === 0) {
     await recordSearchMiss(
       query,
-      outcome.normalized,
       {
         language: locale,
         makeId: request.makeId,

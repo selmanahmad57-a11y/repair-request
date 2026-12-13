@@ -85,7 +85,7 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 
 - `catalog:import` reconstruit aussi l'index `catalog_search_entries` (libellés + synonymes, normalisés par [lib/text/normalize.ts](lib/text/normalize.ts)).
 - [lib/catalog/search.ts](lib/catalog/search.ts) : similarité `pg_trgm` dans les deux sens, filtrage par énergie, seuil relatif au meilleur score. Réglages : `search.catalog_min_similarity`, `search.catalog_relative_cutoff`, `search.catalog_reverse_weight`, `search.catalog_reverse_min_length`, `search.catalog_max_results`, `search.min_query_length`, `search.max_query_length`.
-- `GET /api/catalog/search?q=…&locale=…&energy=…` : suggestions pendant la frappe. Une recherche validée sans résultat est enregistrée dans `search_misses` (limite par IP : `search.miss_limit_per_ip`, `search.miss_limit_window_minutes`).
+- `GET /api/catalog/search?q=…&locale=…&energy=…` : suggestions pendant la frappe. Une recherche validée sans résultat est enregistrée dans `search_misses` (limite par IP : `search.miss_limit_per_ip`, `search.miss_limit_window_minutes`), après masquage de ce qui ressemble à un e-mail, un téléphone (8 chiffres ou plus) ou une plaque au format du pays par défaut ([lib/text/redact.ts](lib/text/redact.ts)) : `[email]`, `[phone]`, `[plate]`.
 - Pour améliorer un résultat : ajouter un synonyme dans `catalog.json`, puis `pnpm catalog:import` ; les cas de référence sont dans [tests/e2e/catalog-search.spec.ts](tests/e2e/catalog-search.spec.ts).
 
 ## Configuration
@@ -115,6 +115,10 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer).
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
+
+### Migrations de `preproduction`
+
+Après chaque fusion sur `main`, quand les contrôles et les e2e sont verts, le job `migrate-preproduction` applique les migrations en attente sur la branche Neon `NEON_CI_PARENT_BRANCH` (qui doit valoir `preproduction`, sinon le job échoue). Il obtient l'adresse de connexion directe avec `neonctl` et la clé `NEON_API_KEY` : aucun autre secret. Les données ne sont pas modifiées (ni seed ni import). Pour le relancer à la main : *Actions › CI › Run workflow* sur `main` (les e2e sont alors facultatifs).
 
 ### Clé API Neon limitée au projet
 

@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db/client";
 import { catalogSearchEntries, searchMisses } from "@/lib/db/schema";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { normalizeText } from "@/lib/text/normalize";
+import { redactPersonalData } from "@/lib/text/redact";
 import type { Energy } from "@/lib/vehicles/selection";
 import { filterCatalog, type CatalogItem } from "./applicability";
 import { loadCatalog } from "./repository";
@@ -130,18 +131,22 @@ export interface SearchMissContext {
 
 /**
  * Enregistre une recherche sans résultat (texte, langue, véhicule, date) pour enrichir le catalogue.
+ * Avant l'écriture, ce qui ressemble à un e-mail, un téléphone ou une plaque (format du pays) est masqué.
  * Limité par adresse IP (search.miss_limit_*) : au-delà, rien n'est enregistré, la recherche fonctionne toujours.
  */
-export async function recordSearchMiss(query: string, normalized: string, context: SearchMissContext, ip: string) {
+export async function recordSearchMiss(query: string, context: SearchMissContext, ip: string) {
   const config = getConfig();
-  const [maxLength, limit, windowMinutes] = await Promise.all([
+  const [maxLength, limit, windowMinutes, countryCode] = await Promise.all([
     config.getSetting("search.max_query_length"),
     config.getSetting("search.miss_limit_per_ip"),
     config.getSetting("search.miss_limit_window_minutes"),
+    config.getSetting("platform.default_country"),
   ]);
   if (!(await consumeRateLimit({ action: "catalog.search_miss", limit, windowMinutes }, ip))) return false;
+  const { platePattern } = await config.getCountry(countryCode);
+  const redacted = redactPersonalData(query.trim().slice(0, maxLength), platePattern);
   await getDb()
     .insert(searchMisses)
-    .values({ query: query.trim().slice(0, maxLength), normalizedQuery: normalized, ...context });
+    .values({ query: redacted, normalizedQuery: normalizeText(redacted), ...context });
   return true;
 }

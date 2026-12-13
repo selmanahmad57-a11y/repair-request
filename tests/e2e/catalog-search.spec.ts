@@ -4,7 +4,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 const requests = trackRequests();
-const missQueries: string[] = [];
+/** Préfixe unique (lettres seulement : un chiffre au hasard pourrait ressembler à une plaque), pour le nettoyage. */
+const missPrefix = `zqxw ${Array.from(randomBytes(6), (b) => String.fromCharCode(97 + (b % 26))).join("")}`;
+let missCount = 0;
+const nextMissQuery = () => `${missPrefix} ${String.fromCharCode(97 + missCount++)}`;
 
 interface Result {
   type: "item" | "symptom";
@@ -82,7 +85,7 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
   test.beforeEach(async ({ page }) => useOwnIp(page));
   test.afterAll(async () => {
     await requests.cleanup();
-    if (missQueries.length > 0) await sql().query("delete from search_misses where query = any($1::text[])", [missQueries]);
+    await sql().query("delete from search_misses where query like $1", [`${missPrefix}%`]);
   });
 
   test("suggestions pendant la frappe, tolérantes aux fautes", async ({ page }) => {
@@ -111,8 +114,7 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
   });
 
   test("recherche validée sans résultat : message et enregistrement dans search_misses", async ({ page }) => {
-    const query = `zqxw ${randomBytes(4).toString("hex")}`;
-    missQueries.push(query);
+    const query = nextMissQuery();
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill(query);
     await page.getByRole("button", { name: "Rechercher" }).click();
@@ -128,9 +130,22 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     expect(rows[0]).toMatchObject({ language: "fr", energy: "diesel", model: "Clio", generation: "Clio IV" });
   });
 
+  test("plaque, téléphone et e-mail sont masqués avant l'enregistrement", async ({ page }) => {
+    const query = nextMissQuery();
+    await openDieselCatalog(page);
+    await page.getByRole("searchbox").fill(`${query} AB-123-CD 06 12 34 56 78 jean@example.fr`);
+    await page.getByRole("button", { name: "Rechercher" }).click();
+    await expect(page.getByRole("status")).toContainText("Aucune panne trouvée");
+    const rows = await sql().query("select query, normalized_query from search_misses where query like $1", [`${query} %`]);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.query).toBe(`${query} [plate] [phone] [email]`);
+    for (const value of [rows[0]?.query, rows[0]?.normalized_query]) {
+      expect(value).not.toMatch(/AB-?123-?CD|ab 123 cd|0612|example/i);
+    }
+  });
+
   test("les suggestions pendant la frappe ne sont pas enregistrées comme recherches sans résultat", async ({ page }) => {
-    const query = `zqxw ${randomBytes(4).toString("hex")}`;
-    missQueries.push(query);
+    const query = nextMissQuery();
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill(query);
     await expect(page.getByRole("status")).toContainText("Aucune panne trouvée");

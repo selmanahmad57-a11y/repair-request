@@ -55,7 +55,7 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 
 | Semaine | Dates | Objectifs | Livrable vérifiable |
 |---|---|---|---|
-| **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité) ; tâche planifiée de suppression des plaques et des brouillons abandonnés, avec des durées en paramètres (brouillons : 7 jours). Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants). | Audit accessibilité et RGPD passé |
+| **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité) ; tâche planifiée de suppression des plaques, des brouillons abandonnés (7 jours) et des recherches sans résultat (90 jours), durées en paramètres. Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants). | Audit accessibilité et RGPD passé |
 | **S19** | 10 mai | Tests e2e complets, performance sur mobile 4G. Conditions d'utilisation envoyées au juriste. Relecture des traductions portugaises et arabes (interface et catalogue) par des locuteurs natifs. **📣 Début des réseaux sociaux** : vidéo de démonstration. | CI e2e verte ; première vidéo publiée |
 | **S20** | 17 mai | **Bêta privée** : 5 garages et 10 à 20 automobilistes. Corrections. 📣 Publications + lien « Prévenez-moi au lancement ». | 20 vraies demandes traitées en bêta |
 | **S21** | 24 mai | Corrections de la bêta, catalogue enrichi avec les recherches sans résultat. Inscription sur place de garages, objectif 10. 📣 Publications. | 10 garages inscrits ; CGU validées |
