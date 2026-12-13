@@ -80,13 +80,28 @@
   "Request": {
     "metaTitle": "Your request",
     "title": "Your request has started",
-    "intro": "Your vehicle is saved. Describing the problem will be the next step.",
+    "intro": "Your vehicle is saved. Now tell us about the problem.",
     "vehicleTitle": "Vehicle",
     "plate": "Registration plate",
     "plateSaved": "Saved (encrypted)",
     "plateNone": "Not provided",
     "displacement": "Engine size",
     "power": "Power",
-    "powerHpValue": "{value, number} hp"
+    "powerHpValue": "{value, number} hp",
+    "nextStepTitle": "Next step",
+    "nextStep": "Choose a symptom or a part from the catalogue adapted to your vehicle.",
+    "chooseRepair": "Choose the problem"
+  },
+  "Repair": {
+    "metaTitle": "Your problem",
+    "title": "What is the problem?",
+    "intro": "Catalogue adapted to your vehicle: {vehicle}.",
+    "backToRequest": "Back to the request",
+    "bySymptom": "By symptom",
+    "bySymptomHint": "Open a symptom to see the parts most often involved. This is an indication, not a diagnosis.",
+    "probableItems": "Likely parts or services:",
+    "byItem": "By part or service",
+    "systemCount": "{system} ({count, plural, one {# entry} other {# entries}})",
+    "filteredFor": "Vehicle fuel: {energy}. Problems that do not apply to it are hidden."
   }
 }

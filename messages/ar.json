@@ -80,13 +80,28 @@
   "Request": {
     "metaTitle": "طلبك",
     "title": "تم بدء طلبك",
-    "intro": "تم حفظ سيارتك. الخطوة التالية هي وصف العطل.",
+    "intro": "تم حفظ سيارتك. حدّد الآن العطل.",
     "vehicleTitle": "السيارة",
     "plate": "لوحة التسجيل",
     "plateSaved": "محفوظة (مشفّرة)",
     "plateNone": "غير مُدخلة",
     "displacement": "سعة المحرك",
     "power": "القوة",
-    "powerHpValue": "{value, number} حصان"
+    "powerHpValue": "{value, number} حصان",
+    "nextStepTitle": "الخطوة التالية",
+    "nextStep": "اختر عَرَضًا أو قطعة من الكتالوج المناسب لسيارتك.",
+    "chooseRepair": "اختيار العطل"
+  },
+  "Repair": {
+    "metaTitle": "العطل",
+    "title": "ما هو العطل؟",
+    "intro": "كتالوج مناسب لسيارتك: {vehicle}.",
+    "backToRequest": "العودة إلى الطلب",
+    "bySymptom": "حسب العَرَض",
+    "bySymptomHint": "افتح عَرَضًا لرؤية القطع الأكثر تسببًا فيه. هذا مؤشر وليس تشخيصًا.",
+    "probableItems": "القطع أو الخدمات المحتملة:",
+    "byItem": "حسب القطعة أو الخدمة",
+    "systemCount": "{system} ({count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}})",
+    "filteredFor": "نوع وقود السيارة: {energy}. الأعطال التي لا تخصه مخفية."
   }
 }

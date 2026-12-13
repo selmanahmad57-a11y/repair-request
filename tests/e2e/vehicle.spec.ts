@@ -71,6 +71,22 @@ test.describe("F1 — identification du véhicule", () => {
     await expect(sources).toContainText("Licence Ouverte v2.0");
   });
 
+  test("l'énergie déjà connue est conservée pendant le choix de la génération", async ({ page, request }) => {
+    const response = await request.get(`/api/vehicles/search?${new URLSearchParams({ q: "renault clio diesel" })}`);
+    const { suggestions } = (await response.json()) as {
+      suggestions: { makeId: number; modelId: number; modelName: string; generationId: number | null }[];
+    };
+    const clio = suggestions.find((s) => s.modelName === "Clio" && s.generationId === null);
+    expect(clio).toBeDefined();
+
+    // Marque, modèle et énergie connus, génération pas encore choisie.
+    await page.goto(`/fr/vehicle?make=${clio?.makeId}&model=${clio?.modelId}&energy=diesel`);
+    await expect(page.getByRole("radio", { name: "Diesel" })).toHaveCount(0);
+    await choose(page, "Génération", /^Clio IV/);
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+  });
+
   test("une valeur incohérente dans l'URL est ignorée", async ({ page }) => {
     const response = await page.goto("/fr/vehicle?make=999999&model=abc&energy=kerosene");
     expect(response?.status()).toBe(200);

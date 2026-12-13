@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { UNKNOWN_GENERATION } from "@/lib/vehicles/constants";
 import type { VehicleSuggestion } from "@/lib/vehicles/search";
 
 // hardcode-ok: délai d'attente de frappe avant la requête (confort d'interface, sans signification métier)
@@ -104,7 +105,9 @@ export function VehicleSearch({ initialQuery, initialSuggestions, minQueryLength
                   query: {
                     make: s.makeId,
                     model: s.modelId,
-                    ...(s.generationId !== null && { generation: s.generationId }),
+                    // Suggestion de modèle (sans génération) : « Je ne sais pas » par défaut, pour pouvoir
+                    // créer la demande tout de suite ; la génération reste modifiable dans la sélection.
+                    generation: s.generationId ?? UNKNOWN_GENERATION,
                     ...(s.energy !== null && { energy: s.energy }),
                   },
                 }}

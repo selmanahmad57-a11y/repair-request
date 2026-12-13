@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
@@ -61,6 +62,14 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
           <dt>{t("plate")}</dt>
           <dd data-testid="plate-status">{request.hasPlate ? t("plateSaved") : t("plateNone")}</dd>
         </dl>
+      </section>
+
+      <section aria-labelledby="next-step-title">
+        <h2 id="next-step-title">{t("nextStepTitle")}</h2>
+        <p>{t("nextStep")}</p>
+        <Link href={`/request/${token}/repair`} className="button">
+          {t("chooseRepair")}
+        </Link>
       </section>
     </>
   );

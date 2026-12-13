@@ -1,32 +1,10 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { neon } from "@neondatabase/serverless";
 import { expect, test, type Page } from "@playwright/test";
-import { config as loadEnv } from "dotenv";
+import { REQUEST_URL, sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 
-loadEnv({ path: [".env.local"], quiet: true });
-
-const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
-const REQUEST_URL = /\/fr\/request\/([A-Za-z0-9_-]{43})$/;
-const createdTokenHashes: string[] = [];
-
-function sql() {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL manquante pour les tests e2e");
-  return neon(url);
-}
-
-const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
-
-/**
- * Adresse IP de documentation (RFC 5737) propre au test, dans l'en-tête paramétré (CLIENT_IP_HEADER) :
- * la limite par IP ne dépend pas des autres tests.
- */
-async function useOwnIp(page: Page) {
-  const header = process.env.CLIENT_IP_HEADER;
-  if (!header) throw new Error("CLIENT_IP_HEADER manquante pour les tests e2e");
-  await page.setExtraHTTPHeaders({ [header]: `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
-}
+const requests = trackRequests();
+const tokenFrom = (page: Page) => requests.tokenFrom(page);
 
 /** Choisit « Renault Clio IV diesel » par la recherche. */
 async function chooseClio4Diesel(page: Page) {
@@ -35,23 +13,11 @@ async function chooseClio4Diesel(page: Page) {
   await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
 }
 
-/** Jeton lu dans l'URL de la page de la demande ; son empreinte est retenue pour le nettoyage. */
-async function tokenFrom(page: Page): Promise<string> {
-  await expect(page).toHaveURL(REQUEST_URL);
-  const token = REQUEST_URL.exec(new URL(page.url()).pathname)?.[1] ?? "";
-  createdTokenHashes.push(sha256(token));
-  return token;
-}
-
 test.describe("F1 — plaque facultative et création de la demande", () => {
   test.beforeEach(async ({ page }) => useOwnIp(page));
 
-  test.afterAll(async () => {
-    // Nettoyage des demandes créées par les tests.
-    if (createdTokenHashes.length > 0) {
-      await sql().query("delete from requests where access_token_hash = any($1::text[])", [createdTokenHashes]);
-    }
-  });
+  // Nettoyage des demandes créées par les tests.
+  test.afterAll(async () => requests.cleanup());
 
   test("plaque invalide refusée, puis plaque valide chiffrée en base avec l'id de clé", async ({ page }) => {
     await chooseClio4Diesel(page);
@@ -96,6 +62,39 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
     await expect(page.getByTestId("plate-status")).toHaveText("Non renseignée");
     const [row] = await sql().query("select plate_encrypted from requests where access_token_hash = $1", [sha256(token)]);
     expect(row?.plate_encrypted).toBeNull();
+  });
+
+  test("suggestion de modèle sans génération (« 208 électrique ») : demande créée avec « Je ne sais pas »", async ({
+    page,
+  }) => {
+    await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "208 électrique" })}`);
+    const first = page.locator(".vehicle-search__result").first();
+    await expect(first.locator(".vehicle-search__name")).toHaveText("Peugeot 208");
+    await first.click();
+
+    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    const token = await tokenFrom(page);
+
+    const [row] = await sql().query(
+      "select r.generation_id, r.energy, m.name as model from requests r join vehicle_models m on m.id = r.model_id where access_token_hash = $1",
+      [sha256(token)],
+    );
+    expect(row).toMatchObject({ generation_id: null, energy: "electric", model: "208" });
+  });
+
+  test("suggestion de modèle sans énergie (« 208 ») : génération « Je ne sais pas », énergie à choisir", async ({ page }) => {
+    await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "208" })}`);
+    await page.locator(".vehicle-search__result").first().click();
+    await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
+    await expect(page.getByRole("button", { name: "Continuer ma demande" })).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Électrique" }).check();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
+    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await tokenFrom(page);
   });
 
   test("page de la demande : noindex et Referrer-Policy no-referrer", async ({ page }) => {
