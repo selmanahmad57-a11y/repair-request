@@ -1,5 +1,5 @@
 /**
- * Charge les données de référence (langues, pays, paramètres) dans la base Neon.
+ * Charge les données de référence (langues, pays, paramètres, mots d'énergie) dans la base Neon.
  * Idempotent : relançable sans doublon (upsert).
  */
 import { config as loadEnv } from "dotenv";
@@ -8,7 +8,7 @@ import { sql } from "drizzle-orm";
 loadEnv({ path: [".env.local", ".env"], quiet: true });
 
 const { getDb } = await import("@/lib/db/client");
-const { countries, languages, settings } = await import("@/lib/db/schema");
+const { countries, languages, settings, vehicleEnergyTerms } = await import("@/lib/db/schema");
 const { readSeedData } = await import("./seed/data");
 
 const data = readSeedData();
@@ -38,6 +38,9 @@ for (const setting of data.settings) {
     });
 }
 
+// Les mots d'énergie sont une liste fermée : on la remplace entièrement (suppressions comprises), en une transaction.
+await db.batch([db.delete(vehicleEnergyTerms), db.insert(vehicleEnergyTerms).values(data.energyTerms)]);
+
 console.log(
-  `Seed OK : ${data.languages.length} langues, ${data.countries.length} pays, ${data.settings.length} paramètres.`,
+  `Seed OK : ${data.languages.length} langues, ${data.countries.length} pays, ${data.settings.length} paramètres, ${data.energyTerms.length} mots d'énergie.`,
 );

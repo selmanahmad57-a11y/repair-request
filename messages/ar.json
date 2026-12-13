@@ -58,6 +58,34 @@
     "sourceLicense": "الترخيص: {license}",
     "sourceUpdated": "الترخيص: {license} — تحديث البيانات: {date}",
     "displacementValue": "{value, number} سم³",
-    "powerKwValue": "{value, number} كيلوواط"
+    "powerKwValue": "{value, number} كيلوواط",
+    "searchTitle": "ابحث عن سيارتك",
+    "searchLabel": "الطراز، الجيل، نوع الوقود",
+    "searchHint": "مثال: clio 4 diesel أو 208 كهربائية أو golf 7 tdi.",
+    "searchSubmit": "بحث",
+    "searchResults": "{count, plural, zero {لم يتم العثور على أي سيارة} one {تم العثور على سيارة واحدة} two {تم العثور على سيارتين} few {تم العثور على # سيارات} many {تم العثور على # سيارة} other {تم العثور على # سيارة}}",
+    "searchNoResults": "لم يتم العثور على أي سيارة. تحقق من الكتابة أو اختر خطوة بخطوة أدناه.",
+    "suggestionYears": "{start}–{end}",
+    "suggestionFrom": "منذ {start}",
+    "stepTitle": "أو اختر خطوة بخطوة",
+    "changeTitle": "تعديل السيارة",
+    "requestTitle": "لوحة التسجيل",
+    "plateLabel": "رقم لوحة التسجيل (اختياري)",
+    "plateHint": "الصيغة: {example}. يتم تشفيره ولن يراه إلا الكراجات التي ستتلقى طلبك.",
+    "plateInvalid": "هذا الرقم لا يطابق الصيغة المطلوبة ({example}). صحّحه أو اترك الحقل فارغًا.",
+    "vehicleInvalid": "هذه السيارة لم تعد متوفرة. يرجى اختيارها من جديد.",
+    "createRequest": "متابعة طلبي"
+  },
+  "Request": {
+    "metaTitle": "طلبك",
+    "title": "تم بدء طلبك",
+    "intro": "تم حفظ سيارتك. الخطوة التالية هي وصف العطل.",
+    "vehicleTitle": "السيارة",
+    "plate": "لوحة التسجيل",
+    "plateSaved": "محفوظة (مشفّرة)",
+    "plateNone": "غير مُدخلة",
+    "displacement": "سعة المحرك",
+    "power": "القوة",
+    "powerHpValue": "{value, number} حصان"
   }
 }

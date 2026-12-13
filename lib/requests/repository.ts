@@ -1,0 +1,60 @@
+import { eq, sql } from "drizzle-orm";
+import { getDb } from "@/lib/db/client";
+import { requests, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } from "@/lib/db/schema";
+import type { ResolvedVehicle } from "@/lib/vehicles/resolve";
+
+export interface NewDraftRequest {
+  language: string;
+  countryCode: string;
+  vehicle: ResolvedVehicle;
+  /** Plaque déjà chiffrée (lib/plate), ou null. */
+  plateEncrypted: string | null;
+}
+
+/** Crée une demande en brouillon (fin de F1) et renvoie son identifiant. */
+export async function createDraftRequest(input: NewDraftRequest): Promise<string> {
+  const { vehicle } = input;
+  const [row] = await getDb()
+    .insert(requests)
+    .values({
+      language: input.language,
+      countryCode: input.countryCode,
+      makeId: vehicle.make.id,
+      modelId: vehicle.model.id,
+      generationId: vehicle.generation?.id ?? null,
+      variantId: vehicle.variant?.id ?? null,
+      energy: vehicle.energy,
+      displacementCc: vehicle.displacementCc,
+      powerHp: vehicle.powerHp,
+      plateEncrypted: input.plateEncrypted,
+    })
+    .returning({ id: requests.id });
+  if (!row) throw new Error("Création de la demande impossible");
+  return row.id;
+}
+
+/** Résumé d'une demande pour l'automobiliste. La plaque n'est jamais relue : seulement sa présence. */
+export async function getRequestSummary(id: string) {
+  const [row] = await getDb()
+    .select({
+      id: requests.id,
+      status: requests.status,
+      makeName: vehicleMakes.name,
+      modelName: vehicleModels.name,
+      generationName: vehicleGenerations.name,
+      variantLabel: vehicleVariants.label,
+      energy: requests.energy,
+      displacementCc: sql<number | null>`coalesce(${vehicleVariants.displacementCc}, ${requests.displacementCc})`,
+      powerHp: requests.powerHp,
+      powerKw: vehicleVariants.powerKw,
+      hasPlate: sql<boolean>`${requests.plateEncrypted} is not null`,
+      createdAt: requests.createdAt,
+    })
+    .from(requests)
+    .innerJoin(vehicleMakes, eq(vehicleMakes.id, requests.makeId))
+    .innerJoin(vehicleModels, eq(vehicleModels.id, requests.modelId))
+    .leftJoin(vehicleGenerations, eq(vehicleGenerations.id, requests.generationId))
+    .leftJoin(vehicleVariants, eq(vehicleVariants.id, requests.variantId))
+    .where(eq(requests.id, id));
+  return row ?? null;
+}

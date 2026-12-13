@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { RequestForm } from "@/components/RequestForm";
+import { VehicleSearch } from "@/components/VehicleSearch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
-import {
-  listDataSources,
-  listGenerations,
-  listMakes,
-  listModels,
-  listVariants,
-} from "@/lib/vehicles/repository";
+import { getConfig } from "@/lib/config";
+import { listDataSources } from "@/lib/vehicles/repository";
+import { resolveVehicleSelection } from "@/lib/vehicles/resolve";
+import { searchVehicles } from "@/lib/vehicles/search";
 import { ENERGIES, parseVehicleSelection, UNKNOWN_GENERATION } from "@/lib/vehicles/selection";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/vehicle">): Promise<Metadata> {
@@ -18,33 +17,48 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/vehicle"
 }
 
 /**
- * F1 — Identification du véhicule : marque › modèle › génération › énergie (› version facultative).
- * Formulaire GET sans JavaScript : chaque « Continuer » recharge la page avec l'étape suivante.
- * Toute valeur incohérente avec l'étape précédente (ex. modèle d'une autre marque) est ignorée.
+ * F1 — Identification du véhicule.
+ * - Recherche (« clio 4 diesel ») : chaque suggestion pré-remplit la sélection ci-dessous.
+ * - Sélection pas à pas : marque › modèle › génération › énergie (› version facultative), formulaire GET
+ *   sans JavaScript ; toute valeur incohérente avec l'étape précédente est ignorée.
+ * - Véhicule complet : plaque facultative puis création de la demande (action serveur).
  */
 export default async function VehiclePage({ params, searchParams }: PageProps<"/[locale]/vehicle">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("Vehicle");
   const format = await getFormatter();
-  const selection = parseVehicleSelection(await searchParams);
+  const rawParams = await searchParams;
+  const selection = parseVehicleSelection(rawParams);
+  const query = typeof rawParams.q === "string" ? rawParams.q.trim() : "";
 
-  const makes = await listMakes();
-  const make = makes.find((m) => m.id === selection.make);
-  const models = make ? await listModels(make.id) : [];
-  const model = models.find((m) => m.id === selection.model);
-  const generations = model ? await listGenerations(model.id) : [];
-  const generation = generations.find((g) => g.id === selection.generation);
-  const generationDecided =
-    model !== undefined && (generations.length === 0 || generation !== undefined || selection.generation === UNKNOWN_GENERATION);
-  const energy = generationDecided ? selection.energy : undefined;
-  const variants =
-    model && energy && (generations.length === 0 || generation)
-      ? await listVariants(model.id, generation?.id ?? null, energy)
-      : [];
-  const variant = variants.find((v) => v.id === selection.variant);
-  const complete = make !== undefined && model !== undefined && generationDecided && energy !== undefined;
-  const sources = await listDataSources();
+  const { makes, make, models, model, generations, generation, generationDecided, energy, variants, variant, vehicle } =
+    await resolveVehicleSelection(selection);
+  const config = getConfig();
+  const country = await config.getSetting("platform.default_country");
+  const [sources, minQueryLength, plateExample, suggestions] = await Promise.all([
+    listDataSources(),
+    config.getSetting("search.min_query_length"),
+    config.getSetting("plate.example", country),
+    vehicle || query === "" ? null : searchVehicles(query),
+  ]);
+
+  // Sélection renvoyée au formulaire final, revalidée par l'action serveur.
+  const requestFields = vehicle
+    ? Object.fromEntries(
+        Object.entries({
+          make: vehicle.make.id,
+          model: vehicle.model.id,
+          generation: vehicle.generation?.id ?? (generations.length > 0 ? UNKNOWN_GENERATION : undefined),
+          energy: vehicle.energy,
+          variant: vehicle.variant?.id,
+          displacementCc: vehicle.variant ? undefined : selection.displacementCc,
+          powerHp: vehicle.variant ? undefined : selection.powerHp,
+        })
+          .filter(([, value]) => value !== undefined)
+          .map(([key, value]) => [key, String(value)]),
+      )
+    : {};
 
   const variantLabel = (v: { label: string; displacementCc: number | null; powerKw: number | null }) =>
     [
@@ -67,11 +81,20 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro")}</p>
 
-      {complete && (
+      {!vehicle && (
+        <VehicleSearch
+          key={query}
+          initialQuery={query}
+          initialSuggestions={suggestions}
+          minQueryLength={minQueryLength}
+        />
+      )}
+
+      {vehicle && (
         <section className="summary" aria-labelledby="summary-title" role="status">
           <h2 id="summary-title">{t("summaryTitle")}</h2>
           <ol className="summary__vehicle">
-            {[make.name, model.name, generation?.name, t(`energies.${energy}`), variant?.label]
+            {[vehicle.make.name, vehicle.model.name, vehicle.generation?.name, t(`energies.${vehicle.energy}`), vehicle.variant?.label]
               .filter((part): part is string => Boolean(part))
               .map((part) => (
                 <li key={part}>{part}</li>
@@ -83,7 +106,15 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
-      <form method="get" className="form">
+      {vehicle && (
+        <section aria-labelledby="request-title">
+          <h2 id="request-title">{t("requestTitle")}</h2>
+          <RequestForm selection={requestFields} plateExample={plateExample} />
+        </section>
+      )}
+
+      <form method="get" className="form" aria-labelledby="step-title">
+        <h2 id="step-title">{vehicle ? t("changeTitle") : t("stepTitle")}</h2>
         <fieldset>
           <legend>{t("legend")}</legend>
 

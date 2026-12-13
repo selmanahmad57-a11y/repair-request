@@ -58,6 +58,34 @@
     "sourceLicense": "Licence: {license}",
     "sourceUpdated": "Licence: {license} — data updated: {date}",
     "displacementValue": "{value, number} cc",
-    "powerKwValue": "{value, number} kW"
+    "powerKwValue": "{value, number} kW",
+    "searchTitle": "Search for your vehicle",
+    "searchLabel": "Model, generation, fuel",
+    "searchHint": "For example: clio 4 diesel, 208 electric, golf 7 tdi.",
+    "searchSubmit": "Search",
+    "searchResults": "{count, plural, one {# vehicle found} other {# vehicles found}}",
+    "searchNoResults": "No vehicle found. Check the spelling or choose step by step below.",
+    "suggestionYears": "{start}–{end}",
+    "suggestionFrom": "since {start}",
+    "stepTitle": "Or choose step by step",
+    "changeTitle": "Change the vehicle",
+    "requestTitle": "Registration plate",
+    "plateLabel": "Registration plate (optional)",
+    "plateHint": "Format: {example}. It is encrypted and only visible to the garages that receive your request.",
+    "plateInvalid": "This number does not match the expected format ({example}). Correct it or leave the field empty.",
+    "vehicleInvalid": "This vehicle is no longer available. Please choose it again.",
+    "createRequest": "Continue my request"
+  },
+  "Request": {
+    "metaTitle": "Your request",
+    "title": "Your request has started",
+    "intro": "Your vehicle is saved. Describing the problem will be the next step.",
+    "vehicleTitle": "Vehicle",
+    "plate": "Registration plate",
+    "plateSaved": "Saved (encrypted)",
+    "plateNone": "Not provided",
+    "displacement": "Engine size",
+    "power": "Power",
+    "powerHpValue": "{value, number} hp"
   }
 }

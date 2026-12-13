@@ -69,13 +69,19 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
 ### F1 — Identification du véhicule
 - Sélection en cascade : **marque → modèle → génération/année → motorisation** (énergie, cylindrée, puissance).
 - Barre de recherche : « clio 4 diesel » doit proposer les bonnes motorisations.
+  - Tolérante aux accents et aux fautes de frappe (similarité de trigrammes) ; chiffres romains et arabes équivalents (« Clio IV » = « clio 4 »).
+  - L'énergie est reconnue dans la requête, y compris par les codes moteur courants (« dCi », « TDI », « PureTech »…) et dans les langues actives ; liste en base.
+  - Chaque suggestion pré-remplit la sélection en cascade (marque, modèle, génération, énergie), que l'automobiliste peut compléter ou corriger.
+  - Fonctionne sans JavaScript ; avec JavaScript, suggestions en direct.
 - Champ **plaque d'immatriculation facultatif** :
   - transmis tel quel au garage, **non décodé** ;
-  - format validé selon le pays (règle en configuration) ;
+  - format validé selon le pays (règle en configuration) ; un exemple de format est affiché ;
+  - chiffrée avant l'écriture en base ; jamais réaffichée à l'automobiliste après saisie (seule sa présence est indiquée) ;
   - donnée personnelle : visible uniquement par les garages destinataires, supprimée selon la durée de conservation (§9).
 - **Motorisation simplifiée** : énergie obligatoire (essence, diesel, hybride, électrique, GPL), cylindrée et puissance facultatives. Quand des versions précises sont connues (source ADEME), l'automobiliste peut en choisir une, ce qui renseigne cylindrée et puissance.
 - La génération est facultative : choix « Je ne sais pas » possible.
 - Catalogue des véhicules stocké en base, jamais dans le code. Import reproductible depuis Wikidata et ADEME (voir §12) ; les sources et leurs licences sont mentionnées sur la page de choix du véhicule.
+- Fin de F1 : la demande est créée en brouillon (lien de suivi non devinable) ; les étapes suivantes la complètent.
 - Le véhicule choisi **filtre le catalogue de pannes** (ex. pas de vidange pour une voiture électrique).
 
 ### F2 — Catalogue de pannes et recherche
@@ -209,6 +215,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `settings` | Paramètres globaux et par pays (délais, plafonds, nombre de garages max…) |
 | `vehicle_makes`, `vehicle_models`, `vehicle_generations`, `vehicle_variants` | Marques, modèles, générations (années), versions connues (énergie, cylindrée, puissance) ; chaque ligne garde sa source et son identifiant externe |
 | `data_sources` | Sources des données externes : licence, adresse, date de mise à jour (mention obligatoire) |
+| `vehicle_search_entries` | Index de recherche des véhicules (texte normalisé par modèle et génération), reconstruit à chaque import |
+| `vehicle_energy_terms` | Mots désignant une énergie dans la recherche (« diesel », « dCi », « ديزل »…) |
 | `repair_systems`, `repair_items`, `symptoms` | Catalogue à 3 niveaux |
 | `symptom_items` | Liens symptôme → pièces probables |
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |

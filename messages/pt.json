@@ -58,6 +58,34 @@
     "sourceLicense": "Licença: {license}",
     "sourceUpdated": "Licença: {license} — dados atualizados em: {date}",
     "displacementValue": "{value, number} cm³",
-    "powerKwValue": "{value, number} kW"
+    "powerKwValue": "{value, number} kW",
+    "searchTitle": "Procure o seu veículo",
+    "searchLabel": "Modelo, geração, combustível",
+    "searchHint": "Por exemplo: clio 4 diesel, 208 elétrico, golf 7 tdi.",
+    "searchSubmit": "Procurar",
+    "searchResults": "{count, plural, one {# veículo encontrado} other {# veículos encontrados}}",
+    "searchNoResults": "Nenhum veículo encontrado. Verifique a ortografia ou escolha passo a passo abaixo.",
+    "suggestionYears": "{start}–{end}",
+    "suggestionFrom": "desde {start}",
+    "stepTitle": "Ou escolha passo a passo",
+    "changeTitle": "Alterar o veículo",
+    "requestTitle": "Matrícula",
+    "plateLabel": "Matrícula (opcional)",
+    "plateHint": "Formato: {example}. É cifrada e só será visível para as oficinas que receberem o seu pedido.",
+    "plateInvalid": "Este número não corresponde ao formato esperado ({example}). Corrija-o ou deixe o campo vazio.",
+    "vehicleInvalid": "Este veículo já não está disponível. Escolha-o novamente.",
+    "createRequest": "Continuar o meu pedido"
+  },
+  "Request": {
+    "metaTitle": "O seu pedido",
+    "title": "O seu pedido foi iniciado",
+    "intro": "O seu veículo foi guardado. A descrição da avaria será o próximo passo.",
+    "vehicleTitle": "Veículo",
+    "plate": "Matrícula",
+    "plateSaved": "Guardada (cifrada)",
+    "plateNone": "Não indicada",
+    "displacement": "Cilindrada",
+    "power": "Potência",
+    "powerHpValue": "{value, number} cv"
   }
 }

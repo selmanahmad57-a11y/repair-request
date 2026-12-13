@@ -1,0 +1,7 @@
+[
+  {"energy": "petrol", "terms": ["essence", "sp95", "sp98", "e10", "e85", "superethanol", "petrol", "gasoline", "gasolina", "بنزين", "tce", "tsi", "tfsi", "puretech", "vti", "thp", "ecoboost"]},
+  {"energy": "diesel", "terms": ["diesel", "gazole", "gasoil", "gasoleo", "gasóleo", "ديزل", "مازوت", "dci", "hdi", "bluehdi", "tdi", "cdi", "crdi", "jtd", "multijet", "tdci", "d4d"]},
+  {"energy": "hybrid", "terms": ["hybride", "hybrid", "hibrido", "híbrido", "هجين", "hev", "phev", "mhev", "rechargeable"]},
+  {"energy": "electric", "terms": ["electrique", "électrique", "electric", "eletrico", "elétrico", "كهربائي", "كهربائية", "ev", "bev"]},
+  {"energy": "lpg", "terms": ["gpl", "lpg", "glp"]}
+]

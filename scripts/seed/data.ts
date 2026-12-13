@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { isSettingKey, settingSchemas } from "@/lib/config/settings";
+import { vehicleEnergy } from "@/lib/db/schema/vehicles";
+import { normalizeSearchText } from "@/lib/vehicles/search-text";
 
 const DATA_DIR = path.join(import.meta.dirname, "data");
 
@@ -40,14 +42,37 @@ const settingSchema = z
     if (!parsed.success) ctx.addIssue({ code: "custom", message: `${setting.key} : ${parsed.error.issues[0]?.message}` });
   });
 
+// Un mot d'énergie doit rester un seul mot après normalisation (la recherche compare mot à mot).
+const energyTermsSchema = z.object({
+  energy: z.enum(vehicleEnergy.enumValues),
+  terms: z.array(
+    z.string().refine((term) => /^\S+$/u.test(normalizeSearchText(term)), "un seul mot après normalisation"),
+  ),
+});
+
 function read<T extends z.ZodType>(file: string, schema: T): z.infer<T>[] {
   const raw: unknown = JSON.parse(readFileSync(path.join(DATA_DIR, file), "utf8"));
   return z.array(schema).parse(raw);
 }
 
-/** Données de référence (langues, pays, paramètres), validées. */
+/** Mots d'énergie normalisés et dédoublonnés ; un même mot ne peut désigner deux énergies. */
+function readEnergyTerms() {
+  const terms = new Map<string, (typeof vehicleEnergy.enumValues)[number]>();
+  for (const group of read("vehicle-energy-terms.json", energyTermsSchema)) {
+    for (const raw of group.terms) {
+      const term = normalizeSearchText(raw);
+      const existing = terms.get(term);
+      if (existing && existing !== group.energy) throw new Error(`Mot d'énergie ambigu : ${term} (${existing}, ${group.energy})`);
+      terms.set(term, group.energy);
+    }
+  }
+  return [...terms].map(([term, energy]) => ({ term, energy }));
+}
+
+/** Données de référence (langues, pays, paramètres, mots d'énergie), validées. */
 export function readSeedData() {
   return {
+    energyTerms: readEnergyTerms(),
     languages: read("languages.json", languageSchema),
     countries: read("countries.json", countrySchema),
     settings: read("settings.json", settingSchema),

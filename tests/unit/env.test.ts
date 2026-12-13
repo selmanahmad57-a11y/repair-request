@@ -1,10 +1,14 @@
+import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { publicEnvSchema, serverEnvSchema } from "@/lib/env-schema";
+
+const PLATE_ENCRYPTION_KEY = randomBytes(32).toString("base64");
 
 describe("serverEnvSchema", () => {
   it("accepte une URL Neon passant par le pooler", () => {
     const result = serverEnvSchema.safeParse({
       DATABASE_URL: "postgresql://u:p@ep-test-123-pooler.eu-central-1.aws.neon.tech/db?sslmode=require",
+      PLATE_ENCRYPTION_KEY,
     });
     expect(result.success).toBe(true);
   });
@@ -12,6 +16,7 @@ describe("serverEnvSchema", () => {
   it("refuse une URL directe (sans pooler)", () => {
     const result = serverEnvSchema.safeParse({
       DATABASE_URL: "postgresql://u:p@ep-test-123.eu-central-1.aws.neon.tech/db?sslmode=require",
+      PLATE_ENCRYPTION_KEY,
     });
     expect(result.success).toBe(false);
   });
