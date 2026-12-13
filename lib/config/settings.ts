@@ -1,0 +1,36 @@
+import { z } from "zod";
+
+/**
+ * Registre des paramètres métier : uniquement les clés et la forme attendue.
+ * Les VALEURS sont en base (table settings), jamais dans le code.
+ * Ajouter un paramètre = une entrée ici + une ligne de seed/migration de données.
+ */
+const positiveInteger = z.number().int().positive();
+
+export const settingSchemas = {
+  /** F4 — délai avant expiration d'une demande sans réponse. */
+  "request.expiry_hours": positiveInteger,
+  /** F4 — nombre maximal de garages destinataires d'une demande. */
+  "request.max_garages": positiveInteger,
+  /** F6 — délai du rappel avant le rendez-vous. */
+  "appointment.reminder_hours_before": positiveInteger,
+  /** §9 — conservation des demandes non abouties. */
+  "retention.unfinished_request_months": positiveInteger,
+  /** §9 — suppression de la plaque après le rendez-vous. */
+  "retention.plate_days_after_appointment": positiveInteger,
+  /** F3 — durée maximale d'un message vocal. */
+  "media.voice_max_seconds": positiveInteger,
+  /** F3 — nombre maximal de photos. */
+  "media.photos_max": positiveInteger,
+  /** F2 — longueur minimale avant suggestions. */
+  "search.min_query_length": positiveInteger,
+  /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */
+  "garage.allowed_activity_codes": z.array(z.string().min(1)).min(1),
+} as const;
+
+export type SettingKey = keyof typeof settingSchemas;
+export type SettingValue<K extends SettingKey> = z.infer<(typeof settingSchemas)[K]>;
+
+export function isSettingKey(key: string): key is SettingKey {
+  return Object.hasOwn(settingSchemas, key);
+}

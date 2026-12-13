@@ -1,0 +1,178 @@
+/*
+ * Styles de base. Règles du dépôt :
+ * - propriétés logiques uniquement (inline/block, start/end) pour le RTL ;
+ * - contrastes WCAG AA (au moins 4.5:1 pour le texte) ;
+ * - cibles tactiles d'au moins 44 px.
+ */
+:root {
+  --color-text: #1b1f24;
+  --color-muted: #4a5360; /* 7.6:1 sur blanc */
+  --color-bg: #ffffff;
+  --color-surface: #f3f5f8;
+  --color-primary: #0b4f8a; /* 8.3:1 sur blanc */
+  --color-primary-contrast: #ffffff;
+  --color-focus: #b35c00;
+  --radius: 0.5rem;
+  --space-1: 0.5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --target-size: 2.75rem;
+  --container: 60rem;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 1.125rem;
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-4);
+}
+
+main:focus {
+  outline: none;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.2;
+  margin-block: 0 var(--space-2);
+}
+
+h2 {
+  font-size: 1.5rem;
+  margin-block: var(--space-4) var(--space-2);
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.container {
+  inline-size: 100%;
+  max-inline-size: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--space-2);
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--space-2);
+  inset-block-start: calc(-1 * var(--space-4) * 2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  inset-block-start: var(--space-1);
+}
+
+.site-header {
+  background: var(--color-surface);
+  border-block-end: 1px solid #d5dbe3;
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+.language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.language-switcher__link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius);
+}
+
+.language-switcher__link[aria-current="true"] {
+  font-weight: 700;
+  text-decoration-thickness: 3px;
+}
+
+.lead {
+  font-size: 1.25rem;
+  color: var(--color-muted);
+  max-inline-size: 40rem;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-3);
+  margin: 0;
+}
+
+.steps li {
+  padding-inline-start: var(--space-1);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-footer {
+  background: var(--color-surface);
+  color: var(--color-muted);
+  font-size: 1rem;
+  padding-block: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

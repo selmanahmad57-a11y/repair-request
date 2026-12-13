@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { publicEnvSchema, serverEnvSchema } from "@/lib/env-schema";
+
+describe("serverEnvSchema", () => {
+  it("accepte une URL Neon passant par le pooler", () => {
+    const result = serverEnvSchema.safeParse({
+      DATABASE_URL: "postgresql://u:p@ep-test-123-pooler.eu-central-1.aws.neon.tech/db?sslmode=require",
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("refuse une URL directe (sans pooler)", () => {
+    const result = serverEnvSchema.safeParse({
+      DATABASE_URL: "postgresql://u:p@ep-test-123.eu-central-1.aws.neon.tech/db?sslmode=require",
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("refuse une variable absente", () => {
+    expect(serverEnvSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("publicEnvSchema", () => {
+  it("n'accepte comme langue par défaut qu'une langue ayant un fichier de traduction", () => {
+    expect(publicEnvSchema.safeParse({ NEXT_PUBLIC_DEFAULT_LOCALE: "fr" }).success).toBe(true);
+    expect(publicEnvSchema.safeParse({ NEXT_PUBLIC_DEFAULT_LOCALE: "xx" }).success).toBe(false);
+  });
+});

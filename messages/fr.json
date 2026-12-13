@@ -1,0 +1,27 @@
+{
+  "Metadata": {
+    "title": "repair-request — Demandez un devis de réparation automobile",
+    "description": "Décrivez votre panne dans votre langue et recevez le prix ferme d'un garage indépendant près de chez vous."
+  },
+  "Layout": {
+    "brand": "repair-request",
+    "skipToContent": "Aller au contenu",
+    "languageNav": "Choix de la langue",
+    "disclaimer": "La plateforme ne fait ni diagnostic ni réparation. Le devis engage le garage."
+  },
+  "Home": {
+    "title": "Faites réparer votre voiture à un prix ferme",
+    "intro": "Décrivez votre panne avec vos mots, dans votre langue. Les garages indépendants près de chez vous reçoivent une fiche claire et vous répondent avec un prix ferme.",
+    "stepsTitle": "Comment ça marche",
+    "steps": {
+      "vehicle": "Identifiez votre véhicule",
+      "problem": "Trouvez ou décrivez votre panne : texte, voix ou photo",
+      "quote": "Recevez un prix ferme, la disponibilité des pièces et un créneau"
+    }
+  },
+  "NotFound": {
+    "title": "Page introuvable",
+    "body": "La page que vous cherchez n'existe pas.",
+    "backHome": "Retour à l'accueil"
+  }
+}

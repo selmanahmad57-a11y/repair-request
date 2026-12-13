@@ -1,0 +1,27 @@
+{
+  "Metadata": {
+    "title": "repair-request — Peça um orçamento de reparação automóvel",
+    "description": "Descreva a avaria do seu carro na sua língua e receba um preço firme de uma oficina independente perto de si."
+  },
+  "Layout": {
+    "brand": "repair-request",
+    "skipToContent": "Ir para o conteúdo",
+    "languageNav": "Escolha do idioma",
+    "disclaimer": "A plataforma não faz diagnósticos nem reparações. O orçamento vincula a oficina."
+  },
+  "Home": {
+    "title": "Repare o seu carro a um preço firme",
+    "intro": "Descreva a avaria com as suas palavras, na sua língua. As oficinas independentes perto de si recebem uma ficha clara e respondem com um preço firme.",
+    "stepsTitle": "Como funciona",
+    "steps": {
+      "vehicle": "Identifique o seu veículo",
+      "problem": "Encontre ou descreva a avaria: texto, voz ou fotografia",
+      "quote": "Receba um preço firme, a disponibilidade das peças e uma marcação"
+    }
+  },
+  "NotFound": {
+    "title": "Página não encontrada",
+    "body": "A página que procura não existe.",
+    "backHome": "Voltar à página inicial"
+  }
+}
