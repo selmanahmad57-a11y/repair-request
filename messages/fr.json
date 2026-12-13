@@ -74,7 +74,8 @@
     "plateHint": "Format : {example}. Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
     "plateInvalid": "Ce numéro ne correspond pas au format attendu ({example}). Corrigez-le ou laissez le champ vide.",
     "vehicleInvalid": "Ce véhicule n'est plus disponible. Choisissez-le à nouveau.",
-    "createRequest": "Continuer ma demande"
+    "createRequest": "Continuer ma demande",
+    "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
   },
   "Request": {
     "metaTitle": "Votre demande",

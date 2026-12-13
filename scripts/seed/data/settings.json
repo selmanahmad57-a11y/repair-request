@@ -1,4 +1,6 @@
 [
+  { "key": "request.create_limit_per_ip", "countryCode": null, "value": 10 },
+  { "key": "request.create_limit_window_minutes", "countryCode": null, "value": 60 },
   { "key": "request.expiry_hours", "countryCode": null, "value": 48 },
   { "key": "request.max_garages", "countryCode": null, "value": 3 },
   { "key": "appointment.reminder_hours_before", "countryCode": null, "value": 24 },

@@ -74,7 +74,8 @@
     "plateHint": "Format: {example}. It is encrypted and only visible to the garages that receive your request.",
     "plateInvalid": "This number does not match the expected format ({example}). Correct it or leave the field empty.",
     "vehicleInvalid": "This vehicle is no longer available. Please choose it again.",
-    "createRequest": "Continue my request"
+    "createRequest": "Continue my request",
+    "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}."
   },
   "Request": {
     "metaTitle": "Your request",

@@ -52,12 +52,18 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      # Clé de chiffrement des plaques propre à chaque exécution (jamais réutilisée, masquée dans les journaux).
-      - name: Clé de chiffrement des plaques (éphémère)
+      # Secrets propres à chaque exécution (jamais réutilisés, masqués dans les journaux).
+      - name: Secrets éphémères (clé des plaques, secret de hachage des IP)
         run: |
           key="$(openssl rand -base64 32)"
+          ip_secret="$(openssl rand -base64 32)"
           echo "::add-mask::$key"
-          echo "PLATE_ENCRYPTION_KEY=$key" >> "$GITHUB_ENV"
+          echo "::add-mask::$ip_secret"
+          {
+            echo "PLATE_ENCRYPTION_KEY=$key"
+            echo "PLATE_ENCRYPTION_KEY_ID=ci"
+            echo "RATE_LIMIT_IP_SECRET=$ip_secret"
+          } >> "$GITHUB_ENV"
 
       - name: Date d'expiration de la branche Neon
         id: expiry

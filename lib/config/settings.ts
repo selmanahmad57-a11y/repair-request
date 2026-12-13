@@ -8,6 +8,10 @@ import { z } from "zod";
 const positiveInteger = z.number().int().positive();
 
 export const settingSchemas = {
+  /** Anti-abus — nombre maximal de demandes créées par adresse IP dans la fenêtre ci-dessous. */
+  "request.create_limit_per_ip": positiveInteger,
+  /** Anti-abus — durée de la fenêtre de la limite par adresse IP. */
+  "request.create_limit_window_minutes": positiveInteger,
   /** F4 — délai avant expiration d'une demande sans réponse. */
   "request.expiry_hours": positiveInteger,
   /** F4 — nombre maximal de garages destinataires d'une demande. */

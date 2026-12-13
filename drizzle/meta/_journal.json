@@ -29,6 +29,13 @@
       "when": 1797190432020,
       "tag": "0003_vehicle_search_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797194667325,
+      "tag": "0004_request_token_rate_limit",
+      "breakpoints": true
     }
   ]
 }

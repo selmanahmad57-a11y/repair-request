@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { z } from "zod";
 import type { Locale } from "@/i18n/locales.generated";
-import { getRequestSummary } from "@/lib/requests/repository";
+import { getRequestSummaryByToken } from "@/lib/requests/repository";
+import { isAcceptableToken } from "@/lib/requests/token";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/request/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]">): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as Locale, namespace: "Request" });
-  return { title: t("metaTitle"), robots: { index: false } };
+  // Le lien contient le jeton d'accès : jamais indexé, jamais transmis en Referer
+  // (doublé par les en-têtes X-Robots-Tag et Referrer-Policy de next.config.ts).
+  return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
 /**
- * Demande en cours (fin de F1). L'identifiant est un UUID aléatoire, non devinable.
+ * Demande en cours (fin de F1), ouverte par son jeton d'accès (256 bits ; refusé sous 128 bits sans requête en base).
  * La plaque n'est jamais déchiffrée ici : seule sa présence est indiquée.
  */
-export default async function RequestPage({ params }: PageProps<"/[locale]/request/[id]">) {
-  const { locale, id } = await params;
+export default async function RequestPage({ params }: PageProps<"/[locale]/request/[token]">) {
+  const { locale, token } = await params;
   setRequestLocale(locale as Locale);
-  if (!z.uuid().safeParse(id).success) notFound();
-  const request = await getRequestSummary(id);
+  if (!isAcceptableToken(token)) notFound();
+  const request = await getRequestSummaryByToken(token);
   if (!request) notFound();
 
   const t = await getTranslations("Request");

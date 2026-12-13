@@ -43,6 +43,11 @@ export function RequestForm({ selection, plateExample }: Props) {
           </p>
         )}
       </div>
+      {state.error === "rateLimited" && (
+        <p className="field__error" role="alert">
+          {t("rateLimited", { minutes: state.retryMinutes ?? 0 })}
+        </p>
+      )}
       {state.error === "invalidVehicle" && (
         <p className="field__error" role="alert">
           {t("vehicleInvalid")}

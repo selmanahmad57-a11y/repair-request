@@ -74,7 +74,8 @@
     "plateHint": "Formato: {example}. É cifrada e só será visível para as oficinas que receberem o seu pedido.",
     "plateInvalid": "Este número não corresponde ao formato esperado ({example}). Corrija-o ou deixe o campo vazio.",
     "vehicleInvalid": "Este veículo já não está disponível. Escolha-o novamente.",
-    "createRequest": "Continuar o meu pedido"
+    "createRequest": "Continuar o meu pedido",
+    "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
   },
   "Request": {
     "metaTitle": "O seu pedido",

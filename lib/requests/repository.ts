@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
 import { requests, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } from "@/lib/db/schema";
 import type { ResolvedVehicle } from "@/lib/vehicles/resolve";
+import { generateAccessToken, hashAccessToken } from "./token";
 
 export interface NewDraftRequest {
   language: string;
@@ -11,12 +12,14 @@ export interface NewDraftRequest {
   plateEncrypted: string | null;
 }
 
-/** Crée une demande en brouillon (fin de F1) et renvoie son identifiant. */
+/** Crée une demande en brouillon (fin de F1) et renvoie son jeton d'accès (jamais stocké en clair). */
 export async function createDraftRequest(input: NewDraftRequest): Promise<string> {
   const { vehicle } = input;
+  const token = generateAccessToken();
   const [row] = await getDb()
     .insert(requests)
     .values({
+      accessTokenHash: hashAccessToken(token),
       language: input.language,
       countryCode: input.countryCode,
       makeId: vehicle.make.id,
@@ -30,11 +33,11 @@ export async function createDraftRequest(input: NewDraftRequest): Promise<string
     })
     .returning({ id: requests.id });
   if (!row) throw new Error("Création de la demande impossible");
-  return row.id;
+  return token;
 }
 
-/** Résumé d'une demande pour l'automobiliste. La plaque n'est jamais relue : seulement sa présence. */
-export async function getRequestSummary(id: string) {
+/** Résumé d'une demande, retrouvée par son jeton. La plaque n'est jamais relue : seulement sa présence. */
+export async function getRequestSummaryByToken(token: string) {
   const [row] = await getDb()
     .select({
       id: requests.id,
@@ -55,6 +58,6 @@ export async function getRequestSummary(id: string) {
     .innerJoin(vehicleModels, eq(vehicleModels.id, requests.modelId))
     .leftJoin(vehicleGenerations, eq(vehicleGenerations.id, requests.generationId))
     .leftJoin(vehicleVariants, eq(vehicleVariants.id, requests.variantId))
-    .where(eq(requests.id, id));
+    .where(eq(requests.accessTokenHash, hashAccessToken(token)));
   return row ?? null;
 }

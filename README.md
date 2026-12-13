@@ -9,7 +9,7 @@ Prérequis : Node 24 (`.nvmrc`), pnpm 10, un projet Neon en région UE.
 
 ```sh
 pnpm install
-cp .env.example .env.local   # renseigner les URL Neon (pooler + directe) et PLATE_ENCRYPTION_KEY (openssl rand -base64 32)
+cp .env.example .env.local   # renseigner les URL Neon (pooler + directe) et les secrets (openssl rand -base64 32)
 pnpm db:migrate              # applique /drizzle (extensions pg_trgm, unaccent, tables de configuration)
 pnpm db:seed                 # langues, pays, paramètres, mots d'énergie (scripts/seed/data/*.json)
 pnpm vehicles:import         # référentiel véhicules + index de recherche (scripts/vehicles/snapshot.json)
@@ -56,7 +56,17 @@ pnpm vehicles:import   # charge l'instantané en base (idempotent ; les lignes d
 
 ### Plaque d'immatriculation
 
-Facultative ; validée selon `countries.plate_pattern` du pays de la plateforme (`platform.default_country`), exemple affiché : `plate.example`. Chiffrée en AES-256-GCM avec `PLATE_ENCRYPTION_KEY` avant l'écriture en base (`requests.plate_encrypted`, format `v1:…`). Jamais affichée à l'automobiliste après saisie, jamais loggée. **Une clé différente par environnement** ; perdre la clé rend les plaques illisibles.
+Facultative ; validée selon `countries.plate_pattern` du pays de la plateforme (`platform.default_country`), exemple affiché : `plate.example`. Chiffrée en AES-256-GCM avant l'écriture en base (`requests.plate_encrypted`), au format `v1:<id de clé>:<iv>:<tag>:<chiffré>`. Jamais réaffichée à l'automobiliste après saisie, jamais loggée. **Une clé différente par environnement.**
+
+Changer de clé (rotation), sans perdre les anciennes plaques :
+1. ajouter l'ancienne clé à `PLATE_ENCRYPTION_PREVIOUS_KEYS` (`id:clé_base64`, séparées par des virgules) ;
+2. mettre la nouvelle clé dans `PLATE_ENCRYPTION_KEY` avec un **nouvel** `PLATE_ENCRYPTION_KEY_ID` ;
+3. redéployer : les nouvelles plaques utilisent la nouvelle clé, les anciennes restent lisibles grâce à l'id inscrit dans chaque valeur (`rewrapPlate` permet de les rechiffrer). Ne retirer une ancienne clé qu'une fois plus aucune plaque chiffrée avec elle.
+
+### Demande et lien de suivi
+
+- Lien `/<langue>/request/<jeton>` : jeton aléatoire de 256 bits (refusé sous 128 bits) ; en base, seule son empreinte SHA-256. Page servie avec `noindex`, `Referrer-Policy: no-referrer` et `Cache-Control: private, no-store`.
+- Limite de création par adresse IP : `request.create_limit_per_ip` demandes par `request.create_limit_window_minutes`. L'IP n'est stockée qu'en empreinte HMAC (`RATE_LIMIT_IP_SECRET`), purgée à la fin de la fenêtre. L'IP est lue dans `X-Forwarded-For`, que l'hébergeur doit écraser (c'est le cas de Vercel).
 
 Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `curation.json`, puis `vehicles:fetch` et `vehicles:import`.
 
@@ -84,7 +94,7 @@ Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `
 | `NEON_CI_PARENT_BRANCH` | Variable | branche Neon parente des branches de CI (`preproduction`, jamais `production`) |
 | `NEON_API_KEY` | Secret | clé API Neon **limitée au projet** (voir ci-dessous) |
 
-Les e2e génèrent aussi une `PLATE_ENCRYPTION_KEY` propre à chaque exécution (aucun secret à configurer).
+Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer).
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
 
