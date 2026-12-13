@@ -77,7 +77,7 @@ Plateforme multilingue de demande de réparation automobile. Le cahier des charg
 5. `pnpm hardcode:check` — détection de valeurs métier en dur (taux, montants, délais, URL)
 6. `pnpm db:check` — schéma et migrations cohérents (drizzle-kit)
 7. `pnpm build`
-8. `pnpm test:e2e` — parcours principaux (sur la branche principale)
+8. `pnpm test:e2e` — parcours principaux (sur chaque pull request vers main et sur main)
 
 Un push qui ne passe pas la CI n'est pas fusionné.
 

@@ -5,9 +5,13 @@ on:
   pull_request:
     branches: [main]
 
+# Une exécution par pull request (ou par branche pour les push).
+# Sur une pull request, un nouveau push annule l'exécution précédente : sa branche Neon
+# éphémère est alors supprimée par l'étape finale (always()), donc les bases ne s'accumulent pas.
+# Sur main, les exécutions ne sont jamais annulées (chaque commit fusionné est testé).
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   # Variable de dépôt (Settings › Secrets and variables › Actions › Variables).
@@ -36,7 +40,8 @@ jobs:
   e2e:
     name: Parcours e2e (branche Neon éphémère)
     needs: checks
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Sur chaque pull request vers main et sur chaque push sur main.
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
