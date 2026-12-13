@@ -4,10 +4,14 @@ import { trackRequests, useOwnIp, WCAG } from "./support";
 
 const requests = trackRequests();
 
-/** Crée une demande depuis la recherche véhicule, puis ouvre le catalogue de pannes. */
+/**
+ * Crée une demande depuis la recherche véhicule, puis ouvre le catalogue de pannes.
+ * La requête doit désigner une génération (« 208 ii … ») : un modèle seul laisse la sélection incomplète.
+ */
 async function openCatalog(page: Page, locale: string, query: string, labels: { create: string; choose: string }) {
   await page.goto(`/${locale}/vehicle?${new URLSearchParams({ q: query })}`);
   await page.locator(".vehicle-search__result").first().click();
+  await expect(page.getByRole("status").getByRole("listitem")).not.toHaveCount(0);
   await page.getByRole("button", { name: labels.create }).click();
   await requests.tokenFrom(page);
   await page.getByRole("link", { name: labels.choose }).click();
@@ -22,7 +26,7 @@ test.describe("F2 — catalogue de pannes filtré selon le véhicule", () => {
   test.afterAll(async () => requests.cleanup());
 
   test("voiture électrique : pas de vidange ni de fumée noire, batterie de traction proposée", async ({ page }) => {
-    await openCatalog(page, "fr", "208 électrique", FR);
+    await openCatalog(page, "fr", "208 ii électrique", FR);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quelle est la panne ?");
     await expect(page.locator(".lead")).toContainText("Peugeot 208");
     await expect(page.locator(".lead")).toContainText("Électrique");
@@ -57,7 +61,7 @@ test.describe("F2 — catalogue de pannes filtré selon le véhicule", () => {
   });
 
   test("en arabe (RTL) : catalogue traduit et accessible", async ({ page }) => {
-    await openCatalog(page, "ar", "208 كهربائي", { create: "متابعة طلبي", choose: "اختيار العطل" });
+    await openCatalog(page, "ar", "208 ii كهربائي", { create: "متابعة طلبي", choose: "اختيار العطل" });
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ما هو العطل؟");
     await expect(entry(page, "traction_battery").first()).toContainText("بطارية الجر");
