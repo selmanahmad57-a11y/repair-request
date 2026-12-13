@@ -17,11 +17,47 @@
       "vehicle": "Identifiez votre véhicule",
       "problem": "Trouvez ou décrivez votre panne : texte, voix ou photo",
       "quote": "Recevez un prix ferme, la disponibilité des pièces et un créneau"
-    }
+    },
+    "cta": "Commencer ma demande"
   },
   "NotFound": {
     "title": "Page introuvable",
     "body": "La page que vous cherchez n'existe pas.",
     "backHome": "Retour à l'accueil"
+  },
+  "Vehicle": {
+    "metaTitle": "Votre véhicule",
+    "title": "Quel est votre véhicule ?",
+    "intro": "Choisissez la marque, le modèle et l'énergie. Les autres informations sont facultatives.",
+    "legend": "Votre véhicule",
+    "make": "Marque",
+    "model": "Modèle",
+    "generation": "Génération",
+    "generationHint": "Le numéro de génération figure souvent sur la carte grise ou dans le carnet d'entretien.",
+    "generationUnknown": "Je ne sais pas",
+    "generationYears": "{name} ({start}–{end})",
+    "generationFrom": "{name} (depuis {start})",
+    "energy": "Énergie",
+    "energies": {
+      "petrol": "Essence",
+      "diesel": "Diesel",
+      "hybrid": "Hybride",
+      "electric": "Électrique",
+      "lpg": "GPL"
+    },
+    "variant": "Version (facultatif)",
+    "variantUnknown": "Je ne sais pas / autre",
+    "displacement": "Cylindrée en cm³ (facultatif)",
+    "power": "Puissance en ch (facultatif)",
+    "choose": "Choisir…",
+    "continue": "Continuer",
+    "summaryTitle": "Votre véhicule",
+    "change": "Modifier",
+    "noModels": "Aucun modèle n'est disponible pour cette marque.",
+    "sourcesTitle": "Sources des données véhicules",
+    "sourceLicense": "Licence : {license}",
+    "sourceUpdated": "Licence : {license} — mise à jour des données : {date}",
+    "displacementValue": "{value, number} cm³",
+    "powerKwValue": "{value, number} kW"
   }
 }

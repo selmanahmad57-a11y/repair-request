@@ -1,0 +1,500 @@
+{
+  "_doc": "Marques importées (40). Rangs 1–20 : immatriculations de voitures particulières neuves en France en 2025, PFA (chiffres provisoires, compilés par AAA Data). Rangs 21–40 : complément choisi pour leur présence dans le parc roulant français, sans classement officiel — à valider.",
+  "brands": [
+    {
+      "key": "renault",
+      "name": "Renault",
+      "rank": 1,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q6686"
+      ],
+      "ademeNames": [
+        "RENAULT"
+      ]
+    },
+    {
+      "key": "peugeot",
+      "name": "Peugeot",
+      "rank": 2,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q6742",
+        "Q126871206"
+      ],
+      "ademeNames": [
+        "PEUGEOT"
+      ]
+    },
+    {
+      "key": "dacia",
+      "name": "Dacia",
+      "rank": 3,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q27460",
+        "Q131701890"
+      ],
+      "ademeNames": [
+        "DACIA"
+      ]
+    },
+    {
+      "key": "citroen",
+      "name": "Citroën",
+      "rank": 4,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q6746"
+      ],
+      "ademeNames": [
+        "CITROEN"
+      ]
+    },
+    {
+      "key": "volkswagen",
+      "name": "Volkswagen",
+      "rank": 5,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q246"
+      ],
+      "ademeNames": [
+        "VOLKSWAGEN"
+      ]
+    },
+    {
+      "key": "toyota",
+      "name": "Toyota",
+      "rank": 6,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q53268"
+      ],
+      "ademeNames": [
+        "TOYOTA"
+      ]
+    },
+    {
+      "key": "bmw",
+      "name": "BMW",
+      "rank": 7,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q26678"
+      ],
+      "ademeNames": [
+        "B.M.W."
+      ]
+    },
+    {
+      "key": "skoda",
+      "name": "Škoda",
+      "rank": 8,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q29637",
+        "Q135700024"
+      ],
+      "ademeNames": [
+        "SKODA"
+      ]
+    },
+    {
+      "key": "audi",
+      "name": "Audi",
+      "rank": 9,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q23317",
+        "Q124983953"
+      ],
+      "ademeNames": [
+        "AUDI"
+      ]
+    },
+    {
+      "key": "hyundai",
+      "name": "Hyundai",
+      "rank": 10,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q55931",
+        "Q125054811"
+      ],
+      "ademeNames": [
+        "HYUNDAI"
+      ]
+    },
+    {
+      "key": "mercedes-benz",
+      "name": "Mercedes-Benz",
+      "rank": 11,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q36008"
+      ],
+      "ademeNames": [
+        "MERCEDES"
+      ]
+    },
+    {
+      "key": "ford",
+      "name": "Ford",
+      "rank": 12,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q44294",
+        "Q20827633"
+      ],
+      "ademeNames": [
+        "FORD"
+      ]
+    },
+    {
+      "key": "kia",
+      "name": "Kia",
+      "rank": 13,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q35349"
+      ],
+      "ademeNames": [
+        "KIA"
+      ]
+    },
+    {
+      "key": "opel",
+      "name": "Opel",
+      "rank": 14,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q40966"
+      ],
+      "ademeNames": [
+        "OPEL"
+      ]
+    },
+    {
+      "key": "nissan",
+      "name": "Nissan",
+      "rank": 15,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q20165",
+        "Q125130399"
+      ],
+      "ademeNames": [
+        "NISSAN"
+      ]
+    },
+    {
+      "key": "mini",
+      "name": "Mini",
+      "rank": 16,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q116232"
+      ],
+      "ademeNames": [
+        "MINI"
+      ]
+    },
+    {
+      "key": "tesla",
+      "name": "Tesla",
+      "rank": 17,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q478214",
+        "Q124981765"
+      ],
+      "ademeNames": [
+        "TESLA"
+      ]
+    },
+    {
+      "key": "cupra",
+      "name": "Cupra",
+      "rank": 18,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q8352675"
+      ],
+      "ademeNames": [
+        "CUPRA"
+      ]
+    },
+    {
+      "key": "fiat",
+      "name": "Fiat",
+      "rank": 19,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q27597",
+        "Q139960054"
+      ],
+      "ademeNames": [
+        "FIAT"
+      ]
+    },
+    {
+      "key": "suzuki",
+      "name": "Suzuki",
+      "rank": 20,
+      "rankSource": "pfa-2025",
+      "wikidataIds": [
+        "Q181642"
+      ],
+      "ademeNames": [
+        "SUZUKI"
+      ]
+    },
+    {
+      "key": "mg",
+      "name": "MG",
+      "rank": 21,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q26777796"
+      ],
+      "ademeNames": [
+        "M.G."
+      ]
+    },
+    {
+      "key": "seat",
+      "name": "SEAT",
+      "rank": 22,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q188217"
+      ],
+      "ademeNames": [
+        "SEAT"
+      ]
+    },
+    {
+      "key": "volvo",
+      "name": "Volvo",
+      "rank": 23,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q215293",
+        "Q20827600"
+      ],
+      "ademeNames": [
+        "VOLVO"
+      ]
+    },
+    {
+      "key": "jeep",
+      "name": "Jeep",
+      "rank": 24,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q30113"
+      ],
+      "ademeNames": [
+        "JEEP"
+      ]
+    },
+    {
+      "key": "ds",
+      "name": "DS",
+      "rank": 25,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q16040593"
+      ],
+      "ademeNames": [
+        "DS"
+      ]
+    },
+    {
+      "key": "mazda",
+      "name": "Mazda",
+      "rank": 26,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q35996"
+      ],
+      "ademeNames": [
+        "MAZDA"
+      ]
+    },
+    {
+      "key": "alfa-romeo",
+      "name": "Alfa Romeo",
+      "rank": 27,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q26921",
+        "Q124982078"
+      ],
+      "ademeNames": [
+        "ALFA ROMEO"
+      ]
+    },
+    {
+      "key": "honda",
+      "name": "Honda",
+      "rank": 28,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q9584",
+        "Q124966298"
+      ],
+      "ademeNames": [
+        "HONDA"
+      ]
+    },
+    {
+      "key": "byd",
+      "name": "BYD",
+      "rank": 29,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q27423"
+      ],
+      "ademeNames": [
+        "BYD"
+      ]
+    },
+    {
+      "key": "land-rover",
+      "name": "Land Rover",
+      "rank": 30,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q26777551"
+      ],
+      "ademeNames": [
+        "LAND ROVER"
+      ]
+    },
+    {
+      "key": "lexus",
+      "name": "Lexus",
+      "rank": 31,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q35919"
+      ],
+      "ademeNames": [
+        "LEXUS"
+      ]
+    },
+    {
+      "key": "porsche",
+      "name": "Porsche",
+      "rank": 32,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q40993",
+        "Q124966804"
+      ],
+      "ademeNames": [
+        "PORSCHE"
+      ]
+    },
+    {
+      "key": "smart",
+      "name": "Smart",
+      "rank": 33,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q156490"
+      ],
+      "ademeNames": [
+        "SMART"
+      ]
+    },
+    {
+      "key": "mitsubishi",
+      "name": "Mitsubishi",
+      "rank": 34,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q36033",
+        "Q63118791"
+      ],
+      "ademeNames": [
+        "MITSUBISHI"
+      ]
+    },
+    {
+      "key": "alpine",
+      "name": "Alpine",
+      "rank": 35,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q26944"
+      ],
+      "ademeNames": [
+        "ALPINE"
+      ]
+    },
+    {
+      "key": "polestar",
+      "name": "Polestar",
+      "rank": 36,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q4047174"
+      ],
+      "ademeNames": [
+        "POLESTAR"
+      ]
+    },
+    {
+      "key": "lancia",
+      "name": "Lancia",
+      "rank": 37,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q35896"
+      ],
+      "ademeNames": [
+        "LANCIA"
+      ]
+    },
+    {
+      "key": "subaru",
+      "name": "Subaru",
+      "rank": 38,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q172741",
+        "Q125214266"
+      ],
+      "ademeNames": [
+        "SUBARU"
+      ]
+    },
+    {
+      "key": "jaguar",
+      "name": "Jaguar",
+      "rank": 39,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q21170490"
+      ],
+      "ademeNames": [
+        "JAGUAR"
+      ]
+    },
+    {
+      "key": "chevrolet",
+      "name": "Chevrolet",
+      "rank": 40,
+      "rankSource": "complement-a-valider",
+      "wikidataIds": [
+        "Q29570"
+      ],
+      "ademeNames": [
+        "CHEVROLET"
+      ]
+    }
+  ]
+}

@@ -15,6 +15,13 @@
       "when": 1797175122362,
       "tag": "0001_config_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797183966253,
+      "tag": "0002_vehicles",
+      "breakpoints": true
     }
   ]
 }

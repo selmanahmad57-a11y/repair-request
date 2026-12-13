@@ -1,0 +1,14 @@
+{
+  "_doc": "Règles de nettoyage du référentiel véhicules, appliquées par vehicles:fetch. Motifs : expressions régulières insensibles à la casse, testées sur le nom affiché (sans la marque).",
+  "excludeNamePatterns": [
+    "^Q\\d+$",
+    "^type\\s",
+    "\\b\\d+\\s*CV$",
+    "\\bconcept\\b",
+    "\\bvision\\b",
+    "\\bprototype\\b",
+    "\\bpikes peak\\b",
+    "\\b(rally\\d?|r[1-5]|s\\d{4}|wrc|f1)\\b"
+  ],
+  "excludeByBrand": {}
+}

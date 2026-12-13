@@ -17,11 +17,47 @@
       "vehicle": "Identify your vehicle",
       "problem": "Find or describe the problem: text, voice or photo",
       "quote": "Get a firm price, parts availability and an appointment slot"
-    }
+    },
+    "cta": "Start my request"
   },
   "NotFound": {
     "title": "Page not found",
     "body": "The page you are looking for does not exist.",
     "backHome": "Back to home"
+  },
+  "Vehicle": {
+    "metaTitle": "Your vehicle",
+    "title": "What is your vehicle?",
+    "intro": "Choose the make, model and fuel type. Other details are optional.",
+    "legend": "Your vehicle",
+    "make": "Make",
+    "model": "Model",
+    "generation": "Generation",
+    "generationHint": "The generation number is often shown on the registration document or in the service book.",
+    "generationUnknown": "I don't know",
+    "generationYears": "{name} ({start}–{end})",
+    "generationFrom": "{name} (since {start})",
+    "energy": "Fuel type",
+    "energies": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "electric": "Electric",
+      "lpg": "LPG"
+    },
+    "variant": "Version (optional)",
+    "variantUnknown": "I don't know / other",
+    "displacement": "Engine size in cc (optional)",
+    "power": "Power in hp (optional)",
+    "choose": "Choose…",
+    "continue": "Continue",
+    "summaryTitle": "Your vehicle",
+    "change": "Change",
+    "noModels": "No models are available for this make.",
+    "sourcesTitle": "Vehicle data sources",
+    "sourceLicense": "Licence: {license}",
+    "sourceUpdated": "Licence: {license} — data updated: {date}",
+    "displacementValue": "{value, number} cc",
+    "powerKwValue": "{value, number} kW"
   }
 }

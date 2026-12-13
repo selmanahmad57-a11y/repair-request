@@ -176,3 +176,160 @@ a {
     transition: none !important;
   }
 }
+
+/* Bouton secondaire */
+.button--secondary {
+  background: var(--color-bg);
+  color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+}
+
+/* Formulaires (F1) */
+.form {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  max-inline-size: 36rem;
+}
+
+.form fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  inline-size: 100%;
+}
+
+.form legend {
+  font-weight: 700;
+  font-size: 1.25rem;
+  margin-block-end: var(--space-1);
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  inline-size: 100%;
+}
+
+.field > label,
+.field > legend {
+  font-weight: 600;
+}
+
+.field__hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.field-row {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  inline-size: 100%;
+}
+
+select,
+input[type="number"] {
+  font: inherit;
+  min-block-size: var(--target-size);
+  inline-size: 100%;
+  padding-inline: var(--space-1);
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2);
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.choice input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--color-primary);
+}
+
+button.button {
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Récapitulatif du véhicule : fil « Renault › Clio › … », sens de lecture respecté en RTL */
+.summary {
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  margin-block-end: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}
+
+.summary h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.summary__vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.summary__vehicle li + li::before {
+  content: "›";
+  padding-inline: 0.5em;
+  color: var(--color-muted);
+}
+
+[dir="rtl"] .summary__vehicle li + li::before {
+  content: "‹";
+}
+
+/* Mention des sources de données (licences) */
+.sources {
+  margin-block-start: var(--space-4);
+  font-size: 1rem;
+  color: var(--color-muted);
+}
+
+.sources h2 {
+  font-size: 1.125rem;
+}
+
+.sources__license::before {
+  content: "—";
+  padding-inline: 0.5em;
+  color: var(--color-muted);
+  display: inline-block;
+  text-decoration: none;
+}
