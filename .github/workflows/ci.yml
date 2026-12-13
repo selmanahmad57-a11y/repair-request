@@ -83,3 +83,13 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+      # Suppression systématique, y compris en cas d'échec ou d'annulation (always()).
+      # Filet de sécurité si cette étape ne s'exécute pas (runner perdu) : expires_at ci-dessus.
+      - name: Supprimer la branche Neon éphémère
+        if: always() && steps.neon.outputs.branch_id != ''
+        uses: neondatabase/delete-branch-action@v3
+        with:
+          project_id: ${{ vars.NEON_PROJECT_ID }}
+          api_key: ${{ secrets.NEON_API_KEY }}
+          branch: ${{ steps.neon.outputs.branch_id }}

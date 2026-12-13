@@ -53,6 +53,16 @@ Exception justifiée à `hardcode:check` : commentaire `// hardcode-ok: raison` 
 | `NEXT_PUBLIC_DEFAULT_LOCALE` | Variable | `fr` |
 | `NEON_PROJECT_ID` | Variable | identifiant du projet Neon |
 | `NEON_CI_PARENT_BRANCH` | Variable | branche Neon parente des branches de CI (`preproduction`, jamais `production`) |
-| `NEON_API_KEY` | Secret | clé API Neon |
+| `NEON_API_KEY` | Secret | clé API Neon **limitée au projet** (voir ci-dessous) |
 
-Les e2e (sur `main`) créent une branche Neon éphémère, supprimée automatiquement après 1 h.
+Les e2e (sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`).
+
+### Clé API Neon limitée au projet
+
+Utiliser une clé **Project-scoped**, jamais une clé personnelle ni une clé d'organisation (qui donnent accès à tous les projets).
+
+1. Console Neon : passer sur l'**organisation** qui contient le projet, puis **Settings › API keys**.
+2. **Create new** → **Project-scoped** → choisir le projet `repair-request` → copier la clé (affichée une seule fois).
+3. GitHub : l'enregistrer comme secret `NEON_API_KEY`.
+
+Une clé limitée au projet a les droits *Editor* sur ce seul projet : elle peut créer et supprimer des branches, mais ne peut ni supprimer le projet, ni gérer les accès, ni toucher aux autres projets. Seul un administrateur de l'organisation peut la créer. Elle se révoque au même endroit. Documentation : <https://neon.com/docs/manage/api-keys>.
