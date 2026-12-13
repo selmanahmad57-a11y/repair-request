@@ -58,6 +58,35 @@
     "sourceLicense": "Licence : {license}",
     "sourceUpdated": "Licence : {license} — mise à jour des données : {date}",
     "displacementValue": "{value, number} cm³",
-    "powerKwValue": "{value, number} kW"
+    "powerKwValue": "{value, number} kW",
+    "searchTitle": "Rechercher votre véhicule",
+    "searchLabel": "Modèle, génération, énergie",
+    "searchHint": "Par exemple : clio 4 diesel, 208 électrique, golf 7 tdi.",
+    "searchSubmit": "Rechercher",
+    "searchResults": "{count, plural, one {# véhicule trouvé} other {# véhicules trouvés}}",
+    "searchNoResults": "Aucun véhicule trouvé. Vérifiez l'orthographe ou choisissez pas à pas ci-dessous.",
+    "suggestionYears": "{start}–{end}",
+    "suggestionFrom": "depuis {start}",
+    "stepTitle": "Ou choisissez pas à pas",
+    "changeTitle": "Modifier le véhicule",
+    "requestTitle": "Plaque d'immatriculation",
+    "plateLabel": "Plaque d'immatriculation (facultatif)",
+    "plateHint": "Format : {example}. Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
+    "plateInvalid": "Ce numéro ne correspond pas au format attendu ({example}). Corrigez-le ou laissez le champ vide.",
+    "vehicleInvalid": "Ce véhicule n'est plus disponible. Choisissez-le à nouveau.",
+    "createRequest": "Continuer ma demande",
+    "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
+  },
+  "Request": {
+    "metaTitle": "Votre demande",
+    "title": "Votre demande est commencée",
+    "intro": "Votre véhicule est enregistré. La description de la panne sera la prochaine étape.",
+    "vehicleTitle": "Véhicule",
+    "plate": "Plaque d'immatriculation",
+    "plateSaved": "Enregistrée (chiffrée)",
+    "plateNone": "Non renseignée",
+    "displacement": "Cylindrée",
+    "power": "Puissance",
+    "powerHpValue": "{value, number} ch"
   }
 }

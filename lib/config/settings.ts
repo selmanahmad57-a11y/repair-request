@@ -8,6 +8,10 @@ import { z } from "zod";
 const positiveInteger = z.number().int().positive();
 
 export const settingSchemas = {
+  /** Anti-abus — nombre maximal de demandes créées par adresse IP dans la fenêtre ci-dessous. */
+  "request.create_limit_per_ip": positiveInteger,
+  /** Anti-abus — durée de la fenêtre de la limite par adresse IP. */
+  "request.create_limit_window_minutes": positiveInteger,
   /** F4 — délai avant expiration d'une demande sans réponse. */
   "request.expiry_hours": positiveInteger,
   /** F4 — nombre maximal de garages destinataires d'une demande. */
@@ -24,6 +28,16 @@ export const settingSchemas = {
   "media.photos_max": positiveInteger,
   /** F2 — longueur minimale avant suggestions. */
   "search.min_query_length": positiveInteger,
+  /** F1 — nombre maximal de suggestions de la recherche véhicule. */
+  "search.max_suggestions": positiveInteger,
+  /** F1 — similarité minimale (pg_trgm word_similarity, entre 0 et 1) pour proposer un véhicule. */
+  "search.vehicle_min_similarity": z.number().gt(0).lte(1),
+  /** F1 — longueur minimale d'un mot pour tolérer une faute de frappe sur l'énergie (« disel »). */
+  "search.typo_min_word_length": positiveInteger,
+  /** F1 — exemple de plaque affiché à l'automobiliste (par pays, cohérent avec countries.plate_pattern). */
+  "plate.example": z.string().min(1),
+  /** Pays de la plateforme (format de plaque, monnaie…) tant qu'un seul pays est ouvert. */
+  "platform.default_country": z.string().regex(/^[A-Z]{2}$/, "code pays ISO 3166-1 alpha-2"),
   /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */
   "garage.allowed_activity_codes": z.array(z.string().min(1)).min(1),
 } as const;

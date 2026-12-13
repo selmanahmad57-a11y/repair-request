@@ -9,10 +9,10 @@ Prérequis : Node 24 (`.nvmrc`), pnpm 10, un projet Neon en région UE.
 
 ```sh
 pnpm install
-cp .env.example .env.local   # renseigner les URL Neon (pooler + directe)
+cp .env.example .env.local   # renseigner les URL Neon (pooler + directe) et les secrets (openssl rand -base64 32)
 pnpm db:migrate              # applique /drizzle (extensions pg_trgm, unaccent, tables de configuration)
-pnpm db:seed                 # langues, pays, paramètres (scripts/seed/data/*.json)
-pnpm vehicles:import         # référentiel véhicules (scripts/vehicles/snapshot.json)
+pnpm db:seed                 # langues, pays, paramètres, mots d'énergie (scripts/seed/data/*.json)
+pnpm vehicles:import         # référentiel véhicules + index de recherche (scripts/vehicles/snapshot.json)
 pnpm dev                     # http://localhost:3000
 ```
 
@@ -48,6 +48,26 @@ pnpm vehicles:import   # charge l'instantané en base (idempotent ; les lignes d
 | `scripts/vehicles/config.json` | Année minimale, adresses des sources, correspondance des énergies ADEME |
 | `scripts/vehicles/snapshot.json` | Instantané versionné : la CI et les tests l'importent sans appeler Wikidata |
 
+### Recherche (« clio 4 diesel »)
+
+- Index `vehicle_search_entries` : une entrée par modèle et par génération, texte normalisé (minuscules, sans accents, chiffres romains convertis : « Renault Clio IV » → « renault clio 4 »). Reconstruit par `vehicles:import`, en une transaction.
+- Requête : même normalisation ([lib/vehicles/search-text.ts](lib/vehicles/search-text.ts)) ; les mots d'énergie (« diesel », « dCi », « gazole », « ديزل »…) sont retirés et donnent l'énergie, la cylindrée et la puissance (« 1.5 », « 90ch ») sont ignorées. Le reste est comparé par similarité de trigrammes (`pg_trgm`, fautes de frappe tolérées) ; les résultats contenant les nombres demandés (« 4 », « 208 ») passent en tête.
+- Mots d'énergie : [scripts/seed/data/vehicle-energy-terms.json](scripts/seed/data/vehicle-energy-terms.json) (chargés par `db:seed`). Réglages : `search.min_query_length`, `search.max_suggestions`, `search.vehicle_min_similarity`, `search.typo_min_word_length`.
+
+### Plaque d'immatriculation
+
+Facultative ; validée selon `countries.plate_pattern` du pays de la plateforme (`platform.default_country`), exemple affiché : `plate.example`. Chiffrée en AES-256-GCM avant l'écriture en base (`requests.plate_encrypted`), au format `v1:<id de clé>:<iv>:<tag>:<chiffré>`. Jamais réaffichée à l'automobiliste après saisie, jamais loggée. **Une clé différente par environnement.**
+
+Changer de clé (rotation), sans perdre les anciennes plaques :
+1. ajouter l'ancienne clé à `PLATE_ENCRYPTION_PREVIOUS_KEYS` (`id:clé_base64`, séparées par des virgules) ;
+2. mettre la nouvelle clé dans `PLATE_ENCRYPTION_KEY` avec un **nouvel** `PLATE_ENCRYPTION_KEY_ID` ;
+3. redéployer : les nouvelles plaques utilisent la nouvelle clé, les anciennes restent lisibles grâce à l'id inscrit dans chaque valeur (`rewrapPlate` permet de les rechiffrer). Ne retirer une ancienne clé qu'une fois plus aucune plaque chiffrée avec elle.
+
+### Demande et lien de suivi
+
+- Lien `/<langue>/request/<jeton>` : jeton aléatoire de 256 bits (refusé sous 128 bits) ; en base, seule son empreinte SHA-256. Page servie avec `noindex`, `Referrer-Policy: no-referrer` et `Cache-Control: private, no-store`.
+- Limite de création par adresse IP : `request.create_limit_per_ip` demandes par `request.create_limit_window_minutes`. L'IP n'est stockée qu'en empreinte HMAC (`RATE_LIMIT_IP_SECRET`), purgée à la fin de la fenêtre. L'IP est lue dans `X-Forwarded-For`, que l'hébergeur doit écraser (c'est le cas de Vercel).
+
 Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `curation.json`, puis `vehicles:fetch` et `vehicles:import`.
 
 ## Configuration
@@ -73,6 +93,8 @@ Pour masquer un modèle ancien ou erroné : l'ajouter à `excludeByBrand` dans `
 | `NEON_PROJECT_ID` | Variable | identifiant du projet Neon |
 | `NEON_CI_PARENT_BRANCH` | Variable | branche Neon parente des branches de CI (`preproduction`, jamais `production`) |
 | `NEON_API_KEY` | Secret | clé API Neon **limitée au projet** (voir ci-dessous) |
+
+Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer).
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
 

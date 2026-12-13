@@ -13,7 +13,9 @@ import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 loadEnv({ path: [".env.local", ".env"], quiet: true });
 
 const { getDb } = await import("@/lib/db/client");
-const { dataSources, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } = await import("@/lib/db/schema");
+const { dataSources, vehicleGenerations, vehicleMakes, vehicleModels, vehicleSearchEntries, vehicleVariants } =
+  await import("@/lib/db/schema");
+const { vehicleSearchText } = await import("@/lib/vehicles/search-text");
 const { snapshotSchema, SNAPSHOT_FILE } = await import("./lib/files");
 
 const snapshot = snapshotSchema.parse(JSON.parse(readFileSync(SNAPSHOT_FILE, "utf8")));
@@ -197,6 +199,26 @@ await deactivateMissing(vehicleVariants, variantRows.map((v) => v.externalId));
 await deactivateMissing(vehicleGenerations, generationRows.map((g) => g.externalId));
 await deactivateMissing(vehicleModels, modelRows.map((m) => m.externalId));
 
+// 7. Index de recherche (F1) : une entrée par modèle et par génération actifs, texte normalisé.
+//    Reconstruit entièrement, en une seule transaction (db.batch) : la recherche n'est jamais vide pendant l'import.
+const makeNames = new Map(snapshot.makes.map((make) => [make.key, make.name]));
+const searchRows = snapshot.makes.flatMap((make) =>
+  make.models.flatMap((model) => {
+    const base = { makeId: makeIds.get(make.key)!, modelId: modelIds.get(model.externalId)! };
+    const makeName = makeNames.get(make.key)!;
+    return [
+      { ...base, generationId: null, searchText: vehicleSearchText(makeName, model.name, null) },
+      ...model.generations.map((generation) => ({
+        ...base,
+        generationId: generationIds.get(generation.externalId)!,
+        searchText: vehicleSearchText(makeName, model.name, generation.name),
+      })),
+    ];
+  }),
+);
+const searchInserts = chunks(searchRows).map((part) => db.insert(vehicleSearchEntries).values(part));
+await db.batch([db.delete(vehicleSearchEntries), ...searchInserts]);
+
 console.log(
-  `Import OK : ${makeRows.length} marques, ${modelRows.length} modèles, ${generationRows.length} générations, ${variantRows.length} versions.`,
+  `Import OK : ${makeRows.length} marques, ${modelRows.length} modèles, ${generationRows.length} générations, ${variantRows.length} versions, ${searchRows.length} entrées de recherche.`,
 );

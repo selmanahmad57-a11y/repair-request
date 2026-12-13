@@ -1,0 +1,150 @@
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { neon } from "@neondatabase/serverless";
+import { expect, test, type Page } from "@playwright/test";
+import { config as loadEnv } from "dotenv";
+
+loadEnv({ path: [".env.local"], quiet: true });
+
+const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const REQUEST_URL = /\/fr\/request\/([A-Za-z0-9_-]{43})$/;
+const createdTokenHashes: string[] = [];
+
+function sql() {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL manquante pour les tests e2e");
+  return neon(url);
+}
+
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
+
+/** Adresse IP de documentation (RFC 5737) propre au test : la limite par IP ne dépend pas des autres tests. */
+async function useOwnIp(page: Page) {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
+}
+
+/** Choisit « Renault Clio IV diesel » par la recherche. */
+async function chooseClio4Diesel(page: Page) {
+  await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
+  await page.locator(".vehicle-search__result").first().click();
+  await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+}
+
+/** Jeton lu dans l'URL de la page de la demande ; son empreinte est retenue pour le nettoyage. */
+async function tokenFrom(page: Page): Promise<string> {
+  await expect(page).toHaveURL(REQUEST_URL);
+  const token = REQUEST_URL.exec(new URL(page.url()).pathname)?.[1] ?? "";
+  createdTokenHashes.push(sha256(token));
+  return token;
+}
+
+test.describe("F1 — plaque facultative et création de la demande", () => {
+  test.beforeEach(async ({ page }) => useOwnIp(page));
+
+  test.afterAll(async () => {
+    // Nettoyage des demandes créées par les tests.
+    if (createdTokenHashes.length > 0) {
+      await sql().query("delete from requests where access_token_hash = any($1::text[])", [createdTokenHashes]);
+    }
+  });
+
+  test("plaque invalide refusée, puis plaque valide chiffrée en base avec l'id de clé", async ({ page }) => {
+    await chooseClio4Diesel(page);
+    const plate = page.getByLabel("Plaque d'immatriculation (facultatif)");
+    await plate.fill("AB-12-CD");
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "ne correspond pas au format attendu" })).toBeVisible();
+    await expect(plate).toHaveAttribute("aria-invalid", "true");
+    await expect(plate).toHaveValue("AB-12-CD");
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(results.violations).toEqual([]);
+
+    await plate.fill("ab-123-cd");
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    const token = await tokenFrom(page);
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Votre demande est commencée");
+    await expect(page.getByTestId("plate-status")).toHaveText("Enregistrée (chiffrée)");
+    await expect(page.locator("body")).not.toContainText("AB-123-CD");
+
+    const [row] = await sql().query("select plate_encrypted, energy, access_token_hash from requests where access_token_hash = $1", [
+      sha256(token),
+    ]);
+    expect(row?.energy).toBe("diesel");
+    // Format « v1:<id de clé>:<iv>:<tag>:<chiffré> », id de la clé active de l'environnement.
+    expect(row?.plate_encrypted).toMatch(/^v1:[A-Za-z0-9_-]+:[\w-]+:[\w-]+:[\w-]+$/);
+    if (process.env.PLATE_ENCRYPTION_KEY_ID) {
+      expect(row?.plate_encrypted.split(":")[1]).toBe(process.env.PLATE_ENCRYPTION_KEY_ID);
+    }
+    expect(row?.plate_encrypted).not.toContain("AB-123-CD");
+    expect(row?.plate_encrypted).not.toContain("AB123CD");
+    // Le jeton lui-même n'est pas en base.
+    const [clear] = await sql().query("select count(*)::int as n from requests where access_token_hash = $1", [token]);
+    expect(clear?.n).toBe(0);
+  });
+
+  test("sans plaque : la demande est créée", async ({ page }) => {
+    await chooseClio4Diesel(page);
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    const token = await tokenFrom(page);
+    await expect(page.getByTestId("plate-status")).toHaveText("Non renseignée");
+    const [row] = await sql().query("select plate_encrypted from requests where access_token_hash = $1", [sha256(token)]);
+    expect(row?.plate_encrypted).toBeNull();
+  });
+
+  test("page de la demande : noindex et Referrer-Policy no-referrer", async ({ page }) => {
+    await chooseClio4Diesel(page);
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await tokenFrom(page);
+    // Chargement complet de la page (la redirection de l'action serveur se fait côté client).
+    const response = await page.goto(page.url());
+    expect(response?.status()).toBe(200);
+    const headers = response?.headers() ?? {};
+    expect(headers["referrer-policy"]).toBe("no-referrer");
+    expect(headers["x-robots-tag"]).toContain("noindex");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
+  });
+
+  test("jeton trop court, mal formé ou inconnu : page 404", async ({ page }) => {
+    for (const token of ["pas-un-jeton", "00000000-0000-4000-8000-000000000000x", randomBytes(15).toString("base64url")]) {
+      const response = await page.goto(`/fr/request/${token}`);
+      expect(response?.status(), token).toBe(404);
+    }
+    const unknown = await page.goto(`/fr/request/${randomBytes(32).toString("base64url")}`);
+    expect(unknown?.status()).toBe(404);
+    expect(unknown?.headers()["referrer-policy"]).toBe("no-referrer");
+  });
+
+  test("limite de création de demandes par adresse IP (valeur en paramètre)", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop", "un seul projet suffit : test long");
+    test.setTimeout(120_000);
+    const [setting] = await sql().query(
+      "select value from settings where key = 'request.create_limit_per_ip' and country_code is null",
+    );
+    const limit = Number(setting?.value);
+    expect(limit).toBeGreaterThan(0);
+
+    await chooseClio4Diesel(page);
+    const vehicleUrl = page.url();
+    for (let i = 0; i < limit; i += 1) {
+      await page.goto(vehicleUrl);
+      await page.getByRole("button", { name: "Continuer ma demande" }).click();
+      await tokenFrom(page);
+    }
+    await page.goto(vehicleUrl);
+    await page.getByLabel("Plaque d'immatriculation (facultatif)").fill("AB-123-CD");
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Trop de demandes" })).toBeVisible();
+    await expect(page).not.toHaveURL(REQUEST_URL);
+    // La saisie est conservée pour réessayer plus tard.
+    await expect(page.getByLabel("Plaque d'immatriculation (facultatif)")).toHaveValue("AB-123-CD");
+
+    // Une autre adresse IP n'est pas bloquée.
+    await useOwnIp(page);
+    await page.goto(vehicleUrl);
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await tokenFrom(page);
+  });
+});

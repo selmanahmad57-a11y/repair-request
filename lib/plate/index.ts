@@ -1,0 +1,30 @@
+import { getServerEnv } from "@/lib/env";
+import { decryptPlate, encryptPlate, type PlateKeyring } from "./crypto";
+
+export { checkPlate, normalizePlate, type PlateCheck } from "./format";
+
+let keyring: PlateKeyring | undefined;
+
+/** Trousseau construit depuis l'environnement : clé active + anciennes clés (rotation). */
+export function getPlateKeyring(): PlateKeyring {
+  if (!keyring) {
+    const env = getServerEnv();
+    const active = { id: env.PLATE_ENCRYPTION_KEY_ID, key: Buffer.from(env.PLATE_ENCRYPTION_KEY, "base64") };
+    const keys = new Map<string, Buffer>(
+      env.PLATE_ENCRYPTION_PREVIOUS_KEYS.map(({ id, key }) => [id, Buffer.from(key, "base64")]),
+    );
+    keys.set(active.id, active.key);
+    keyring = { active, keys };
+  }
+  return keyring;
+}
+
+/** Chiffre la plaque avec la clé active. */
+export function sealPlate(plate: string): string {
+  return encryptPlate(plate, getPlateKeyring());
+}
+
+/** Déchiffre une plaque stockée. Réservé aux garages destinataires (F5) : jamais affichée ailleurs, jamais loggée. */
+export function openPlate(stored: string): string {
+  return decryptPlate(stored, getPlateKeyring());
+}

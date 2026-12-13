@@ -95,3 +95,30 @@ export const vehicleVariants = pgTable(
   },
   (table) => [index("vehicle_variants_model_idx").on(table.modelId, table.generationId)],
 );
+
+/**
+ * Index de recherche des véhicules (F1), reconstruit par `pnpm vehicles:import`.
+ * Une entrée par modèle et par génération ; search_text normalisé (minuscules, sans accents,
+ * chiffres romains convertis : « Renault Clio IV » → « renault clio 4 »).
+ */
+export const vehicleSearchEntries = pgTable(
+  "vehicle_search_entries",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    makeId: integer("make_id")
+      .notNull()
+      .references(() => vehicleMakes.id),
+    modelId: integer("model_id")
+      .notNull()
+      .references(() => vehicleModels.id),
+    generationId: integer("generation_id").references(() => vehicleGenerations.id),
+    searchText: text("search_text").notNull(),
+  },
+  (table) => [index("vehicle_search_entries_trgm_idx").using("gin", table.searchText.op("gin_trgm_ops"))],
+);
+
+/** Mots désignant une énergie dans la recherche (« diesel », « gazole », « dCi », « ديزل »…), normalisés. */
+export const vehicleEnergyTerms = pgTable("vehicle_energy_terms", {
+  term: varchar("term", { length: 64 }).primaryKey(),
+  energy: vehicleEnergy("energy").notNull(),
+});

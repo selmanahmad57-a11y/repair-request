@@ -1,4 +1,6 @@
 [
+  { "key": "request.create_limit_per_ip", "countryCode": null, "value": 10 },
+  { "key": "request.create_limit_window_minutes", "countryCode": null, "value": 60 },
   { "key": "request.expiry_hours", "countryCode": null, "value": 48 },
   { "key": "request.max_garages", "countryCode": null, "value": 3 },
   { "key": "appointment.reminder_hours_before", "countryCode": null, "value": 24 },
@@ -7,5 +9,10 @@
   { "key": "media.voice_max_seconds", "countryCode": null, "value": 60 },
   { "key": "media.photos_max", "countryCode": null, "value": 3 },
   { "key": "search.min_query_length", "countryCode": null, "value": 2 },
+  { "key": "search.max_suggestions", "countryCode": null, "value": 8 },
+  { "key": "search.vehicle_min_similarity", "countryCode": null, "value": 0.4 },
+  { "key": "search.typo_min_word_length", "countryCode": null, "value": 5 },
+  { "key": "platform.default_country", "countryCode": null, "value": "FR" },
+  { "key": "plate.example", "countryCode": "FR", "value": "AB-123-CD" },
   { "key": "garage.allowed_activity_codes", "countryCode": "FR", "value": ["45.20A", "45.20B"] }
 ]

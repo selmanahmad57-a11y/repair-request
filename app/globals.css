@@ -12,6 +12,7 @@
   --color-primary: #0b4f8a; /* 8.3:1 sur blanc */
   --color-primary-contrast: #ffffff;
   --color-focus: #b35c00;
+  --color-error: #a4161a; /* 7.4:1 sur blanc */
   --radius: 0.5rem;
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -232,7 +233,9 @@ a {
 }
 
 select,
-input[type="number"] {
+input[type="number"],
+input[type="text"],
+input[type="search"] {
   font: inherit;
   min-block-size: var(--target-size);
   inline-size: 100%;
@@ -332,4 +335,109 @@ button.button {
   color: var(--color-muted);
   display: inline-block;
   text-decoration: none;
+}
+
+/* Erreur de saisie */
+.field__error {
+  margin: 0;
+  color: var(--color-error);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Recherche du véhicule (F1) */
+.vehicle-search {
+  margin-block-end: var(--space-4);
+  max-inline-size: 36rem;
+}
+
+.vehicle-search__form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.vehicle-search__form > label {
+  font-weight: 600;
+}
+
+.vehicle-search__row {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.vehicle-search__row input {
+  flex: 1;
+}
+
+.vehicle-search__status {
+  margin-block: var(--space-1) 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.vehicle-search__status:empty {
+  display: none;
+}
+
+.vehicle-search__results {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.vehicle-search__result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem var(--space-2);
+  min-block-size: var(--target-size);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.vehicle-search__result:hover {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.vehicle-search__name {
+  font-weight: 600;
+}
+
+.vehicle-search__meta {
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+.vehicle-search__energy {
+  margin-inline-start: auto;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* Détails de la demande */
+.details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem var(--space-2);
+  margin: 0;
+}
+
+.details dt {
+  color: var(--color-muted);
+}
+
+.details dd {
+  margin: 0;
+  font-weight: 600;
 }

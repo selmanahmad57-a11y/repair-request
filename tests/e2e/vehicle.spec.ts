@@ -15,13 +15,13 @@ test.describe("F1 — identification du véhicule", () => {
     await expect(page).toHaveURL(/\/fr\/vehicle$/);
 
     await choose(page, "Marque", "Renault");
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await choose(page, "Modèle", /^Clio$/);
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await choose(page, "Génération", /^Clio IV/);
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByRole("radio", { name: "Diesel" }).check();
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
 
     const summary = page.getByRole("status");
     await expect(summary.getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
@@ -33,16 +33,16 @@ test.describe("F1 — identification du véhicule", () => {
   test("version ADEME facultative : Clio V diesel", async ({ page }) => {
     await page.goto("/fr/vehicle");
     await choose(page, "Marque", "Renault");
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await choose(page, "Modèle", /^Clio$/);
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await choose(page, "Génération", /^Clio V \(/);
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await page.getByRole("radio", { name: "Diesel" }).check();
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
 
     await choose(page, "Version (facultatif)", /1\s?461 cm³/);
-    await page.getByRole("button", { name: "Continuer" }).click();
+    await page.getByRole("button", { name: "Continuer", exact: true }).click();
     await expect(page.getByRole("status").getByRole("listitem")).toHaveCount(5);
   });
 
@@ -50,13 +50,13 @@ test.describe("F1 — identification du véhicule", () => {
     await page.goto("/ar/vehicle");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await choose(page, "العلامة التجارية", "Peugeot");
-    await page.getByRole("button", { name: "متابعة" }).click();
+    await page.getByRole("button", { name: "متابعة", exact: true }).click();
     await choose(page, "الطراز", /^208$/);
-    await page.getByRole("button", { name: "متابعة" }).click();
+    await page.getByRole("button", { name: "متابعة", exact: true }).click();
     await choose(page, "الجيل", "لا أعرف");
-    await page.getByRole("button", { name: "متابعة" }).click();
+    await page.getByRole("button", { name: "متابعة", exact: true }).click();
     await page.getByRole("radio", { name: "كهربائي" }).check();
-    await page.getByRole("button", { name: "متابعة" }).click();
+    await page.getByRole("button", { name: "متابعة", exact: true }).click();
     await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "كهربائي"]);
 
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
