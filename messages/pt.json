@@ -102,6 +102,15 @@
     "probableItems": "Peças ou serviços prováveis:",
     "byItem": "Por peça ou serviço",
     "systemCount": "{system} ({count, plural, one {# entrada} other {# entradas}})",
-    "filteredFor": "Combustível do veículo: {energy}. As avarias que não se aplicam estão ocultas."
+    "filteredFor": "Combustível do veículo: {energy}. As avarias que não se aplicam estão ocultas.",
+    "searchTitle": "Procurar uma avaria",
+    "searchLabel": "Peça, serviço ou sintoma",
+    "searchHint": "Por exemplo: ruído ao travar, válvula EGR, o carro puxa para a esquerda. Os erros de escrita são tolerados.",
+    "searchSubmit": "Procurar",
+    "searchResults": "{count, plural, one {# resultado} other {# resultados}}",
+    "searchNoResults": "Nenhuma avaria encontrada para esta pesquisa. Experimente outras palavras ou consulte o catálogo abaixo: a sua pesquisa ajuda-nos a completá-lo.",
+    "typeSymptom": "Sintoma",
+    "typeItem": "Peça ou serviço",
+    "matchedVia": "{system} — encontrado com «{term}»"
   }
 }

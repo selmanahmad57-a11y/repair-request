@@ -102,6 +102,15 @@
     "probableItems": "Likely parts or services:",
     "byItem": "By part or service",
     "systemCount": "{system} ({count, plural, one {# entry} other {# entries}})",
-    "filteredFor": "Vehicle fuel: {energy}. Problems that do not apply to it are hidden."
+    "filteredFor": "Vehicle fuel: {energy}. Problems that do not apply to it are hidden.",
+    "searchTitle": "Search for a problem",
+    "searchLabel": "Part, service or symptom",
+    "searchHint": "For example: noise when braking, EGR valve, car pulls to the left. Typing mistakes are tolerated.",
+    "searchSubmit": "Search",
+    "searchResults": "{count, plural, one {# result} other {# results}}",
+    "searchNoResults": "No problem found for this search. Try other words or browse the catalogue below: your search helps us complete it.",
+    "typeSymptom": "Symptom",
+    "typeItem": "Part or service",
+    "matchedVia": "{system} — found with “{term}”"
   }
 }

@@ -111,6 +111,12 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Filtrage par énergie : une pièce ou un symptôme peut être réservé à certaines énergies (ex. vidange : pas pour l'électrique ; batterie de traction : électrique et hybride). Un symptôme n'est proposé que s'il lui reste au moins une pièce probable compatible ; un système, que s'il lui reste une entrée.
 - Consultation depuis la demande (`/request/<jeton>/repair`) : par symptôme (avec ses pièces probables, présentées comme une indication et non un diagnostic) ou par pièce, groupés par système.
 
+**Recherche (S6) :**
+- Index `catalog_search_entries` (libellés et synonymes, par langue, texte normalisé : casse, accents, apostrophes — « d'admission » = « dadmission » —, variantes de lettres et article « ال » en arabe), reconstruit par `pnpm catalog:import`.
+- Similarité de trigrammes (`pg_trgm`) dans les deux sens : la requête dans le terme (fautes de frappe) et le terme dans la requête (phrase en langage courant : « la voiture tire à gauche » trouve « tire à gauche »). Les systèmes sont des rubriques, pas des résultats ; un symptôme affiche ses pièces probables.
+- Seuls les résultats proches du meilleur score sont gardés, ce score étant calculé sur tout le catalogue avant le filtrage par véhicule. Tous les seuils sont en paramètres (`search.catalog_*`, `search.min_query_length`, `search.max_query_length`).
+- Suggestions pendant la frappe (sans enregistrement) ; une recherche **validée** sans résultat est enregistrée dans `search_misses` (texte, texte normalisé, langue, marque, modèle, génération, énergie, date ; aucun lien vers la demande), avec une limite par adresse IP (`search.miss_limit_*`). Durée de conservation à fixer avec les autres durées (S18) : le texte saisi peut contenir des données personnelles.
+
 ### F3 — « Je ne trouve pas ma panne » : description libre
 - Saisie par **texte**, **message vocal** (60 s max) ou **photos** (3 max) ; combinables.
 - Dans n'importe quelle langue supportée.
@@ -242,7 +248,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
 | `quote_slots` | Créneaux proposés |
 | `appointments` | Rendez-vous confirmés, annulations, motifs |
-| `search_misses` | Recherches sans résultat |
+| `catalog_search_entries` | Index de recherche du catalogue (libellés et synonymes normalisés, par langue), reconstruit à chaque import |
+| `search_misses` | Recherches sans résultat : texte, langue, véhicule (marque, modèle, génération, énergie), date |
 | `notifications_log` | Historique des envois |
 | `audit_log` | Actions sensibles (admin, suppression de données) |
 

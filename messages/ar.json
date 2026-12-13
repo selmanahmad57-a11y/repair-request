@@ -102,6 +102,15 @@
     "probableItems": "القطع أو الخدمات المحتملة:",
     "byItem": "حسب القطعة أو الخدمة",
     "systemCount": "{system} ({count, plural, zero {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}})",
-    "filteredFor": "نوع وقود السيارة: {energy}. الأعطال التي لا تخصه مخفية."
+    "filteredFor": "نوع وقود السيارة: {energy}. الأعطال التي لا تخصه مخفية.",
+    "searchTitle": "البحث عن عطل",
+    "searchLabel": "قطعة أو خدمة أو عَرَض",
+    "searchHint": "مثال: صوت عند الفرملة، صمام EGR، السيارة تنحرف إلى اليسار. الأخطاء الإملائية مقبولة.",
+    "searchSubmit": "بحث",
+    "searchResults": "{count, plural, zero {لا نتائج} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}}",
+    "searchNoResults": "لم يتم العثور على أي عطل لهذا البحث. جرّب كلمات أخرى أو تصفّح الكتالوج أدناه: بحثك يساعدنا على إكماله.",
+    "typeSymptom": "عَرَض",
+    "typeItem": "قطعة أو خدمة",
+    "matchedVia": "{system} — وُجد بواسطة «{term}»"
   }
 }

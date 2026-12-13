@@ -43,6 +43,13 @@
       "when": 1797197955528,
       "tag": "0005_repair_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797204306167,
+      "tag": "0006_catalog_search",
+      "breakpoints": true
     }
   ]
 }

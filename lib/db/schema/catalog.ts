@@ -1,6 +1,18 @@
-import { boolean, index, integer, pgEnum, pgTable, primaryKey, smallint, text, unique, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  unique,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { languages } from "./languages";
-import { vehicleEnergy } from "./vehicles";
+import { vehicleEnergy, vehicleGenerations, vehicleMakes, vehicleModels } from "./vehicles";
 
 /**
  * Catalogue de pannes (F2), à 3 niveaux : système › pièce / prestation › symptôme.
@@ -118,4 +130,50 @@ export const catalogSynonyms = pgTable(
     unique("catalog_synonyms_entry_term_unique").on(table.entityType, table.entityId, table.language, table.term),
     index("catalog_synonyms_language_idx").on(table.language),
   ],
+);
+
+/**
+ * Index de recherche du catalogue (F2), reconstruit par `pnpm catalog:import` : une ligne par libellé et par synonyme,
+ * dans sa langue. search_text est normalisé (lib/text/normalize.ts) ; recherche par similarité de trigrammes (pg_trgm).
+ */
+export const catalogSearchEntries = pgTable(
+  "catalog_search_entries",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    entityType: catalogEntity("entity_type").notNull(),
+    entityId: integer("entity_id").notNull(),
+    language: varchar("language", { length: 16 })
+      .notNull()
+      .references(() => languages.code),
+    /** Texte d'origine (libellé ou synonyme), affiché quand c'est un synonyme qui correspond. */
+    term: text("term").notNull(),
+    searchText: text("search_text").notNull(),
+    isLabel: boolean("is_label").notNull(),
+  },
+  (table) => [
+    index("catalog_search_entries_trgm_idx").using("gin", table.searchText.op("gin_trgm_ops")),
+    index("catalog_search_entries_language_idx").on(table.language),
+  ],
+);
+
+/**
+ * Recherches du catalogue sans résultat (F2), pour enrichir le catalogue (administration, F9).
+ * Texte, langue, véhicule, date — aucun lien vers la demande ni donnée de contact.
+ */
+export const searchMisses = pgTable(
+  "search_misses",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    query: text("query").notNull(),
+    normalizedQuery: text("normalized_query").notNull(),
+    language: varchar("language", { length: 16 })
+      .notNull()
+      .references(() => languages.code),
+    makeId: integer("make_id").references(() => vehicleMakes.id),
+    modelId: integer("model_id").references(() => vehicleModels.id),
+    generationId: integer("generation_id").references(() => vehicleGenerations.id),
+    energy: vehicleEnergy("energy"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("search_misses_created_idx").on(table.createdAt)],
 );
