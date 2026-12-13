@@ -1,8 +1,9 @@
 /**
  * Normalisation du texte de recherche des véhicules, partagée par l'import (index) et la recherche (requête) :
- * minuscules, sans accents ni signes diacritiques (latin et arabe), ponctuation → espace,
- * chiffres romains isolés convertis en chiffres (« Clio IV » → « clio 4 »).
+ * normalisation commune (accents, ponctuation, lettres arabes) puis chiffres romains isolés convertis
+ * en chiffres (« Clio IV » → « clio 4 »).
  */
+import { normalizeText } from "@/lib/text/normalize";
 import type { Energy } from "./selection";
 
 const ROMAN_TO_DIGITS: Readonly<Record<string, string>> = {
@@ -18,16 +19,9 @@ const ROMAN_TO_DIGITS: Readonly<Record<string, string>> = {
   x: "10",
 };
 
-// Diacritiques latins (U+0300–U+036F) et voyelles brèves / tatweel arabes (U+064B–U+065F, U+0670, U+0640).
-const DIACRITICS = /[̀-ًͯ-ٰٟـ]/g;
-
+/** Normalisation commune (lib/text/normalize.ts) + chiffres romains isolés convertis (« clio iv » → « clio 4 »). */
 export function normalizeSearchText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(DIACRITICS, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
+  return normalizeText(value)
     .split(" ")
     .filter(Boolean)
     .map((token) => ROMAN_TO_DIGITS[token] ?? token)

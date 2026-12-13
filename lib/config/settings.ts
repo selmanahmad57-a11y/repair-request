@@ -36,6 +36,24 @@ export const settingSchemas = {
   "search.typo_min_word_length": positiveInteger,
   /** F1 — exemple de plaque affiché à l'automobiliste (par pays, cohérent avec countries.plate_pattern). */
   "plate.example": z.string().min(1),
+  /** F2 — similarité minimale (pg_trgm word_similarity, entre 0 et 1) pour proposer une entrée du catalogue. */
+  "search.catalog_min_similarity": z.number().gt(0).lte(1),
+  /** F2 — ne garder que les résultats dont le score atteint cette part du meilleur score (entre 0 et 1). */
+  "search.catalog_relative_cutoff": z.number().gt(0).lte(1),
+  /**
+   * F2 — poids du sens inverse (un libellé ou synonyme contenu dans une phrase plus longue : « la voiture tire à gauche »
+   * contient « tire à gauche »), entre 0 et 1, et longueur minimale du terme pour l'appliquer.
+   */
+  "search.catalog_reverse_weight": z.number().gt(0).lte(1),
+  "search.catalog_reverse_min_length": positiveInteger,
+  /** F2 — nombre maximal de résultats de la recherche dans le catalogue. */
+  "search.catalog_max_results": positiveInteger,
+  /** F2 — longueur maximale (caractères) d'une recherche dans le catalogue ; au-delà, elle est tronquée. */
+  "search.max_query_length": positiveInteger,
+  /** F2 — anti-abus : recherches sans résultat enregistrées au plus par adresse IP dans la fenêtre ci-dessous. */
+  "search.miss_limit_per_ip": positiveInteger,
+  /** F2 — anti-abus : durée de la fenêtre de la limite d'enregistrement des recherches sans résultat. */
+  "search.miss_limit_window_minutes": positiveInteger,
   /** Pays de la plateforme (format de plaque, monnaie…) tant qu'un seul pays est ouvert. */
   "platform.default_country": z.string().regex(/^[A-Z]{2}$/, "code pays ISO 3166-1 alpha-2"),
   /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */

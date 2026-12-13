@@ -81,6 +81,13 @@ Fichier versionné [scripts/catalog/catalog.json](scripts/catalog/catalog.json),
 
 La validation (clés uniques, références, langues, énergies) est testée par `pnpm test` ; ajouter une langue impose donc ses libellés dans ce fichier.
 
+### Recherche dans le catalogue (S6)
+
+- `catalog:import` reconstruit aussi l'index `catalog_search_entries` (libellés + synonymes, normalisés par [lib/text/normalize.ts](lib/text/normalize.ts)).
+- [lib/catalog/search.ts](lib/catalog/search.ts) : similarité `pg_trgm` dans les deux sens, filtrage par énergie, seuil relatif au meilleur score. Réglages : `search.catalog_min_similarity`, `search.catalog_relative_cutoff`, `search.catalog_reverse_weight`, `search.catalog_reverse_min_length`, `search.catalog_max_results`, `search.min_query_length`, `search.max_query_length`.
+- `GET /api/catalog/search?q=…&locale=…&energy=…` : suggestions pendant la frappe. Une recherche validée sans résultat est enregistrée dans `search_misses` (limite par IP : `search.miss_limit_per_ip`, `search.miss_limit_window_minutes`).
+- Pour améliorer un résultat : ajouter un synonyme dans `catalog.json`, puis `pnpm catalog:import` ; les cas de référence sont dans [tests/e2e/catalog-search.spec.ts](tests/e2e/catalog-search.spec.ts).
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

@@ -2,7 +2,7 @@
  * Charge le catalogue de pannes (F2) depuis scripts/catalog/catalog.json dans la base.
  * Idempotent : systèmes, pièces et symptômes mis à jour par clé ; ceux qui ont disparu du fichier sont désactivés
  * (jamais supprimés : des demandes pourront y faire référence). Traductions, synonymes, liens symptôme → pièces
- * et règles de filtrage sont remplacés en une seule transaction.
+ * règles de filtrage et index de recherche sont remplacés en une seule transaction.
  *
  * Usage : pnpm catalog:import
  */
@@ -14,10 +14,11 @@ loadEnv({ path: [".env.local", ".env"], quiet: true });
 
 const { getDb } = await import("@/lib/db/client");
 const schema = await import("@/lib/db/schema");
-const { normalizeSearchText } = await import("@/lib/vehicles/search-text");
+const { normalizeText } = await import("@/lib/text/normalize");
 const { readCatalog } = await import("./lib/data");
 
 const {
+  catalogSearchEntries,
   catalogSynonyms,
   catalogTranslations,
   itemVehicleRules,
@@ -80,16 +81,28 @@ const translationRows = entries.flatMap((entry) =>
 // Synonymes dédoublonnés après normalisation (accents, casse) ; le libellé lui-même n'est pas répété.
 const synonymRows = entries.flatMap((entry) =>
   Object.entries(entry.synonyms).flatMap(([language, terms]) => {
-    const label = normalizeSearchText(entry.labels[language] ?? "");
+    const label = normalizeText(entry.labels[language] ?? "");
     const seen = new Set<string>();
     return terms.flatMap((term) => {
-      const normalized = normalizeSearchText(term);
+      const normalized = normalizeText(term);
       if (!normalized || normalized === label || seen.has(normalized)) return [];
       seen.add(normalized);
       return [{ entityType: entry.type, entityId: entry.id, language, term: term.trim() }];
     });
   }),
 );
+// Index de recherche : libellés + synonymes, texte normalisé.
+const searchRows = [
+  ...translationRows.map((row) => ({ ...row, term: row.label, isLabel: true })),
+  ...synonymRows.map((row) => ({ ...row, label: row.term, isLabel: false })),
+].map(({ entityType, entityId, language, term, isLabel }) => ({
+  entityType,
+  entityId,
+  language,
+  term,
+  isLabel,
+  searchText: normalizeText(term),
+}));
 const linkRows = catalog.symptoms.flatMap((s) =>
   s.items.map((key, rank) => ({ symptomId: symptomIds.get(s.key)!, itemId: itemIds.get(key)!, rank })),
 );
@@ -101,11 +114,13 @@ const symptomRuleRows = catalog.symptoms.flatMap((s) =>
 await db.batch([
   db.delete(catalogTranslations),
   db.delete(catalogSynonyms),
+  db.delete(catalogSearchEntries),
   db.delete(symptomItems),
   db.delete(itemVehicleRules),
   db.delete(symptomVehicleRules),
   db.insert(catalogTranslations).values(translationRows),
   ...(synonymRows.length ? [db.insert(catalogSynonyms).values(synonymRows)] : []),
+  db.insert(catalogSearchEntries).values(searchRows),
   db.insert(symptomItems).values(linkRows),
   ...(itemRuleRows.length ? [db.insert(itemVehicleRules).values(itemRuleRows)] : []),
   ...(symptomRuleRows.length ? [db.insert(symptomVehicleRules).values(symptomRuleRows)] : []),
@@ -118,5 +133,5 @@ await db.update(symptoms).set({ active: false }).where(notInArray(symptoms.key, 
 
 console.log(
   `Catalogue OK (v${catalog.version}) : ${catalog.systems.length} systèmes, ${catalog.items.length} pièces, ` +
-    `${catalog.symptoms.length} symptômes, ${translationRows.length} libellés, ${synonymRows.length} synonymes.`,
+    `${catalog.symptoms.length} symptômes, ${translationRows.length} libellés, ${synonymRows.length} synonymes, ${searchRows.length} entrées de recherche.`,
 );

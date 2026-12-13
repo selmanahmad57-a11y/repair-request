@@ -500,3 +500,53 @@ input[aria-invalid="true"] {
   color: var(--color-muted);
   font-size: 1rem;
 }
+
+/* Recherche dans le catalogue (F2) */
+.catalog-search {
+  margin-block: var(--space-3) var(--space-4);
+  max-inline-size: 44rem;
+}
+
+.catalog-search__results {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.catalog-search__result {
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-2);
+}
+
+.catalog-search__result ul {
+  margin: 0;
+  padding-inline-start: var(--space-3);
+}
+
+.catalog-search__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem var(--space-2);
+  margin: 0;
+}
+
+.catalog-search__label {
+  font-weight: 600;
+}
+
+.catalog-search__type {
+  margin-inline-start: auto;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.catalog-search__meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+}

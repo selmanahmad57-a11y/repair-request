@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CatalogSearch } from "@/components/CatalogSearch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
 import { loadCatalog } from "@/lib/catalog/repository";
+import { recordSearchMiss, searchCatalog } from "@/lib/catalog/search";
+import { getConfig } from "@/lib/config";
+import { getServerEnv } from "@/lib/env";
+import { clientIp } from "@/lib/http/client-ip";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
 
@@ -17,10 +23,14 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/request/
 /**
  * F2 — Catalogue de pannes, filtré selon le véhicule de la demande (énergie).
  * Par symptôme (avec ses pièces probables) ou par pièce / prestation, groupés par système.
- * Sans JavaScript : sections repliables natives (<details>), utilisables au clavier.
+ * Recherche (fautes, accents, synonymes, symptômes), filtrée de la même façon ; une recherche validée sans résultat
+ * est enregistrée (search_misses) pour enrichir le catalogue.
+ * Sans JavaScript : formulaire GET et sections repliables natives (<details>), utilisables au clavier.
  */
-export default async function RepairPage({ params }: PageProps<"/[locale]/request/[token]/repair">) {
+export default async function RepairPage({ params, searchParams }: PageProps<"/[locale]/request/[token]/repair">) {
   const { locale, token } = await params;
+  const rawQuery = (await searchParams).q;
+  const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
   setRequestLocale(locale as Locale);
   if (!isAcceptableToken(token)) notFound();
   const request = await getRequestSummaryByToken(token);
@@ -29,6 +39,22 @@ export default async function RepairPage({ params }: PageProps<"/[locale]/reques
   const t = await getTranslations("Repair");
   const tv = await getTranslations("Vehicle");
   const systems = filterCatalog(await loadCatalog(locale), request.energy);
+  const minQueryLength = await getConfig().getSetting("search.min_query_length");
+  const outcome = query ? await searchCatalog(query, locale, request.energy) : null;
+  if (outcome && !outcome.tooShort && outcome.results.length === 0) {
+    await recordSearchMiss(
+      query,
+      outcome.normalized,
+      {
+        language: locale,
+        makeId: request.makeId,
+        modelId: request.modelId,
+        generationId: request.generationId,
+        energy: request.energy,
+      },
+      clientIp(await headers(), getServerEnv().CLIENT_IP_HEADER),
+    );
+  }
   const withSymptoms = systems.filter((system) => system.symptoms.length > 0);
   const vehicle = [request.makeName, request.modelName, request.generationName, tv(`energies.${request.energy}`)]
     .filter((part): part is string => Boolean(part))
@@ -43,6 +69,15 @@ export default async function RepairPage({ params }: PageProps<"/[locale]/reques
           {t("backToRequest")}
         </Link>
       </p>
+
+      <CatalogSearch
+        key={query}
+        locale={locale}
+        energy={request.energy}
+        initialQuery={query}
+        initialResults={outcome && !outcome.tooShort ? outcome.results : null}
+        minQueryLength={minQueryLength}
+      />
 
       <section aria-labelledby="by-symptom" className="catalog">
         <h2 id="by-symptom">{t("bySymptom")}</h2>

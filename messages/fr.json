@@ -102,6 +102,15 @@
     "probableItems": "Pièces ou prestations probables :",
     "byItem": "Par pièce ou prestation",
     "systemCount": "{system} ({count, plural, one {# entrée} other {# entrées}})",
-    "filteredFor": "Énergie du véhicule : {energy}. Les pannes qui ne la concernent pas sont masquées."
+    "filteredFor": "Énergie du véhicule : {energy}. Les pannes qui ne la concernent pas sont masquées.",
+    "searchTitle": "Rechercher une panne",
+    "searchLabel": "Pièce, prestation ou symptôme",
+    "searchHint": "Par exemple : bruit au freinage, vanne EGR, la voiture tire à gauche. Les fautes de frappe sont tolérées.",
+    "searchSubmit": "Rechercher",
+    "searchResults": "{count, plural, one {# résultat} other {# résultats}}",
+    "searchNoResults": "Aucune panne trouvée pour cette recherche. Essayez d'autres mots ou parcourez le catalogue ci-dessous : votre recherche nous aide à le compléter.",
+    "typeSymptom": "Symptôme",
+    "typeItem": "Pièce ou prestation",
+    "matchedVia": "{system} — trouvé avec « {term} »"
   }
 }
