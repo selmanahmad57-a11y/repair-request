@@ -1,0 +1,6 @@
+[
+  { "code": "fr", "direction": "ltr", "active": true, "sortOrder": 1 },
+  { "code": "en", "direction": "ltr", "active": true, "sortOrder": 2 },
+  { "code": "ar", "direction": "rtl", "active": true, "sortOrder": 3 },
+  { "code": "pt", "direction": "ltr", "active": true, "sortOrder": 4 }
+]

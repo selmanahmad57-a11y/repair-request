@@ -1,0 +1,59 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { LanguageSwitcher, type LanguageOption } from "@/components/LanguageSwitcher";
+import { routing } from "@/i18n/routing";
+import { getConfig } from "@/lib/config";
+import "../globals.css";
+
+export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return { title: t("title"), description: t("description") };
+}
+
+/** Nom de chaque langue dans cette même langue (« Français », « العربية »…), fourni par Intl. */
+function autonym(code: string): string {
+  return new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code;
+}
+
+export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const config = getConfig();
+  const language = await config.getActiveLanguage(locale);
+  if (!language) notFound();
+
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale, namespace: "Layout" });
+  const options: LanguageOption[] = (await config.getActiveLanguages())
+    .filter((active) => hasLocale(routing.locales, active.code))
+    .map((active) => ({ code: active.code, label: autonym(active.code) }));
+
+  return (
+    <html lang={locale} dir={language.direction}>
+      <body>
+        <NextIntlClientProvider>
+          <a className="skip-link" href="#main">
+            {t("skipToContent")}
+          </a>
+          <header className="site-header">
+            <div className="container site-header__inner">
+              <span className="brand">{t("brand")}</span>
+              <LanguageSwitcher languages={options} label={t("languageNav")} />
+            </div>
+          </header>
+          <main id="main" tabIndex={-1} className="container">
+            {children}
+          </main>
+          <footer className="site-footer">
+            <p className="container">{t("disclaimer")}</p>
+          </footer>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

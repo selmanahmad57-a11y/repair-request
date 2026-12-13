@@ -1,0 +1,27 @@
+{
+  "Metadata": {
+    "title": "repair-request — Request a car repair quote",
+    "description": "Describe your car problem in your own language and get a firm price from an independent garage near you."
+  },
+  "Layout": {
+    "brand": "repair-request",
+    "skipToContent": "Skip to content",
+    "languageNav": "Choose a language",
+    "disclaimer": "This platform does not diagnose or repair vehicles. The quote is binding on the garage."
+  },
+  "Home": {
+    "title": "Get your car repaired at a firm price",
+    "intro": "Describe the problem in your own words, in your own language. Independent garages near you receive a clear summary and reply with a firm price.",
+    "stepsTitle": "How it works",
+    "steps": {
+      "vehicle": "Identify your vehicle",
+      "problem": "Find or describe the problem: text, voice or photo",
+      "quote": "Get a firm price, parts availability and an appointment slot"
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist.",
+    "backHome": "Back to home"
+  }
+}

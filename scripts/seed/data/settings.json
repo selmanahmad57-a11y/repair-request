@@ -1,0 +1,11 @@
+[
+  { "key": "request.expiry_hours", "countryCode": null, "value": 48 },
+  { "key": "request.max_garages", "countryCode": null, "value": 3 },
+  { "key": "appointment.reminder_hours_before", "countryCode": null, "value": 24 },
+  { "key": "retention.unfinished_request_months", "countryCode": null, "value": 6 },
+  { "key": "retention.plate_days_after_appointment", "countryCode": null, "value": 30 },
+  { "key": "media.voice_max_seconds", "countryCode": null, "value": 60 },
+  { "key": "media.photos_max", "countryCode": null, "value": 3 },
+  { "key": "search.min_query_length", "countryCode": null, "value": 2 },
+  { "key": "garage.allowed_activity_codes", "countryCode": "FR", "value": ["45.20A", "45.20B"] }
+]
