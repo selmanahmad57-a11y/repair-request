@@ -38,9 +38,9 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 | **S10** | 8 mars | Choisir les fournisseurs (IA, stockage de fichiers UE, SMS). Interfaces `/lib/ai`, `/lib/storage`, `/lib/notify`. Prompts versionnés dans `/prompts`. ✅ Préparé en décembre 2026 : Resend et Twilio retenus et codés ; comparatif IA et stockage (cahier des charges, annexe A) en attente de décision. | Fournisseurs choisis, interfaces testées avec des faux |
 | **S11** | 15 mars | **F3** Description par texte : détection de langue, propositions du catalogue, fiche garage en français, estimation indicative, validation Zod, mode dégradé. ✅ Fait en décembre 2026 avec l'adaptateur IA factice ; adaptateur Vertex AI (Gemini Flash-Lite, UE) codé, à activer une fois le compte créé. | Une description en arabe donne une fiche garage en français |
 | **S12** | 22 mars | **F3** Voix (transcription, 60 s max) et photos (3 max). Messages d'alerte pour freinage, direction et pneus. ✅ Fait en décembre 2026 : EXIF et GPS supprimés avant stockage, consigne de cadrage (floutage automatique évalué, non retenu : aucune solution gratuite fiable), adaptateur du stockage objet de Neon codé et désactivé par défaut. | Message vocal + photo → fiche garage |
-| **S13** | 29 mars | **F3** Jeu de test de 100 descriptions, mesure de la qualité, plafonds de coût par demande et par jour. | Rapport de qualité ; coût moyen par demande |
+| **S13** | 29 mars | **F3** Jeu de test de 100 descriptions, mesure de la qualité, plafonds de coût par demande et par jour. Le jeu de test est préparé à l'avance (décembre 2026) ; son exécution attend le compte Google Cloud. | Rapport de qualité ; coût moyen par demande |
 
-> **🚦 Porte de décision S13 :** au moins **5 garages engagés**. Sinon, mettre le développement en pause et démarcher avant de coder la mise en relation.
+> **🚦 Porte de décision S13 :** **tests de qualité de l'IA sur les 100 descriptions**, dès que le compte Google Cloud est créé. En attendant, S14 à S17 avancent avec l'IA factice. (Décision de décembre 2026 : la condition « 5 garages engagés » est reportée à la bêta S20.)
 
 ## Phase 4 — Mise en relation (semaines 14-17)
 
@@ -58,6 +58,8 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 | **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité) ; tâche planifiée de suppression des plaques, des brouillons abandonnés (7 jours) et des recherches sans résultat (90 jours), durées en paramètres ; purge des caches du registre des entreprises (`company_lookups`) et du géocodage (`geocode_lookups`), des liens de connexion et des sessions garage expirés ; purge des photos et messages vocaux dans le stockage objet (préfixe `requests/<id>/`, lignes `request_media`) quand une demande est supprimée ou expirée. Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants, double authentification (TOTP) pour les comptes administrateurs, bouton « se déconnecter de tous les appareils » pour les garages). | Audit accessibilité et RGPD passé |
 | **S19** | 10 mai | Tests e2e complets, performance sur mobile 4G. Conditions d'utilisation envoyées au juriste. Relecture des traductions portugaises et arabes (interface et catalogue) par des locuteurs natifs. **📣 Début des réseaux sociaux** : vidéo de démonstration. | CI e2e verte ; première vidéo publiée |
 | **S20** | 17 mai | **Bêta privée** : 5 garages et 10 à 20 automobilistes. Corrections. 📣 Publications + lien « Prévenez-moi au lancement ». | 20 vraies demandes traitées en bêta |
+
+> **🚦 Porte de décision S20 :** **au moins 5 garages engagés avant le lancement, sinon pas de lancement.**
 | **S21** | 24 mai | Corrections de la bêta, catalogue enrichi avec les recherches sans résultat. Inscription sur place de garages, objectif 10. 📣 Publications. | 10 garages inscrits ; CGU validées |
 
 ## Phase 6 — Lancement et suivi (semaine 22 et suivantes)
@@ -74,7 +76,8 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 
 | Moment | Condition | Si non atteinte |
 |---|---|---|
-| S13 | ≥ 5 garages engagés | Pause du développement, démarchage |
+| S13 | Tests de qualité de l'IA sur 100 descriptions (dès la création du compte Google Cloud) | Pas d'activation de l'IA réelle ; corriger les prompts et refaire les tests |
+| S20 | ≥ 5 garages engagés avant le lancement | **Pas de lancement** ; démarchage |
 | S20 | Bêta : ≥ 20 demandes traitées sans blocage | Prolonger la bêta de 1 à 2 semaines |
 | Fin août | **Feu vert** : ≥ 10 garages actifs et ≥ 30 % des demandes avec un devis en moins de 24 h | **Arrêt** si < 5 garages actifs ou < 30 demandes au total |
 
