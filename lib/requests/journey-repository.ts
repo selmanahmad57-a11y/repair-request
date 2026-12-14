@@ -87,6 +87,7 @@ export async function listRecipients(requestId: string) {
     .select({
       garageId: requestRecipients.garageId,
       status: requestRecipients.status,
+      declineReason: requestRecipients.declineReason,
       covered: requestRecipients.covered,
       total: requestRecipients.total,
       distanceKm: requestRecipients.distanceKm,

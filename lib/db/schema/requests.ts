@@ -12,6 +12,7 @@ import {
   smallint,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -215,6 +216,9 @@ export const customers = pgTable("customers", {
 /** Statut d'une demande pour un garage destinataire (F4, F5). */
 export const recipientStatus = pgEnum("recipient_status", ["selected", "sent", "answered", "declined", "expired"]);
 
+/** F5 — motif d'un refus (liste fermée, traduite à l'affichage : jamais de texte libre non traduit). */
+export const declineReason = pgEnum("decline_reason", ["no_capacity", "outside_expertise", "parts_unavailable", "too_far", "other"]);
+
 /**
  * F4 — garages choisis (statut « selected » avant l'envoi), puis destinataires. `covered` : indices des pannes de la
  * demande que le garage couvre, sur `total` (« couvre 1 sur 2 »).
@@ -234,12 +238,69 @@ export const requestRecipients = pgTable(
     /** Distance arrondie au km lors du choix, si la position est connue. */
     distanceKm: smallint("distance_km"),
     sentAt: timestamp("sent_at", { withTimezone: true }),
+    /** F5 — date de la réponse (devis ou refus) et motif du refus. */
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    declineReason: declineReason("decline_reason"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.requestId, table.garageId] }),
     index("request_recipients_garage_idx").on(table.garageId, table.status),
   ],
+);
+
+/** F5 — disponibilité des pièces annoncée dans un devis. */
+export const partsAvailability = pgEnum("parts_availability", ["available", "to_order", "unavailable"]);
+
+/**
+ * F5 — devis d'un garage destinataire (un seul par garage et par demande). Montants en unités mineures de la monnaie
+ * du pays (centimes), TTC ; taux de TVA du pays retenu au moment du devis. Le commentaire est traduit (IA) dans la
+ * langue du client ; chaque traduction garde fournisseur, modèle, prompt, coût et durée.
+ */
+export const quotes = pgTable(
+  "quotes",
+  {
+    id: uuid("id").primaryKey(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    priceMinor: integer("price_minor").notNull(),
+    currency: char("currency", { length: 3 }).notNull(),
+    vatRatePercent: numeric("vat_rate_percent", { precision: 5, scale: 2, mode: "number" }).notNull(),
+    partsMinor: integer("parts_minor"),
+    laborMinor: integer("labor_minor"),
+    partsAvailability: partsAvailability("parts_availability").notNull(),
+    partsDelayDays: smallint("parts_delay_days"),
+    comment: text("comment"),
+    commentLanguage: varchar("comment_language", { length: 16 }),
+    commentTranslation: text("comment_translation"),
+    translationLanguage: varchar("translation_language", { length: 16 }),
+    translationFailure: varchar("translation_failure", { length: 32 }),
+    translationProvider: varchar("translation_provider", { length: 32 }),
+    translationModel: varchar("translation_model", { length: 64 }),
+    translationPromptVersion: smallint("translation_prompt_version"),
+    translationCost: numeric("translation_cost", { precision: 12, scale: 6 }),
+    translationCostCurrency: char("translation_cost_currency", { length: 3 }),
+    translationDurationMs: integer("translation_duration_ms"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("quotes_request_garage_idx").on(table.requestId, table.garageId)],
+);
+
+/** F5 — créneaux proposés (1 à quote.max_slots), en UTC ; affichés dans le fuseau du pays. */
+export const quoteSlots = pgTable(
+  "quote_slots",
+  {
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    position: smallint("position").notNull(),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.quoteId, table.position] })],
 );
 
 export const notificationStatus = pgEnum("notification_status", ["sent", "failed", "skipped"]);

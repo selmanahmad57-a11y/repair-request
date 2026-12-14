@@ -4,6 +4,7 @@ import { loadCatalog } from "@/lib/catalog/repository";
 import { getIntegrationEnv } from "@/lib/env";
 import { findGarageCandidates } from "@/lib/garages/candidates";
 import { sendNotification } from "@/lib/notify/send";
+import { expireUnansweredRecipients } from "@/lib/quotes/repository";
 import { openAccessToken } from "@/lib/plate";
 import { nextStep, requestIssues } from "./journey";
 import {
@@ -109,6 +110,8 @@ export async function notifySentRequest(token: string): Promise<void> {
  */
 export async function expireAndNotify(requestId?: string): Promise<number> {
   const expired = await expireOverdueRequests(requestId);
+  // Tâche planifiée : les garages qui n'ont pas répondu à temps à une demande déjà répondue par d'autres (F5).
+  if (!requestId) await expireUnansweredRecipients();
   for (const row of expired) {
     const [request, customer] = await Promise.all([getRequestSummaryById(row.id), getCustomer(row.id)]);
     if (!request || !customer) continue;

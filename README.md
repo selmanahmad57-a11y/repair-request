@@ -162,6 +162,12 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Côté garage : `/<langue>/garage/requests` (lecture seule en S14 ; la réponse arrive en S15).
 - Expiration : à l'ouverture de la demande, et par la tâche planifiée `POST /api/jobs/expire-requests` avec l'en-tête `Authorization: Bearer $CRON_SECRET` (32 caractères au moins ; sans `CRON_SECRET`, la route répond 404). À programmer chez l'hébergeur (par exemple toutes les heures).
 
+## Réponse des garages (F5, S15)
+
+- Page de la demande reçue : [app/[locale]/garage/requests/[id]/page.tsx](app/[locale]/garage/requests/[id]/page.tsx) (fiche IA et photos, devis ou refus) ; actions : [quote-actions.ts](app/[locale]/garage/requests/quote-actions.ts).
+- Règles pures testées : [lib/quotes/quote.ts](lib/quotes/quote.ts) (montants, créneaux dans le fuseau du pays, règle anti-annulation) ; enregistrement atomique : [lib/quotes/repository.ts](lib/quotes/repository.ts) ; traduction du commentaire et notification : [lib/quotes/service.ts](lib/quotes/service.ts).
+- Paramètres : `quote.max_slots`, `quote.slot_min_hours_ahead`, `quote.slot_max_days_ahead`, `quote.parts_delay_max_days`, `quote.price_max` (par pays), `quote.comment_max_length`, `quote.show_price_excl_vat` (par pays).
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

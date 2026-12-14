@@ -202,6 +202,14 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Commentaire libre (traduit pour l'automobiliste).
 - Refus possible avec motif.
 - **Règle anti-annulation** : un créneau ne peut être proposé que si les pièces sont disponibles ou si le délai de commande est compatible avec la date.
+- **Mise en œuvre (S15)** — dans l'espace garage, page de la demande reçue (`/garage/requests/<id>`) :
+  - le garage voit la fiche de la demande (F3 : description sans données personnelles, transcription, photos servies seulement aux garages destinataires connectés, traduction, symptômes, pièces probables, urgence) ;
+  - **devis** : prix ferme TTC (unités mineures de la monnaie du pays, plafond `quote.price_max` contre les fautes de frappe), décomposition pièces / main-d'œuvre facultative (si les deux sont indiquées, leur somme égale le prix), pièces disponibles / à commander (délai en jours, au plus `quote.parts_delay_max_days`) / indisponibles, 1 à `quote.max_slots` créneaux saisis à l'heure locale du pays (fuseau de `countries`), au plus tôt `quote.slot_min_hours_ahead` heures et au plus tard `quote.slot_max_days_ahead` jours après la réponse, commentaire (au plus `quote.comment_max_length` caractères) ;
+  - **règle anti-annulation appliquée** : pièces à commander → chaque créneau tombe au plus tôt le jour d'arrivée (aujourd'hui + délai, dans le fuseau du pays) ; pièces indisponibles → aucun devis possible, le garage refuse avec le motif « pièces indisponibles » ;
+  - **refus** : motif dans une liste fermée et traduite (pas de disponibilité, hors de nos compétences, pièces indisponibles, trop loin, autre raison) ;
+  - une seule réponse par garage, tant que la demande n'a pas expiré ; la première réponse fait passer la demande à « répondue » (elle n'expire plus) ; à l'échéance, les garages qui n'ont pas répondu passent à « expirée ».
+- **Traduction du commentaire** : par l'IA (`lib/ai`, données personnelles masquées), de la langue du garage vers celle du client ; fournisseur, modèle, version du prompt, coût et durée enregistrés avec le devis. Même langue : pas de traduction. Échec : le client voit l'original, signalé comme non traduit.
+- **Vue du client** (page de suivi) : devis du moins cher au plus cher : garage, couverture, prix TTC (et HT avec le taux de TVA si `quote.show_price_excl_vat` pour le pays), décomposition, pièces, créneaux dans le fuseau du pays, commentaire traduit avec l'original consultable ; refus avec leur motif. Notification `customer.new_quote` (F7). Le choix d'un devis et d'un créneau relève de F6 (S16).
 
 ### F6 — Confirmation du rendez-vous
 - L'automobiliste choisit une réponse et un créneau.
@@ -421,9 +429,9 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `request_items` | Pannes du catalogue sélectionnées (clé `item:` ou `symptom:`, ordre) |
 | `request_media` | Photos et messages vocaux : demande, analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |
 | `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date ; transcription nettoyée du message vocal et motif d'échec de la transcription |
-| `request_recipients` | Garages destinataires : statut par garage (`selected`, `sent`, `answered`, `declined`, `expired`), pannes couvertes, distance, date d'envoi |
-| `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
-| `quote_slots` | Créneaux proposés |
+| `request_recipients` | Garages destinataires : statut par garage (`selected`, `sent`, `answered`, `declined`, `expired`), pannes couvertes, distance, dates d'envoi et de réponse, motif du refus |
+| `quotes` | Devis d'un garage (un par demande et par garage) : prix TTC en unités mineures, monnaie, taux de TVA retenu, décomposition pièces / main-d'œuvre, disponibilité des pièces et délai, commentaire et sa langue, traduction pour le client (langue, motif d'échec, fournisseur, modèle, version du prompt, coût, durée) |
+| `quote_slots` | Créneaux proposés (ordre, début en UTC ; affichés dans le fuseau du pays) |
 | `appointments` | Rendez-vous confirmés, annulations, motifs |
 | `catalog_search_entries` | Index de recherche du catalogue (libellés et synonymes normalisés, par langue), reconstruit à chaque import |
 | `search_misses` | Recherches sans résultat : texte (masqué), langue, véhicule (marque, modèle, génération, énergie), date, date de traitement |

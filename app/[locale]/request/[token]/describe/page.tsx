@@ -11,6 +11,7 @@ import { loadCatalog } from "@/lib/catalog/repository";
 import { getConfig } from "@/lib/config";
 import { catalogEntries } from "@/lib/description/catalog-context";
 import { mediaLimits } from "@/lib/description/media";
+import { GarageSheet } from "@/components/request/GarageSheet";
 import { countDescriptionAnalyses, latestDescriptionAnalysis, listAnalysisMedia } from "@/lib/description/repository";
 import { safetyTopics } from "@/lib/safety/alerts";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
@@ -52,7 +53,6 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
   const voice = media.find((item) => item.kind === "audio");
   const mediaUrl = (id: string) => `/${locale}/request/${token}/media/${id}`;
   const entries = new Map(catalogEntries(filterCatalog(catalog, request.energy)).map((entry) => [entry.key, entry]));
-  const ts = analysis ? await getTranslations({ locale: analysis.garageLanguage as Locale, namespace: "Describe.sheet" }) : null;
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   const money = analysis ? new Intl.NumberFormat(locale, { style: "currency", currency: analysis.currency, maximumFractionDigits: 0 }) : null;
   const proposals = analysis?.proposals.flatMap((p) => {
@@ -72,7 +72,7 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
         </Link>
       </p>
 
-      {analysis && ts && (
+      {analysis && (
         <section aria-labelledby="result-title" className="summary" data-testid="describe-result" data-status={analysis.status}>
           <h2 id="result-title">{t("result.title")}</h2>
           <SafetyAlerts topics={topics} urgent />
@@ -132,70 +132,7 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
 
           <details className="catalog__entry">
             <summary>{t("result.garagePreview")}</summary>
-            <div lang={analysis.garageLanguage} data-testid="garage-sheet">
-              <h3>{ts("title")}</h3>
-              {analysis.status !== "analyzed" && <p className="admin-badge">{ts("toClarify")}</p>}
-              <dl className="details">
-                {analysis.description && (
-                  <>
-                    <dt>{ts("original")}</dt>
-                    <dd data-testid="sheet-original">{analysis.description}</dd>
-                  </>
-                )}
-                {voice && (
-                  <>
-                    <dt>{analysis.transcript ? ts("transcript") : ts("transcriptFailed")}</dt>
-                    <dd>
-                      {analysis.transcript && <p data-testid="sheet-transcript">{analysis.transcript}</p>}
-                      <audio controls preload="none" src={mediaUrl(voice.id)} data-testid="sheet-voice" />
-                    </dd>
-                  </>
-                )}
-                {photos.length > 0 && (
-                  <>
-                    <dt>{ts("photos")}</dt>
-                    <dd>
-                      <ul className="media-previews" data-testid="sheet-photos">
-                        {photos.map((photo, index) => (
-                          <li key={photo.id}>
-                            <a href={mediaUrl(photo.id)}>
-                              {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par la route de la demande, sans cache */}
-                              <img src={mediaUrl(photo.id)} alt={ts("photoAlt", { n: index + 1 })} width={photo.width ?? undefined} height={photo.height ?? undefined} />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </>
-                )}
-                {analysis.garageTranslation && (
-                  <>
-                    <dt>{ts("translation")}</dt>
-                    <dd>{analysis.garageTranslation}</dd>
-                  </>
-                )}
-                {analysis.garageSheet && (
-                  <>
-                    <dt>{ts("symptoms")}</dt>
-                    <dd>{analysis.garageSheet.symptoms.join(" ; ")}</dd>
-                    {analysis.garageSheet.context.length > 0 && (
-                      <>
-                        <dt>{ts("context")}</dt>
-                        <dd>{analysis.garageSheet.context.join(" ; ")}</dd>
-                      </>
-                    )}
-                    {analysis.garageSheet.probableParts.length > 0 && (
-                      <>
-                        <dt>{ts("probableParts")}</dt>
-                        <dd>{analysis.garageSheet.probableParts.join(" ; ")}</dd>
-                      </>
-                    )}
-                    <dt>{ts("urgency")}</dt>
-                    <dd>{ts(`urgencyLevels.${analysis.garageSheet.urgency}`)}</dd>
-                  </>
-                )}
-              </dl>
-            </div>
+            <GarageSheet analysis={analysis} photos={photos} voice={voice} mediaUrl={mediaUrl} locale={analysis.garageLanguage} />
           </details>
         </section>
       )}
