@@ -596,6 +596,11 @@
         "subject": "Your quote request has expired",
         "email": "Hello,\n\nNo garage replied in time to your request for {vehicle}: it has expired.\n\nYou can view it and make a new request here: {link}",
         "sms": "Your request for {vehicle} expired without a reply. New request here: {link}"
+      },
+      "new_quote": {
+        "subject": "New quote from {garage}",
+        "email": "Hello,\n\nThe garage {garage} has replied to your quote request: firm price, parts availability and proposed time slots.\n\nView the reply here (personal link, do not share it): {link}",
+        "sms": "{garage} has replied to your quote request. Price and time slots: {link}"
       }
     }
   },
@@ -751,6 +756,97 @@
     "location": "Location",
     "availability": "Customer's availability",
     "contact": "Contact",
-    "replySoon": "Online replies (firm price, parts, time slots) are coming soon. Meanwhile, you can contact the customer."
+    "description": "Driver's description"
+  },
+  "GarageQuote": {
+    "title": "Your reply",
+    "intro": "Offer a firm price and time slots, or decline the request with a reason. The customer sees your reply translated into their language.",
+    "sent": "Your quote has been sent to the customer.",
+    "declined": "Your refusal has been recorded.",
+    "closed": "This request can no longer be answered.",
+    "declineTitle": "Decline the request",
+    "declineReason": "Reason for declining",
+    "declineSubmit": "Decline the request",
+    "declinedWith": "You declined this request: {reason}.",
+    "price": "Firm price incl. VAT ({currency})",
+    "priceHint": "Total amount including all taxes, for example 450 or 450.50.",
+    "breakdown": "Breakdown (optional)",
+    "breakdownHint": "If you enter both amounts, they must add up to the price.",
+    "partsAmount": "Parts ({currency})",
+    "laborAmount": "Labour ({currency})",
+    "parts": "Parts",
+    "partsOptions": {
+      "available": "Available",
+      "to_order": "To be ordered",
+      "unavailable": "Unavailable"
+    },
+    "partsDelay": "Ordering time (days)",
+    "partsDelayHint": "Only if parts must be ordered (at most {partsDelayMaxDays} days). Time slots must fall after they arrive.",
+    "slots": "Proposed time slots (1 to {max})",
+    "slotsHint": "At the earliest in {minHoursAhead} hours, at the latest in {maxDaysAhead} days, in the garage's local time.",
+    "slot": "Time slot {number}",
+    "comment": "Comment (optional)",
+    "commentHint": "Automatically translated for the customer. Do not include personal contact details.",
+    "submit": "Send the quote",
+    "declineReasons": {
+      "no_capacity": "No availability",
+      "outside_expertise": "Outside our expertise",
+      "parts_unavailable": "Parts unavailable",
+      "too_far": "Too far",
+      "other": "Other reason"
+    },
+    "errors": {
+      "summary": "The form contains errors.",
+      "closed": "This request can no longer be answered (already answered or expired).",
+      "reasonRequired": "Choose a reason.",
+      "price": {
+        "required": "Enter the price.",
+        "invalid": "Invalid price: for example 450 or 450.50.",
+        "tooHigh": "The price exceeds {priceMax}: check the amount."
+      },
+      "breakdown": {
+        "invalid": "Invalid amount: for example 300 or 300.50.",
+        "mismatch": "Parts and labour do not add up to the price."
+      },
+      "parts": {
+        "required": "Indicate parts availability.",
+        "unavailable": "Parts unavailable: no time slot is possible. Decline the request instead with the reason “Parts unavailable”."
+      },
+      "partsDelay": {
+        "required": "Enter the ordering time.",
+        "invalid": "Invalid time: a number of days.",
+        "tooLong": "The ordering time exceeds {partsDelayMaxDays} days."
+      },
+      "slots": {
+        "required": "Offer at least one time slot.",
+        "duplicate": "Two time slots are identical."
+      },
+      "slot": {
+        "invalid": "Invalid date or time.",
+        "tooSoon": "Too soon: at least {minHoursAhead} hours from now.",
+        "tooLate": "Too late: at most {maxDaysAhead} days from now.",
+        "beforeParts": "Before the parts arrive: choose a date after the ordering time."
+      },
+      "comment": {
+        "tooLong": "{commentMaxLength} characters at most."
+      }
+    },
+    "view": {
+      "price": "Firm price",
+      "priceInclVat": "{price} incl. VAT",
+      "priceExclVat": "({price} excl. VAT, VAT {rate})",
+      "partsAmount": "Parts: {amount}",
+      "laborAmount": "Labour: {amount}",
+      "partsToOrder": "To be ordered, {days, plural, one {# day} other {# days}} lead time",
+      "slots": "Proposed time slots",
+      "comment": "Garage's comment",
+      "translated": "Automatically translated.",
+      "original": "Show the original text",
+      "notTranslated": "Translation unavailable: original text."
+    },
+    "received": {
+      "title": "{count, plural, one {Quote received} other {# quotes received}}",
+      "intro": "Firm prices offered by the garages. Choosing a quote and a time slot is coming soon."
+    }
   }
 }

@@ -1,7 +1,8 @@
 import { randomInt } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { fillProfile, garageRun, inbox, signUpAndSignIn } from "./garage-support";
+import { garageRun, inbox } from "./garage-support";
+import { readyGarage } from "./journey-support";
 import { sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 /**
@@ -19,19 +20,6 @@ test.afterAll(async () => {
 
 const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
-/** Garage au profil complet à Angers (généraliste diesel, voitures) ; renvoie son id, son e-mail et une prestation. */
-async function readyGarage(page: Page) {
-  const { siret, email } = await signUpAndSignIn(page, run);
-  await fillProfile(page);
-  const [garage] = await sql().query(
-    `select g.id, g.slug, i.key as item from garages g
-       join garage_services s on s.garage_id = g.id join repair_items i on i.id = s.item_id
-      where g.registry_id = $1 order by i.key limit 1`,
-    [siret],
-  );
-  return { id: garage!.id as number, slug: garage!.slug as string, item: garage!.item as string, email };
-}
-
 /** Demande Clio IV diesel (voiture) jusqu'à la page du catalogue de pannes. */
 async function startRequest(page: Page): Promise<string> {
   await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
@@ -45,7 +33,7 @@ async function startRequest(page: Page): Promise<string> {
 test.describe("Parcours de la demande (F4, F7)", () => {
   test("pannes, lieu, garages, coordonnées : envoi, e-mails, demande reçue par le garage, suivi", async ({ page, browser }) => {
     test.slow();
-    const garage = await readyGarage(page);
+    const garage = await readyGarage(page, run);
 
     // Le client, dans un autre navigateur (sans la session du garage).
     const client = await (await browser.newContext()).newPage();

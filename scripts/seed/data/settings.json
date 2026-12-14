@@ -60,6 +60,41 @@
     "value": "33"
   },
   {
+    "key": "quote.max_slots",
+    "countryCode": null,
+    "value": 3
+  },
+  {
+    "key": "quote.slot_min_hours_ahead",
+    "countryCode": null,
+    "value": 2
+  },
+  {
+    "key": "quote.slot_max_days_ahead",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "quote.parts_delay_max_days",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "quote.price_max",
+    "countryCode": "FR",
+    "value": 20000
+  },
+  {
+    "key": "quote.comment_max_length",
+    "countryCode": null,
+    "value": 1000
+  },
+  {
+    "key": "quote.show_price_excl_vat",
+    "countryCode": "FR",
+    "value": true
+  },
+  {
     "key": "appointment.reminder_hours_before",
     "countryCode": null,
     "value": 24

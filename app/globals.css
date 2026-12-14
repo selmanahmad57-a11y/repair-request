@@ -431,7 +431,8 @@ input[aria-invalid="true"] {
 /* Détails de la demande */
 .details {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  /* minmax(0, …) : une valeur longue (adresse e-mail, lien) passe à la ligne au lieu d'élargir la page sur mobile. */
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 0.25rem var(--space-2);
   margin: 0;
 }
@@ -443,6 +444,7 @@ input[aria-invalid="true"] {
 .details dd {
   margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 /* Catalogue de pannes (F2) */

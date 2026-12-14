@@ -596,6 +596,11 @@
         "subject": "Votre demande de devis a expiré",
         "email": "Bonjour,\n\nAucun garage n'a répondu à temps à votre demande pour {vehicle} : elle a expiré.\n\nVous pouvez la consulter et faire une nouvelle demande ici : {link}",
         "sms": "Votre demande pour {vehicle} a expiré sans réponse. Nouvelle demande ici : {link}"
+      },
+      "new_quote": {
+        "subject": "Nouveau devis du garage {garage}",
+        "email": "Bonjour,\n\nLe garage {garage} a répondu à votre demande de devis : prix ferme, disponibilité des pièces et créneaux proposés.\n\nConsultez sa réponse ici (lien personnel, ne le partagez pas) : {link}",
+        "sms": "Le garage {garage} a répondu à votre demande de devis. Prix et créneaux : {link}"
       }
     }
   },
@@ -751,6 +756,97 @@
     "location": "Lieu",
     "availability": "Disponibilités du client",
     "contact": "Contact",
-    "replySoon": "La réponse en ligne (prix ferme, pièces, créneaux) arrive bientôt. En attendant, vous pouvez contacter le client."
+    "description": "Description de l'automobiliste"
+  },
+  "GarageQuote": {
+    "title": "Votre réponse",
+    "intro": "Proposez un prix ferme et des créneaux, ou refusez la demande avec un motif. Le client voit votre réponse traduite dans sa langue.",
+    "sent": "Votre devis est envoyé au client.",
+    "declined": "Votre refus est enregistré.",
+    "closed": "Cette demande ne peut plus recevoir de réponse.",
+    "declineTitle": "Refuser la demande",
+    "declineReason": "Motif du refus",
+    "declineSubmit": "Refuser la demande",
+    "declinedWith": "Vous avez refusé cette demande : {reason}.",
+    "price": "Prix ferme TTC ({currency})",
+    "priceHint": "Montant total toutes taxes comprises, par exemple 450 ou 450,50.",
+    "breakdown": "Décomposition (facultatif)",
+    "breakdownHint": "Si vous indiquez les deux montants, leur somme doit être égale au prix.",
+    "partsAmount": "Pièces ({currency})",
+    "laborAmount": "Main-d'œuvre ({currency})",
+    "parts": "Pièces",
+    "partsOptions": {
+      "available": "Disponibles",
+      "to_order": "À commander",
+      "unavailable": "Indisponibles"
+    },
+    "partsDelay": "Délai de commande (jours)",
+    "partsDelayHint": "Seulement si les pièces sont à commander (au plus {partsDelayMaxDays} jours). Les créneaux doivent tomber après leur arrivée.",
+    "slots": "Créneaux proposés (1 à {max})",
+    "slotsHint": "Au plus tôt dans {minHoursAhead} heures, au plus tard dans {maxDaysAhead} jours, à l'heure locale du garage.",
+    "slot": "Créneau {number}",
+    "comment": "Commentaire (facultatif)",
+    "commentHint": "Traduit automatiquement pour le client. N'y mettez pas de coordonnées personnelles.",
+    "submit": "Envoyer le devis",
+    "declineReasons": {
+      "no_capacity": "Pas de disponibilité",
+      "outside_expertise": "Hors de nos compétences",
+      "parts_unavailable": "Pièces indisponibles",
+      "too_far": "Trop loin",
+      "other": "Autre raison"
+    },
+    "errors": {
+      "summary": "Le formulaire contient des erreurs.",
+      "closed": "Cette demande ne peut plus recevoir de réponse (déjà répondue ou expirée).",
+      "reasonRequired": "Choisissez un motif.",
+      "price": {
+        "required": "Indiquez le prix.",
+        "invalid": "Prix invalide : par exemple 450 ou 450,50.",
+        "tooHigh": "Le prix dépasse {priceMax} : vérifiez le montant."
+      },
+      "breakdown": {
+        "invalid": "Montant invalide : par exemple 300 ou 300,50.",
+        "mismatch": "La somme des pièces et de la main-d'œuvre ne correspond pas au prix."
+      },
+      "parts": {
+        "required": "Indiquez la disponibilité des pièces.",
+        "unavailable": "Pièces indisponibles : aucun créneau n'est possible. Refusez plutôt la demande avec le motif « Pièces indisponibles »."
+      },
+      "partsDelay": {
+        "required": "Indiquez le délai de commande.",
+        "invalid": "Délai invalide : un nombre de jours.",
+        "tooLong": "Le délai dépasse {partsDelayMaxDays} jours."
+      },
+      "slots": {
+        "required": "Proposez au moins un créneau.",
+        "duplicate": "Deux créneaux sont identiques."
+      },
+      "slot": {
+        "invalid": "Date ou heure invalide.",
+        "tooSoon": "Trop tôt : au moins {minHoursAhead} heures après maintenant.",
+        "tooLate": "Trop tard : au plus {maxDaysAhead} jours après maintenant.",
+        "beforeParts": "Avant l'arrivée des pièces : choisissez une date après le délai de commande."
+      },
+      "comment": {
+        "tooLong": "{commentMaxLength} caractères au plus."
+      }
+    },
+    "view": {
+      "price": "Prix ferme",
+      "priceInclVat": "{price} TTC",
+      "priceExclVat": "({price} HT, TVA {rate})",
+      "partsAmount": "Pièces : {amount}",
+      "laborAmount": "Main-d'œuvre : {amount}",
+      "partsToOrder": "À commander, {days, plural, one {# jour} other {# jours}} de délai",
+      "slots": "Créneaux proposés",
+      "comment": "Commentaire du garage",
+      "translated": "Traduit automatiquement.",
+      "original": "Voir le texte original",
+      "notTranslated": "Traduction indisponible : texte original."
+    },
+    "received": {
+      "title": "{count, plural, one {Devis reçu} other {# devis reçus}}",
+      "intro": "Prix fermes proposés par les garages. Le choix du devis et du créneau arrive bientôt."
+    }
   }
 }

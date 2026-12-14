@@ -35,6 +35,20 @@ export const settingSchemas = {
   /** F4 — indicatif téléphonique du pays (sans « + ») : un numéro national « 0… » devient « +<indicatif>… ». */
   // Texte de chiffres : la colonne jsonb, relue par Drizzle, peut le rendre sous forme de nombre (« "33" » → 33).
   "phone.calling_code": z.coerce.string().regex(/^[1-9]\d{0,3}$/),
+  /** F5 — nombre maximal de créneaux proposés dans un devis. */
+  "quote.max_slots": positiveInteger,
+  /** F5 — un créneau commence au plus tôt ce nombre d'heures après la réponse… */
+  "quote.slot_min_hours_ahead": positiveInteger,
+  /** F5 — … et au plus tard ce nombre de jours après. */
+  "quote.slot_max_days_ahead": positiveInteger,
+  /** F5 — délai de commande des pièces maximal (jours). */
+  "quote.parts_delay_max_days": positiveInteger,
+  /** F5 — prix maximal d'un devis, en unités de la monnaie du pays (garde-fou contre les fautes de frappe). */
+  "quote.price_max": positiveInteger,
+  /** F5 — longueur maximale du commentaire du garage. */
+  "quote.comment_max_length": positiveInteger,
+  /** F5 — afficher aussi le prix hors taxes au client (selon le pays). */
+  "quote.show_price_excl_vat": z.boolean(),
   /** F6 — délai du rappel avant le rendez-vous. */
   "appointment.reminder_hours_before": positiveInteger,
   /** §9 — conservation des demandes non abouties. */

@@ -4,7 +4,13 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { loadCatalog } from "@/lib/catalog/repository";
+import { DeclineForm } from "@/components/garage/DeclineForm";
+import { QuoteForm } from "@/components/garage/QuoteForm";
+import { GarageSheet } from "@/components/request/GarageSheet";
+import { QuoteDetails } from "@/components/quotes/QuoteDetails";
 import { requireGarage } from "@/lib/garages/auth";
+import { slotBounds } from "@/lib/quotes/quote";
+import { quoteContext } from "@/lib/quotes/service";
 import { getReceivedRequest } from "@/lib/garages/received-requests";
 import { issueLabel } from "@/lib/requests/journey-repository";
 
@@ -16,22 +22,32 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/garage/r
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-/** F4 — demande reçue, vue par un garage destinataire (sinon 404). La réponse (F5) arrive en S15. */
-export default async function ReceivedRequestPage({ params }: PageProps<"/[locale]/garage/requests/[id]">) {
+/**
+ * F4, F5 — demande reçue, vue par un garage destinataire (sinon 404) : véhicule, pannes, fiche IA et photos, contact ;
+ * réponse (devis ou refus) tant que la demande est ouverte, puis la réponse donnée.
+ */
+export default async function ReceivedRequestPage({ params, searchParams }: PageProps<"/[locale]/garage/requests/[id]">) {
   const { locale, id } = await params;
+  const { answered, declined } = await searchParams;
   setRequestLocale(locale as Locale);
   const garageId = await requireGarage(locale);
   if (!UUID.test(id)) notFound();
   const received = await getReceivedRequest(garageId, id);
   if (!received) notFound();
-  const { recipient, request, customer, issues, plate } = received;
-  const [t, tj, tv, catalog, format] = await Promise.all([
+  const { recipient, request, customer, issues, plate, description, media, quote } = received;
+  const [t, tj, tv, tq, catalog, format, context] = await Promise.all([
     getTranslations("GarageRequests"),
     getTranslations("Journey"),
     getTranslations("Vehicle"),
+    getTranslations("GarageQuote"),
     loadCatalog(locale),
     getFormatter(),
+    quoteContext(id, garageId),
   ]);
+  if (!context) notFound();
+  const open =
+    recipient.status === "sent" && (request.status === "sent" || request.status === "answered") && request.expiresAt !== null && request.expiresAt > new Date();
+  const mediaUrl = (mediaId: string) => `/${locale}/garage/requests/${id}/media/${mediaId}`;
   const covered = new Set(recipient.covered);
 
   return (
@@ -96,7 +112,58 @@ export default async function ReceivedRequestPage({ params }: PageProps<"/[local
           </>
         )}
       </dl>
-      <p className="field__hint">{t("replySoon")}</p>
+      {description && (
+        <section aria-labelledby="sheet-title">
+          <h2 id="sheet-title">{t("description")}</h2>
+          <GarageSheet
+            analysis={description}
+            photos={media.filter((item) => item.kind === "photo")}
+            voice={media.find((item) => item.kind === "audio")}
+            mediaUrl={mediaUrl}
+            locale={locale}
+          />
+        </section>
+      )}
+
+      <section aria-labelledby="answer-title">
+        <h2 id="answer-title">{tq("title")}</h2>
+        {answered === "1" && (
+          <p className="notice" role="status" data-testid="quote-sent">
+            {tq("sent")}
+          </p>
+        )}
+        {declined === "1" && (
+          <p className="notice" role="status" data-testid="decline-sent">
+            {tq("declined")}
+          </p>
+        )}
+        {open ? (
+          <>
+            <p>{tq("intro")}</p>
+            <QuoteForm
+              requestId={id}
+              currency={context.country.currency}
+              limits={{
+                maxSlots: context.options.maxSlots,
+                priceMax: format.number(context.options.priceMax, { style: "currency", currency: context.country.currency, maximumFractionDigits: 0 }),
+                partsDelayMaxDays: context.options.partsDelayMaxDays,
+                commentMaxLength: context.options.commentMaxLength,
+                minHoursAhead: context.options.minHoursAhead,
+                maxDaysAhead: context.options.maxDaysAhead,
+                ...slotBounds(context.options),
+              }}
+            />
+            <h3>{tq("declineTitle")}</h3>
+            <DeclineForm requestId={id} />
+          </>
+        ) : quote ? (
+          <QuoteDetails quote={quote} timeZone={context.country.timezone} showExclVat={context.showExclVat} audience="garage" />
+        ) : recipient.status === "declined" && recipient.declineReason ? (
+          <p data-testid="decline-reason">{tq("declinedWith", { reason: tq(`declineReasons.${recipient.declineReason}`) })}</p>
+        ) : (
+          <p data-testid="answer-closed">{tq("closed")}</p>
+        )}
+      </section>
     </>
   );
 }

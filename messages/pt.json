@@ -596,6 +596,11 @@
         "subject": "O seu pedido de orçamento expirou",
         "email": "Olá,\n\nNenhuma oficina respondeu a tempo ao seu pedido para {vehicle}: o pedido expirou.\n\nPode consultá-lo e fazer um novo pedido aqui: {link}",
         "sms": "O seu pedido para {vehicle} expirou sem resposta. Novo pedido aqui: {link}"
+      },
+      "new_quote": {
+        "subject": "Novo orçamento da oficina {garage}",
+        "email": "Olá,\n\nA oficina {garage} respondeu ao seu pedido de orçamento: preço firme, disponibilidade das peças e horários propostos.\n\nConsulte a resposta aqui (ligação pessoal, não a partilhe): {link}",
+        "sms": "A oficina {garage} respondeu ao seu pedido de orçamento. Preço e horários: {link}"
       }
     }
   },
@@ -751,6 +756,97 @@
     "location": "Local",
     "availability": "Disponibilidade do cliente",
     "contact": "Contacto",
-    "replySoon": "A resposta online (preço firme, peças, horários) chega em breve. Entretanto, pode contactar o cliente."
+    "description": "Descrição do condutor"
+  },
+  "GarageQuote": {
+    "title": "A sua resposta",
+    "intro": "Proponha um preço firme e horários, ou recuse o pedido com um motivo. O cliente vê a sua resposta traduzida na língua dele.",
+    "sent": "O seu orçamento foi enviado ao cliente.",
+    "declined": "A sua recusa foi registada.",
+    "closed": "Este pedido já não pode receber resposta.",
+    "declineTitle": "Recusar o pedido",
+    "declineReason": "Motivo da recusa",
+    "declineSubmit": "Recusar o pedido",
+    "declinedWith": "Recusou este pedido: {reason}.",
+    "price": "Preço firme com IVA ({currency})",
+    "priceHint": "Montante total com todos os impostos, por exemplo 450 ou 450,50.",
+    "breakdown": "Decomposição (opcional)",
+    "breakdownHint": "Se indicar os dois montantes, a soma deve ser igual ao preço.",
+    "partsAmount": "Peças ({currency})",
+    "laborAmount": "Mão de obra ({currency})",
+    "parts": "Peças",
+    "partsOptions": {
+      "available": "Disponíveis",
+      "to_order": "A encomendar",
+      "unavailable": "Indisponíveis"
+    },
+    "partsDelay": "Prazo de encomenda (dias)",
+    "partsDelayHint": "Só se as peças forem encomendadas (no máximo {partsDelayMaxDays} dias). Os horários devem ser depois da chegada das peças.",
+    "slots": "Horários propostos (1 a {max})",
+    "slotsHint": "No mínimo daqui a {minHoursAhead} horas, no máximo daqui a {maxDaysAhead} dias, na hora local da oficina.",
+    "slot": "Horário {number}",
+    "comment": "Comentário (opcional)",
+    "commentHint": "Traduzido automaticamente para o cliente. Não inclua contactos pessoais.",
+    "submit": "Enviar o orçamento",
+    "declineReasons": {
+      "no_capacity": "Sem disponibilidade",
+      "outside_expertise": "Fora da nossa especialidade",
+      "parts_unavailable": "Peças indisponíveis",
+      "too_far": "Demasiado longe",
+      "other": "Outro motivo"
+    },
+    "errors": {
+      "summary": "O formulário contém erros.",
+      "closed": "Este pedido já não pode receber resposta (já respondido ou expirado).",
+      "reasonRequired": "Escolha um motivo.",
+      "price": {
+        "required": "Indique o preço.",
+        "invalid": "Preço inválido: por exemplo 450 ou 450,50.",
+        "tooHigh": "O preço ultrapassa {priceMax}: verifique o montante."
+      },
+      "breakdown": {
+        "invalid": "Montante inválido: por exemplo 300 ou 300,50.",
+        "mismatch": "A soma das peças e da mão de obra não corresponde ao preço."
+      },
+      "parts": {
+        "required": "Indique a disponibilidade das peças.",
+        "unavailable": "Peças indisponíveis: nenhum horário é possível. Recuse antes o pedido com o motivo «Peças indisponíveis»."
+      },
+      "partsDelay": {
+        "required": "Indique o prazo de encomenda.",
+        "invalid": "Prazo inválido: um número de dias.",
+        "tooLong": "O prazo ultrapassa {partsDelayMaxDays} dias."
+      },
+      "slots": {
+        "required": "Proponha pelo menos um horário.",
+        "duplicate": "Dois horários são idênticos."
+      },
+      "slot": {
+        "invalid": "Data ou hora inválida.",
+        "tooSoon": "Demasiado cedo: pelo menos {minHoursAhead} horas a partir de agora.",
+        "tooLate": "Demasiado tarde: no máximo {maxDaysAhead} dias a partir de agora.",
+        "beforeParts": "Antes da chegada das peças: escolha uma data depois do prazo de encomenda."
+      },
+      "comment": {
+        "tooLong": "No máximo {commentMaxLength} caracteres."
+      }
+    },
+    "view": {
+      "price": "Preço firme",
+      "priceInclVat": "{price} com IVA",
+      "priceExclVat": "({price} sem IVA, IVA {rate})",
+      "partsAmount": "Peças: {amount}",
+      "laborAmount": "Mão de obra: {amount}",
+      "partsToOrder": "A encomendar, prazo de {days, plural, one {# dia} other {# dias}}",
+      "slots": "Horários propostos",
+      "comment": "Comentário da oficina",
+      "translated": "Traduzido automaticamente.",
+      "original": "Ver o texto original",
+      "notTranslated": "Tradução indisponível: texto original."
+    },
+    "received": {
+      "title": "{count, plural, one {Orçamento recebido} other {# orçamentos recebidos}}",
+      "intro": "Preços firmes propostos pelas oficinas. A escolha do orçamento e do horário chega em breve."
+    }
   }
 }

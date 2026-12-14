@@ -8,6 +8,9 @@ import { loadCatalog } from "@/lib/catalog/repository";
 import { issueLabel } from "@/lib/requests/journey-repository";
 import { loadJourney } from "@/lib/requests/journey-service";
 import { isAcceptableToken } from "@/lib/requests/token";
+import { QuoteDetails } from "@/components/quotes/QuoteDetails";
+import { getConfig } from "@/lib/config";
+import { listQuotes } from "@/lib/quotes/repository";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]">): Promise<Metadata> {
   const { locale } = await params;
@@ -38,6 +41,15 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const t = await getTranslations("Request");
   const tv = await getTranslations("Vehicle");
   const options = await getTranslations("GarageOptions");
+  const tq = await getTranslations("GarageQuote");
+  const config = getConfig();
+  const [quotes, country, showExclVat] = draft
+    ? [[], null, false]
+    : await Promise.all([
+        listQuotes(request.id),
+        config.getCountry(request.countryCode),
+        config.getSetting("quote.show_price_excl_vat", request.countryCode),
+      ]);
 
   // Paramètre vehicle.types : une valeur retirée de la liste depuis n'est plus affichée.
   const vehicleTypeLabel = (VEHICLE_TYPES as readonly (string | null)[]).includes(request.vehicleType)
@@ -155,10 +167,38 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
               <li key={recipient.garageId}>
                 <Link href={`/garages/${recipient.slug}`}>{recipient.name}</Link>{tj("separator")}{tj(`recipientStatus.${recipient.status}`)}
                 {recipient.total > 1 && <>{" "}{tj("inParentheses", { text: tj("coverage", { covered: recipient.covered.length, total: recipient.total }) })}</>}
+                {recipient.status === "declined" && recipient.declineReason && (
+                  <>
+                    {" "}
+                    {tj("inParentheses", { text: tq(`declineReasons.${recipient.declineReason}`) })}
+                  </>
+                )}
               </li>
             ))}
           </ul>
           <p className="field__hint">{tj("tracking.keepLink")}</p>
+        </section>
+      )}
+
+      {country && quotes.length > 0 && (
+        <section aria-labelledby="quotes-title">
+          <h2 id="quotes-title">{tq("received.title", { count: quotes.length })}</h2>
+          <p className="field__hint">{tq("received.intro")}</p>
+          <ul className="quotes" data-testid="quotes">
+            {quotes.map((quote) => {
+              const recipient = recipients.find((r) => r.garageId === quote.garageId);
+              return (
+                <li key={quote.id} data-garage={quote.garageSlug}>
+                  <h3>
+                    <Link href={`/garages/${quote.garageSlug}`}>{quote.garageName}</Link>
+                    {quote.garageCity && <>{tj("separator")}{quote.garageCity}</>}
+                  </h3>
+                  {recipient && recipient.total > 1 && <p>{tj("coverage", { covered: recipient.covered.length, total: recipient.total })}</p>}
+                  <QuoteDetails quote={quote} timeZone={country.timezone} showExclVat={showExclVat} audience="customer" />
+                </li>
+              );
+            })}
+          </ul>
         </section>
       )}
     </>
