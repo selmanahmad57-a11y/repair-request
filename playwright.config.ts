@@ -45,8 +45,17 @@ const e2eEnv = {
 };
 Object.assign(process.env, e2eEnv);
 
+/**
+ * Attente des assertions (navigation après une action serveur, contenu affiché). Le serveur testé lit une base Neon
+ * distante : une action et la page qui suit enchaînent plusieurs allers-retours réseau, de 60 à 600 ms chacun selon la
+ * charge. Les 5 s par défaut de Playwright étaient dépassées lors des pointes (cause du test instable de recherche SIRET).
+ */
+// hardcode-ok: délai technique des tests e2e (ms), sans signification métier
+const EXPECT_TIMEOUT_MS = 15_000;
+
 export default defineConfig({
   testDir: "tests/e2e",
+  expect: { timeout: EXPECT_TIMEOUT_MS },
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",

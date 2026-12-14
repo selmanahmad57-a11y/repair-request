@@ -12,11 +12,8 @@ export function createDbConfigSource(db: Db): ConfigSource {
       const [row] = await db.select().from(countries).where(eq(countries.code, code)).limit(1);
       return row ?? null;
     },
-    async listSettingRows(key) {
-      return db
-        .select({ countryCode: settings.countryCode, value: settings.value })
-        .from(settings)
-        .where(eq(settings.key, key));
+    async listSettingRows() {
+      return db.select({ key: settings.key, countryCode: settings.countryCode, value: settings.value }).from(settings);
     },
   };
 }

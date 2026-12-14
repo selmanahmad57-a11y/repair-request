@@ -1,14 +1,28 @@
 import { settingSchemas, type SettingKey, type SettingValue } from "./settings";
-import type { ConfigSource, Country, Language } from "./types";
+import type { ConfigSource, Country, Language, SettingRow } from "./types";
 
 export class ConfigError extends Error {
   override name = "ConfigError";
 }
 
 export function createConfig(source: ConfigSource) {
-  // Une seule lecture des langues par instance (une instance par requête côté serveur).
+  // Une seule lecture des langues, des paramètres et de chaque pays par instance (une instance par requête côté
+  // serveur) : chaque lecture est un aller-retour réseau vers la base.
   let languagesPromise: Promise<Language[]> | undefined;
   const loadLanguages = () => (languagesPromise ??= source.listLanguages());
+  let settingsPromise: Promise<Map<string, SettingRow[]>> | undefined;
+  const loadSettings = () =>
+    (settingsPromise ??= source.listSettingRows().then((rows) => {
+      const byKey = new Map<string, SettingRow[]>();
+      for (const row of rows) byKey.set(row.key, [...(byKey.get(row.key) ?? []), row]);
+      return byKey;
+    }));
+  const countryPromises = new Map<string, Promise<Country | null>>();
+  const loadCountry = (code: string) => {
+    let promise = countryPromises.get(code);
+    if (!promise) countryPromises.set(code, (promise = source.findCountry(code)));
+    return promise;
+  };
 
   return {
     /** Langues actives, dans l'ordre d'affichage. */
@@ -24,7 +38,7 @@ export function createConfig(source: ConfigSource) {
     },
 
     async getCountry(code: string): Promise<Country> {
-      const country = await source.findCountry(code);
+      const country = await loadCountry(code);
       if (!country) throw new ConfigError(`Pays inconnu : ${code}`);
       return country;
     },
@@ -34,7 +48,7 @@ export function createConfig(source: ConfigSource) {
      * Échoue si le paramètre est absent ou ne respecte pas son schéma.
      */
     async getSetting<K extends SettingKey>(key: K, countryCode?: string): Promise<SettingValue<K>> {
-      const rows = await source.listSettingRows(key);
+      const rows = (await loadSettings()).get(key) ?? [];
       const row =
         (countryCode !== undefined ? rows.find((r) => r.countryCode === countryCode) : undefined) ??
         rows.find((r) => r.countryCode === null);
