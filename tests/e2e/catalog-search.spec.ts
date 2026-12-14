@@ -4,10 +4,14 @@ import { expect, test, type Page } from "@playwright/test";
 import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 const requests = trackRequests();
-/** Préfixe unique (lettres seulement : un chiffre au hasard pourrait ressembler à une plaque), pour le nettoyage. */
-const missPrefix = `zqxw ${Array.from(randomBytes(6), (b) => String.fromCharCode(97 + (b % 26))).join("")}`;
+/**
+ * Recherches sans résultat : un seul long mot aléatoire, préfixe unique pour le nettoyage. Lettres seulement (un chiffre au
+ * hasard pourrait ressembler à une plaque) ; pas de mot court, qui pourrait ressembler à un vrai terme du catalogue
+ * (« wlibim c » contient « lim c », proche du synonyme « clim »).
+ */
+const missPrefix = `zqxw${Array.from(randomBytes(16), (b) => String.fromCharCode(97 + (b % 26))).join("")}`;
 let missCount = 0;
-const nextMissQuery = () => `${missPrefix} ${String.fromCharCode(97 + missCount++)}`;
+const nextMissQuery = () => `${missPrefix}${String.fromCharCode(97 + missCount++)}`;
 
 interface Result {
   type: "item" | "symptom";

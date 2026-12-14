@@ -25,7 +25,9 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm i18n:check && pnpm hardcode:check && pnpm db:check && pnpm build",
     "vehicles:fetch": "tsx scripts/vehicles/fetch.ts",
     "vehicles:import": "tsx scripts/vehicles/import.ts",
-    "catalog:import": "tsx scripts/catalog/import.ts"
+    "catalog:import": "tsx scripts/catalog/import.ts",
+    "catalog:export": "tsx scripts/catalog/export.ts",
+    "admin:create": "tsx scripts/admin-create.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

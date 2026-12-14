@@ -550,3 +550,123 @@ input[aria-invalid="true"] {
   color: var(--color-muted);
   font-size: 1rem;
 }
+
+/* Administration (F9) */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--color-surface);
+}
+
+.admin-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-nav__links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+}
+
+.admin-nav__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-muted);
+}
+
+.admin-actions,
+.admin-row-actions,
+.admin-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.admin-status:empty {
+  display: none;
+}
+
+.admin-status {
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 4px solid var(--color-primary);
+  background: var(--color-surface);
+}
+
+.admin-table__wrapper {
+  overflow-x: auto;
+}
+
+.admin-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: var(--space-1);
+  text-align: start;
+  vertical-align: top;
+  border-block-end: 1px solid var(--color-surface);
+}
+
+.admin-table thead th {
+  color: var(--color-muted);
+}
+
+.admin-badge {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.admin-form fieldset .field {
+  inline-size: 100%;
+}
+
+.admin-form input[type="text"],
+.admin-form textarea,
+.admin-form select {
+  inline-size: 100%;
+}
+
+.choice-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--target-size);
+}
+
+.choice-inline input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.admin-section {
+  margin-block-start: var(--space-4);
+}

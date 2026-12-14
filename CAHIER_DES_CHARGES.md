@@ -117,6 +117,10 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Seuls les résultats proches du meilleur score sont gardés, ce score étant calculé sur tout le catalogue avant le filtrage par véhicule. Tous les seuils sont en paramètres (`search.catalog_*`, `search.min_query_length`, `search.max_query_length`).
 - Suggestions pendant la frappe (sans enregistrement) ; une recherche **validée** sans résultat est enregistrée dans `search_misses` (texte, texte normalisé, langue, marque, modèle, génération, énergie, date ; aucun lien vers la demande), avec une limite par adresse IP (`search.miss_limit_*`). Avant l'enregistrement, ce qui ressemble à un e-mail, un numéro de téléphone ou une plaque (format du pays) est remplacé par `[email]`, `[phone]`, `[plate]`. Conservation : 90 jours (paramètre, tâche planifiée en S18).
 
+**Catalogue et administration (S7) :**
+- `catalog.json` v2 : 10 systèmes, 188 pièces / prestations, 125 symptômes (313 entrées), libellés et synonymes dans les 4 langues (relecture native pt / ar prévue en S19).
+- Une entrée créée ou modifiée dans l'administration (F9) est marquée `admin_edited_at` : la base fait alors foi pour elle, l'import du fichier ne la modifie ni ne la désactive plus. `pnpm catalog:export` la réécrit dans `catalog.json` : Git reste la sauvegarde du catalogue.
+
 ### F3 — « Je ne trouve pas ma panne » : description libre
 - Saisie par **texte**, **message vocal** (60 s max) ou **photos** (3 max) ; combinables.
 - Dans n'importe quelle langue supportée.
@@ -183,6 +187,9 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 ### F9 — Administration
 - Gestion du catalogue (pannes, synonymes, traductions) et des véhicules.
 - Liste des recherches sans résultat, avec bouton « ajouter au catalogue ».
+- **Accès (S7)** : réservé aux comptes administrateurs, créés uniquement en ligne de commande (`pnpm admin:create`, aucune inscription en ligne). Mot de passe haché (scrypt), longueur minimale en paramètre ; connexion limitée par adresse IP, même message pour un e-mail inconnu ou un mot de passe faux ; session par cookie `httpOnly`, `Secure`, `SameSite=Strict`, durée en paramètre, empreinte du jeton seule en base. Chaque page et chaque action vérifie la session. Pages jamais indexées ni mises en cache.
+- **Catalogue (S7)** : liste des entrées par système ; création et modification d'une pièce / prestation ou d'un symptôme (système, activation, libellés et synonymes dans chaque langue active, énergies, pièces probables ordonnées). L'index de recherche est mis à jour dans la même transaction.
+- **Recherches sans résultat (S7)** : regroupées par texte normalisé, les plus fréquentes d'abord ; « ajouter au catalogue » comme synonyme d'une entrée existante ou comme nouvelle entrée préremplie, ou « ignorer ». La recherche est alors marquée traitée (`resolved_at`).
 - File des garages au statut `à_vérifier` (SIRET inactif ou code NAF hors liste) : valider ou refuser avec motif. Les garages qui passent les contrôles automatiques de F8 n'y apparaissent pas.
 - Tableau de bord des indicateurs (§10).
 
@@ -249,7 +256,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `quote_slots` | Créneaux proposés |
 | `appointments` | Rendez-vous confirmés, annulations, motifs |
 | `catalog_search_entries` | Index de recherche du catalogue (libellés et synonymes normalisés, par langue), reconstruit à chaque import |
-| `search_misses` | Recherches sans résultat : texte, langue, véhicule (marque, modèle, génération, énergie), date |
+| `search_misses` | Recherches sans résultat : texte (masqué), langue, véhicule (marque, modèle, génération, énergie), date, date de traitement |
+| `admin_users`, `admin_sessions` | Comptes administrateurs (e-mail, empreinte scrypt du mot de passe) et sessions (empreinte du jeton, expiration) |
 | `notifications_log` | Historique des envois |
 | `audit_log` | Actions sensibles (admin, suppression de données) |
 

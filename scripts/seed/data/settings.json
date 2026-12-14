@@ -20,6 +20,13 @@
   { "key": "search.max_query_length", "countryCode": null, "value": 100 },
   { "key": "search.miss_limit_per_ip", "countryCode": null, "value": 30 },
   { "key": "search.miss_limit_window_minutes", "countryCode": null, "value": 60 },
+  { "key": "admin.session_hours", "countryCode": null, "value": 12 },
+  { "key": "admin.login_limit_per_ip", "countryCode": null, "value": 5 },
+  { "key": "admin.login_limit_window_minutes", "countryCode": null, "value": 15 },
+  { "key": "admin.password_min_length", "countryCode": null, "value": 12 },
+  { "key": "admin.max_probable_items", "countryCode": null, "value": 6 },
+  { "key": "admin.label_max_length", "countryCode": null, "value": 120 },
+  { "key": "admin.misses_max_rows", "countryCode": null, "value": 200 },
   { "key": "platform.default_country", "countryCode": null, "value": "FR" },
   { "key": "plate.example", "countryCode": "FR", "value": "AB-123-CD" },
   { "key": "garage.allowed_activity_codes", "countryCode": "FR", "value": ["45.20A", "45.20B"] }

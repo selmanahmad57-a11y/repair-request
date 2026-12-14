@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -16,7 +17,8 @@ import { vehicleEnergy, vehicleGenerations, vehicleMakes, vehicleModels } from "
 
 /**
  * Catalogue de pannes (F2), à 3 niveaux : système › pièce / prestation › symptôme.
- * Chargé par `pnpm catalog:import` depuis scripts/catalog/catalog.json (jamais dans le code).
+ * Chargé par `pnpm catalog:import` depuis scripts/catalog/catalog.json (jamais dans le code), puis enrichi
+ * dans l'administration (S7).
  * Chaque ligne a une clé stable (« egr_valve ») : l'import met à jour par clé et désactive ce qui disparaît
  * (jamais de suppression : des demandes pourront y faire référence).
  */
@@ -37,6 +39,8 @@ export const repairItems = pgTable(
       .references(() => repairSystems.id),
     sortOrder: integer("sort_order").notNull().default(0),
     active: boolean("active").notNull().default(true),
+    /** Créée ou modifiée dans l'administration (S7) : l'import ne la modifie ni ne la désactive plus. */
+    adminEditedAt: timestamp("admin_edited_at", { withTimezone: true }),
   },
   (table) => [index("repair_items_system_idx").on(table.systemId)],
 );
@@ -51,6 +55,8 @@ export const symptoms = pgTable(
       .references(() => repairSystems.id),
     sortOrder: integer("sort_order").notNull().default(0),
     active: boolean("active").notNull().default(true),
+    /** Créé ou modifié dans l'administration (S7) : l'import ne le modifie ni ne le désactive plus. */
+    adminEditedAt: timestamp("admin_edited_at", { withTimezone: true }),
   },
   (table) => [index("symptoms_system_idx").on(table.systemId)],
 );
@@ -174,6 +180,11 @@ export const searchMisses = pgTable(
     generationId: integer("generation_id").references(() => vehicleGenerations.id),
     energy: vehicleEnergy("energy"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Traitée dans l'administration (ajoutée au catalogue ou ignorée) : n'apparaît plus dans la liste. */
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
   },
-  (table) => [index("search_misses_created_idx").on(table.createdAt)],
+  (table) => [
+    index("search_misses_created_idx").on(table.createdAt),
+    index("search_misses_open_idx").on(table.normalizedQuery).where(sql`${table.resolvedAt} is null`),
+  ],
 );

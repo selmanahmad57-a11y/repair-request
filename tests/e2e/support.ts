@@ -17,13 +17,15 @@ export function sql() {
 export const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /**
- * Adresse IP de documentation (RFC 5737) propre au test, dans l'en-tête paramétré (CLIENT_IP_HEADER) :
- * la limite par IP ne dépend pas des autres tests.
+ * Adresse IP de documentation (IPv6 2001:db8::/32, RFC 3849) propre au test, dans l'en-tête paramétré
+ * (CLIENT_IP_HEADER), suivie d'un proxy (RFC 5737) : la limite par IP ne dépend pas des autres tests.
+ * 64 bits aléatoires : aucune collision avec les exécutions précédentes encore dans la fenêtre de limite.
  */
 export async function useOwnIp(page: Page) {
   const header = process.env.CLIENT_IP_HEADER;
   if (!header) throw new Error("CLIENT_IP_HEADER manquante pour les tests e2e");
-  await page.setExtraHTTPHeaders({ [header]: `198.51.100.${randomInt(1, 255)}, 203.0.113.${randomInt(1, 255)}` });
+  const groups = Array.from({ length: 4 }, () => randomInt(0, 0x10000).toString(16));
+  await page.setExtraHTTPHeaders({ [header]: `2001:db8:${groups.join(":")}::1, 203.0.113.${randomInt(1, 255)}` });
 }
 
 /** Demandes créées par les tests d'un fichier, supprimées à la fin (cleanupRequests). */
