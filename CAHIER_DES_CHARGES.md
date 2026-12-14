@@ -119,7 +119,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 
 **Catalogue et administration (S7) :**
 - `catalog.json` v2 : 10 systèmes, 188 pièces / prestations, 125 symptômes (313 entrées), libellés et synonymes dans les 4 langues (relecture native pt / ar prévue en S19).
-- Une entrée créée ou modifiée dans l'administration (F9) est marquée `admin_edited_at` : la base fait alors foi pour elle, l'import du fichier ne la modifie ni ne la désactive plus.
+- Une entrée créée ou modifiée dans l'administration (F9) est marquée `admin_edited_at` : la base fait alors foi pour elle, l'import du fichier ne la modifie ni ne la désactive plus. `pnpm catalog:export` la réécrit dans `catalog.json` : Git reste la sauvegarde du catalogue.
 
 ### F3 — « Je ne trouve pas ma panne » : description libre
 - Saisie par **texte**, **message vocal** (60 s max) ou **photos** (3 max) ; combinables.
