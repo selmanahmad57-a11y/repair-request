@@ -78,6 +78,8 @@ jobs:
             echo "NOTIFY_SMS_ADAPTER=console"
             echo "NOTIFY_WHATSAPP_ADAPTER=console"
             echo "NOTIFY_OUTBOX_DIR=$RUNNER_TEMP/outbox"
+            # IA (F3) : adaptateur factice, aucun appel à un fournisseur.
+            echo "AI_ADAPTER=fake"
           } >> "$GITHUB_ENV"
 
       - name: Date d'expiration de la branche Neon

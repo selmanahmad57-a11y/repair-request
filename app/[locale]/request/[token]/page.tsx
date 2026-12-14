@@ -77,6 +77,9 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
         <p>{t("nextStep")}</p>
         <Link href={`/request/${token}/repair`} className="button">
           {t("chooseRepair")}
+        </Link>{" "}
+        <Link href={`/request/${token}/describe`} className="button button--secondary">
+          {t("describe")}
         </Link>
       </section>
     </>

@@ -140,6 +140,16 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - la description originale est toujours conservée et transmise au garage à côté de la traduction ;
 - coût IA plafonné par demande (paramètre).
 
+**Mise en œuvre — texte (S11, décembre 2026) :**
+- Page `/request/<jeton>/describe`, accessible depuis le catalogue (« Décrire ma panne ») et depuis la demande. Longueur minimale et maximale, nombre d'analyses par demande et limite par adresse IP : paramètres `ai.*`.
+- Le texte est **toujours** nettoyé avant l'appel (e-mails, téléphones, plaques selon le format du pays → `[email]`, `[phone]`, `[plate]`). Seule cette version nettoyée est envoyée à l'IA, enregistrée et montrée au garage.
+- Un seul appel (prompt `issue-analysis`, version fixée par `ai.prompt_versions`). Le catalogue filtré selon l'énergie du véhicule est fourni dans la langue du garage, qui est la langue par défaut du pays. La réponse est validée par Zod : langue détectée, traduction pour le garage, propositions, fiche garage, estimation indicative.
+- Propositions : clés inconnues écartées, confiance minimale `ai.min_confidence`, au plus `ai.max_proposals`. Sans proposition, la demande est « à préciser ». Si la réponse est invalide ou l'IA indisponible, c'est le **mode dégradé** : description nettoyée et traduction simple si possible.
+- L'automobiliste coche ou décoche les propositions, puis valide. Les clés retenues sont enregistrées avec l'analyse.
+- Alerte « ne roulez pas si… » quand une proposition relève d'un système listé dans `ai.safety_system_keys`.
+- Chaque analyse (table `request_ai_analyses`) enregistre fournisseur, modèle, prompt et version, jetons, coût (tarifs `ai.model_prices`) et durée.
+- Adaptateurs : factice (`AI_ADAPTER=fake`, développement et CI) et Vertex AI (`AI_ADAPTER=vertex`, codé mais pas encore activé : compte Google Cloud à créer). Voix et photos : S12.
+
 ### F4 — Demande de devis
 - Contenu : véhicule, plaque (si fournie), panne(s) catalogue et/ou fiche IA, photos, description originale + traduction, ville, disponibilités souhaitées, contact.
 - Envoi à **1 à 3 garages** choisis (nombre maximal en paramètre).
@@ -334,7 +344,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - `/lib/ai` : transcription, traduction, sortie structurée (validée par un schéma Zod, sinon mode dégradé), coût et traçabilité de chaque appel. Le texte envoyé à l'IA passe obligatoirement par le masquage des données personnelles.
 - `/lib/storage` : écriture, lecture, suppression, lien temporaire ; vérification du type réel des fichiers. Clés sans donnée personnelle.
 - `/prompts` : un fichier par version.
-- Adaptateurs factices pour l'IA et le stockage ; les fournisseurs réels seront branchés en S11 et S12, après décision (annexe A).
+- Adaptateurs factices pour l'IA et le stockage. IA : adaptateur Vertex AI (Gemini, point d'accès multirégion `eu`, compte de service, sortie JSON contrainte par schéma) codé en S11, activé par `AI_ADAPTER=vertex` une fois le compte créé. Stockage réel : S12 (annexe A).
 
 ---
 
@@ -365,7 +375,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
 | `request_items` | Pannes du catalogue sélectionnées |
 | `request_media` | Photos et audio (références au stockage objet) |
-| `request_ai_analysis` | Transcription, traduction, propositions, confiance, coût, version du prompt |
+| `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date |
 | `request_recipients` | Garages destinataires et statut par garage |
 | `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
 | `quote_slots` | Créneaux proposés |

@@ -62,6 +62,7 @@ describe("integrationEnvSchema", () => {
     NOTIFY_EMAIL_ADAPTER: "console",
     NOTIFY_SMS_ADAPTER: "console",
     NOTIFY_WHATSAPP_ADAPTER: "console",
+    AI_ADAPTER: "fake",
   };
   it("accepte une configuration complète, sans « / » final", () => {
     expect(integrationEnvSchema.parse(env).APP_BASE_URL).toBe("https://exemple.fr");

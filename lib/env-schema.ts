@@ -90,6 +90,27 @@ const optionalUrl = z.preprocess(
  */
 export const smsSender = z.string().regex(/^(?=.*[A-Za-z])[A-Za-z0-9]{1,11}$/, "11 lettres ou chiffres au plus, dont une lettre");
 
+/**
+ * Clé d'un compte de service Google Cloud (fichier JSON téléchargé dans la console), encodée en base64 pour tenir sur
+ * une ligne : on n'en garde que l'adresse du compte, la clé privée et l'adresse d'échange du jeton.
+ */
+const serviceAccountKey = z.base64().transform((value, ctx) => {
+  const parsed = z
+    .object({ client_email: z.email(), private_key: z.string().includes("PRIVATE KEY"), token_uri: z.url({ protocol: /^https$/ }) })
+    .safeParse((() => {
+      try {
+        return JSON.parse(Buffer.from(value, "base64").toString("utf8"));
+      } catch {
+        return null;
+      }
+    })());
+  if (!parsed.success) {
+    ctx.addIssue({ code: "custom", message: "clé de compte de service invalide (fichier JSON de Google Cloud, en base64)" });
+    return z.NEVER;
+  }
+  return { clientEmail: parsed.data.client_email, privateKey: parsed.data.private_key, tokenUri: parsed.data.token_uri };
+});
+
 export const integrationEnvSchema = z.object({
   // Adresse publique du site, pour les liens envoyés par e-mail (ex. https://exemple.fr, http://localhost:3000).
   APP_BASE_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
@@ -133,6 +154,16 @@ export const integrationEnvSchema = z.object({
   WHATSAPP_API_URL: optionalUrl,
   WHATSAPP_PHONE_NUMBER_ID: z.preprocess(emptyToUndefined, z.string().regex(/^\d+$/, "identifiant numérique du numéro WhatsApp").optional()),
   WHATSAPP_ACCESS_TOKEN: optionalText,
+  // IA (lib/ai) : « fake » (développement et tests : réponses factices, aucun appel) ou « vertex » (Gemini sur
+  // Vertex AI, multirégion UE ; cahier des charges, annexe A).
+  AI_ADAPTER: z.enum(["fake", "vertex"]),
+  // Vertex AI : adresse de l'API de la multirégion UE (https://aiplatform.eu.rep.googleapis.com/v1), projet Google
+  // Cloud, emplacement (« eu »), modèle (ex. gemini-3.5-flash-lite) et clé du compte de service (JSON en base64).
+  VERTEX_API_URL: optionalUrl,
+  VERTEX_PROJECT_ID: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/, "identifiant de projet Google Cloud").optional()),
+  VERTEX_LOCATION: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9-]+$/, "emplacement Vertex AI (ex. « eu »)").optional()),
+  VERTEX_MODEL: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9.-]+$/, "identifiant de modèle (ex. gemini-3.5-flash-lite)").optional()),
+  VERTEX_SERVICE_ACCOUNT_KEY: z.preprocess(emptyToUndefined, serviceAccountKey.optional()),
   // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
   NOTIFY_OUTBOX_DIR: optionalText,
 }).superRefine((env, ctx) => {
@@ -141,8 +172,9 @@ export const integrationEnvSchema = z.object({
     ovh: ["NOTIFY_SMS_SENDER", "OVH_API_URL", "OVH_APPLICATION_KEY", "OVH_APPLICATION_SECRET", "OVH_CONSUMER_KEY", "OVH_SMS_SERVICE_NAME"],
     twilio: ["NOTIFY_SMS_SENDER", "TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET"],
     meta: ["WHATSAPP_API_URL", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"],
+    vertex: ["VERTEX_API_URL", "VERTEX_PROJECT_ID", "VERTEX_LOCATION", "VERTEX_MODEL", "VERTEX_SERVICE_ACCOUNT_KEY"],
   };
-  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER]) {
+  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER, env.AI_ADAPTER]) {
     for (const key of required[adapter] ?? []) {
       if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `obligatoire avec l'adaptateur « ${adapter} »` });
     }
