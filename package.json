@@ -28,6 +28,7 @@
     "catalog:import": "tsx scripts/catalog/import.ts",
     "catalog:export": "tsx scripts/catalog/export.ts",
     "admin:create": "tsx scripts/admin-create.ts",
+    "garage:delete": "tsx scripts/garage-delete.ts",
     "whatsapp:templates": "tsx scripts/whatsapp-templates.ts"
   },
   "dependencies": {

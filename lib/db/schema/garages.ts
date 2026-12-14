@@ -253,9 +253,11 @@ export const garageDocuments = pgTable(
   "garage_documents",
   {
     id: uuid("id").primaryKey(),
-    garageId: integer("garage_id")
-      .notNull()
-      .references(() => garages.id, { onDelete: "cascade" }),
+    /**
+     * Null : garage supprimé. La ligne reste pour que la purge (lib/retention/garage-proofs.ts) supprime aussi le
+     * fichier stocké, même si le garage a été supprimé directement en base.
+     */
+    garageId: integer("garage_id").references(() => garages.id, { onDelete: "set null" }),
     storageKey: varchar("storage_key", { length: 160 }).notNull().unique(),
     contentType: varchar("content_type", { length: 64 }).notNull(),
     byteSize: integer("byte_size").notNull(),

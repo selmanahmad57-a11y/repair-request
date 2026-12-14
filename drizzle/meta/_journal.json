@@ -127,6 +127,13 @@
       "when": 1797280945843,
       "tag": "0017_garage_review",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797288903365,
+      "tag": "0018_proof_retention",
+      "breakpoints": true
     }
   ]
 }

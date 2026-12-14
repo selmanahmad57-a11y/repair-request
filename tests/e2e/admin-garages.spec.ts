@@ -78,6 +78,57 @@ test("un garage à vérifier envoie le justificatif demandé, puis l'administrat
   await expect(page.getByTestId("proof-request")).toHaveCount(0);
 });
 
+/** Garage à vérifier, justificatif demandé, qui envoie un PDF depuis son tableau de bord ; renvoie l'id du document. */
+async function garageWithProof(browser: Browser) {
+  const garage = await seedGarage(run, { status: "pending_review" });
+  await sql().query("update garages set proof_requested_at = now() where id = $1", [garage.id]);
+  const page = await (await browser.newContext()).newPage();
+  await ownIp(page);
+  await signInGarage(page, garage.id);
+  await page.goto("/fr/garage");
+  await page.locator("#proof").setInputFiles({ name: "kbis.pdf", mimeType: "application/pdf", buffer: PDF });
+  await page.getByTestId("proof-submit").click();
+  await expect(page.getByTestId("proof-result")).toHaveText(/Document reçu/);
+  await page.context().close();
+  const [document] = await sql().query("select id from garage_documents where garage_id = $1", [garage.id]);
+  return { garageId: garage.id, documentId: document!.id as string };
+}
+
+test("purge : justificatif supprimé 90 jours après la décision (décision conservée) ou dès la suppression du garage", async ({ page, browser }) => {
+  const expired = await garageWithProof(browser);
+  const recent = await garageWithProof(browser);
+  const deleted = await garageWithProof(browser);
+  const db = sql();
+  await db.query("update garages set status = 'validated', reviewed_at = now() - interval '91 days', reviewed_by = $2 where id = $1", [expired.garageId, admin.id]);
+  await db.query("update garages set status = 'rejected', reviewed_at = now() - interval '10 days', rejection_reason = 'other' where id = $1", [recent.garageId]);
+  await db.query("delete from garages where id = $1", [deleted.garageId]);
+  // Garage supprimé : la ligne du justificatif reste (sans garage) pour que la purge supprime aussi le fichier.
+  expect((await db.query("select garage_id from garage_documents where id = $1", [deleted.documentId]))[0]).toEqual({ garage_id: null });
+
+  const reviewer = await adminPage(browser);
+  const href = `/fr/admin/garages/${expired.garageId}/documents/${expired.documentId}`;
+  expect((await reviewer.request.get(href)).status()).toBe(200);
+
+  const job = "/api/jobs/purge";
+  expect((await page.request.post(job)).status()).toBe(401);
+  expect((await page.request.get(job, { headers: { authorization: "Bearer faux" } })).status()).toBe(401);
+  const response = await page.request.post(job, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  expect(response.status()).toBe(200);
+  expect((await response.json()).garageProofs).toBeGreaterThanOrEqual(2);
+
+  const remaining = (await db.query("select id from garage_documents where id = any($1::uuid[])", [[expired.documentId, recent.documentId, deleted.documentId]])).map(
+    (row) => row.id,
+  );
+  expect(remaining).toEqual([recent.documentId]);
+  expect((await reviewer.request.get(href)).status()).toBe(404);
+  // La décision de vérification est conservée.
+  expect((await db.query("select status, reviewed_at is not null as reviewed, reviewed_by from garages where id = $1", [expired.garageId]))[0]).toEqual({
+    status: "validated",
+    reviewed: true,
+    reviewed_by: admin.id,
+  });
+});
+
 test("un refus exige un motif, communiqué au garage", async ({ browser }) => {
   const { id, email } = await seedGarage(run, { status: "pending_review", reviewReasons: ["activity_not_allowed"] });
 

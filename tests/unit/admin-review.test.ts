@@ -14,8 +14,10 @@ const withSignature = (signature: number[], size = 100) => {
 };
 
 describe("justificatif d'un garage (F9)", () => {
-  it("accepte un PDF, un JPEG ou un PNG d'après leur contenu", () => {
-    expect(checkProof(withSignature([0x25, 0x50, 0x44, 0x46, 0x2d]), MAX)).toEqual({ ok: true, kind: "pdf" });
+  const pdf = (body: string) => new TextEncoder().encode(body);
+
+  it("accepte un PDF complet, un JPEG ou un PNG d'après leur contenu", () => {
+    expect(checkProof(pdf("%PDF-1.4\n1 0 obj << >> endobj\n%%EOF\n"), MAX)).toEqual({ ok: true, kind: "pdf" });
     expect(checkProof(withSignature([0xff, 0xd8, 0xff]), MAX)).toEqual({ ok: true, kind: "image" });
     expect(checkProof(withSignature([0x89, 0x50, 0x4e, 0x47]), MAX)).toEqual({ ok: true, kind: "image" });
   });
@@ -24,6 +26,12 @@ describe("justificatif d'un garage (F9)", () => {
     expect(checkProof(new Uint8Array(0), MAX)).toEqual({ ok: false, error: "required" });
     expect(checkProof(withSignature([0x25, 0x50, 0x44, 0x46, 0x2d], MAX + 1), MAX)).toEqual({ ok: false, error: "tooLarge" });
     expect(checkProof(new TextEncoder().encode("<html><script>"), MAX)).toEqual({ ok: false, error: "unsupported" });
+  });
+
+  it("refuse un fichier qui commence comme un PDF sans en être un (tronqué ou déguisé)", () => {
+    expect(checkProof(pdf("%PDF-1.4\n<html><script>alert(1)</script></html>"), MAX)).toEqual({ ok: false, error: "unsupported" });
+    // Le nom et le type annoncé ne comptent pas : seul le contenu est lu (voir aussi admin-garages.spec.ts).
+    expect(checkProof(pdf("GIF89a"), MAX)).toEqual({ ok: false, error: "unsupported" });
   });
 
   it("a une taille maximale qui passe la limite des actions serveur", () => {

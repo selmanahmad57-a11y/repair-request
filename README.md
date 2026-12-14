@@ -109,6 +109,13 @@ La validation (clés uniques, références, langues, énergies) est testée par 
   - le fichier est validé comme à l'import avant d'être écrit, puis il reste à relire le diff et à le commiter ;
   - les entrées exportées restent gérées par l'administration (l'import ne les modifie toujours pas), sauf avec **`pnpm catalog:export --release`** : `admin_edited_at` est alors effacé pour les entrées exportées (sauf celle modifiée pendant l'export), et le fichier les gère de nouveau ; commiter `catalog.json` avant le prochain import ;
   - à faire après une série de modifications dans l'administration, au moins avant chaque fusion sur `main`.
+- **Justificatifs** :
+  - Le type est lu dans le contenu, jamais dans le nom ni dans le type annoncé :
+    - PDF : signature `%PDF-` au début et marqueur `%%EOF` à la fin ;
+    - JPEG et PNG : signature, puis l'image est décodée et réencodée.
+  - Ils sont stockés par l'adaptateur `STORAGE_ADAPTER` : `memory` par défaut (développement et tests, perdu au redémarrage), `neon` en production (stockage objet de Neon), avec des clés `garages/<id>/proof/<uuid>`.
+  - Ils sont supprimés (fichier puis ligne) `retention.garage_proof_days_after_review` jours (90 par défaut) après la décision, par la tâche `/api/jobs/purge`. La décision reste enregistrée : statut, date, auteur et motif d'un refus.
+  - Pour supprimer un garage : `pnpm garage:delete <id>` (confirmation demandée). Ses fichiers sont supprimés d'abord. Un garage supprimé directement en base laisse ses justificatifs sans garage ; la purge suivante supprime alors leurs fichiers.
 - **Garages à vérifier (S17)** : file des garages `pending_review` (contrôles automatiques de F8 non concluants). L'administrateur peut demander un justificatif (Kbis ou avis de situation INSEE), que le garage envoie depuis son tableau de bord (PDF, JPEG ou PNG, type lu dans le contenu, photos réencodées sans métadonnées, taille maximale `garage.proof_max_bytes`) et que seul un administrateur connecté peut ouvrir ; puis il valide ou refuse avec un motif. Le garage est prévenu par e-mail dans sa langue à chaque étape. Code : [lib/admin/garage-review.ts](lib/admin/garage-review.ts), [lib/garages/proof.ts](lib/garages/proof.ts).
 - **Indicateurs (S17)** : calculés à la demande sur une période glissante (`kpi.periods_days`), sans donnée personnelle ; seuils d'arrêt et de feu vert en paramètres `kpi.*` ; coût d'un SMS : `notify.sms_unit_cost` (par pays). Code : [lib/admin/kpi.ts](lib/admin/kpi.ts) (calculs purs testés), [lib/admin/indicators.ts](lib/admin/indicators.ts).
 - Code : [lib/admin](lib/admin) (mots de passe, sessions), [lib/catalog/admin-repository.ts](lib/catalog/admin-repository.ts), [app/[locale]/admin](app/[locale]/admin).
@@ -163,7 +170,7 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Étapes : pannes (cases à cocher dans [la page du catalogue](app/[locale]/request/[token]/repair/page.tsx)) → [lieu](app/[locale]/request/[token]/location/page.tsx) → [garages](app/[locale]/request/[token]/garages/page.tsx) → [coordonnées et envoi](app/[locale]/request/[token]/contact/page.tsx). Actions serveur : [journey-actions.ts](app/[locale]/request/journey-actions.ts) ; règles pures testées : [lib/requests/journey.ts](lib/requests/journey.ts).
 - Notifications : [lib/notify/send.ts](lib/notify/send.ts) rédige le message (espace de traduction `Notifications`) et [lib/notify/deliver.ts](lib/notify/deliver.ts) l'envoie avec bascule ; chaque tentative est journalisée dans `notifications_log`. Envoi après la réponse (`after()`).
 - Côté garage : `/<langue>/garage/requests` (lecture seule en S14 ; la réponse arrive en S15).
-- Expiration : à l'ouverture de la demande, et par la tâche planifiée `POST /api/jobs/expire-requests` avec l'en-tête `Authorization: Bearer $CRON_SECRET` (32 caractères au moins ; sans `CRON_SECRET`, la route répond 404). À programmer chez l'hébergeur (par exemple toutes les heures).
+- Expiration : à l'ouverture de la demande, et par la tâche planifiée `/api/jobs/expire-requests` (voir « Tâches planifiées »).
 
 ## Réponse des garages (F5, S15)
 
@@ -175,7 +182,43 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 
 - Choix d'un devis et d'un créneau sur la page de suivi ([appointment-actions.ts](app/[locale]/request/appointment-actions.ts)) ; annulation par le client ou par le garage ([garage/requests/appointment-actions.ts](app/[locale]/garage/requests/appointment-actions.ts)).
 - Règles pures testées : [lib/appointments/appointment.ts](lib/appointments/appointment.ts) ; notifications (confirmation, rappel, annulation) : [lib/appointments/service.ts](lib/appointments/service.ts).
-- Rappel : `POST /api/jobs/appointment-reminders` avec `Authorization: Bearer $CRON_SECRET`, à programmer chez l'hébergeur (par exemple toutes les 15 minutes) ; délai : `appointment.reminder_hours_before`.
+- Rappel : tâche planifiée `/api/jobs/appointment-reminders` (voir « Tâches planifiées ») ; délai : `appointment.reminder_hours_before`.
+
+## Tâches planifiées
+
+Trois routes HTTP sont à appeler régulièrement par un planificateur extérieur à l'application. Aucun hébergeur n'est imposé : tout outil capable d'envoyer une requête HTTP à heure fixe convient.
+
+| Route | Rôle | Fréquence conseillée |
+|---|---|---|
+| `/api/jobs/expire-requests` | Expire les demandes sans réponse (`request.expiry_hours`) et prévient l'automobiliste | toutes les heures |
+| `/api/jobs/appointment-reminders` | Envoie le rappel avant le rendez-vous (`appointment.reminder_hours_before`) | toutes les 15 minutes |
+| `/api/jobs/purge` | Applique les durées de conservation (`retention.*`) : aujourd'hui, les justificatifs des garages | une fois par jour |
+
+**Règles communes**
+- Chaque appel envoie l'en-tête `Authorization: Bearer <CRON_SECRET>`. Le secret fait au moins 32 caractères (`openssl rand -base64 32`) et se renseigne dans les variables d'environnement de l'application et dans le planificateur, jamais dans le code.
+- Les routes acceptent `POST` et `GET`, car certains planificateurs n'envoient que des `GET`.
+- Réponses :
+  - 200 avec un résumé JSON, par exemple `{"expired":2}` ;
+  - 401 si le secret est faux ;
+  - 404 si `CRON_SECRET` n'est pas défini (tâches désactivées).
+- Chaque route peut être appelée plusieurs fois sans effet en double : un rappel n'est envoyé qu'une fois, une demande n'expire qu'une fois. Un appel manqué est rattrapé au suivant. La purge traite au plus `retention.purge_batch_size` éléments par passage.
+- Prévoir une alerte si un appel échoue (code autre que 200).
+
+**Exemple d'appel** (adresse et secret à adapter) :
+```sh
+curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<adresse du site>/api/jobs/expire-requests
+```
+
+**Selon le type d'hébergement**
+- **Plateforme avec tâches planifiées intégrées** (fichier de configuration ou console de l'hébergeur) : déclarer les trois routes avec leur fréquence. Si la plateforme ajoute elle-même l'en-tête `Authorization: Bearer <CRON_SECRET>` à partir d'une variable d'environnement nommée `CRON_SECRET`, il suffit de la définir. Sinon, configurer l'en-tête dans la tâche.
+- **Serveur ou conteneur avec cron** : une ligne de crontab par route, avec la commande `curl` ci-dessus. Exemple :
+  ```
+  0 * * * *     curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<adresse>/api/jobs/expire-requests
+  */15 * * * *  curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<adresse>/api/jobs/appointment-reminders
+  30 3 * * *    curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<adresse>/api/jobs/purge
+  ```
+- **Service de planification externe**, ou workflow planifié d'un outil d'intégration continue : requête HTTP programmée vers chaque route, avec l'en-tête d'autorisation stocké dans les secrets du service.
+- **Sans planificateur** (développement local) : lancer la commande `curl` à la main au besoin. L'expiration se fait aussi à l'ouverture d'une demande.
 
 ## Sécurité (§9)
 

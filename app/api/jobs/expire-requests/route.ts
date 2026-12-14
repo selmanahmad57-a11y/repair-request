@@ -9,3 +9,6 @@ import { expireAndNotify } from "@/lib/requests/journey-service";
 export async function POST(request: Request): Promise<Response> {
   return rejectUnauthorizedJob(request) ?? Response.json({ expired: await expireAndNotify() });
 }
+
+// Certains planificateurs n'appellent qu'en GET (même en-tête d'autorisation) : même traitement.
+export { POST as GET };
