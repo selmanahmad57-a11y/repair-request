@@ -1,16 +1,25 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { maskEmail } from "../mask";
-import type { EmailMessage, Notifier } from "../types";
+import { maskEmail, maskPhone } from "../mask";
+import type { EmailMessage, Notifier, SmsMessage } from "../types";
 
 /**
- * Adaptateur de développement : affiche le message dans la console du serveur (destinataire masqué, règle « aucune
- * donnée personnelle en clair dans les journaux »), sans rien envoyer. Le lien de connexion est dans le texte.
- * Si `outboxDir` est donné (tests e2e), chaque message est aussi écrit en JSON dans ce dossier, destinataire compris.
+ * Adaptateur de développement et de test : affiche le message dans la console du serveur (destinataire masqué, règle
+ * « aucune donnée personnelle en clair dans les journaux »), sans rien envoyer. Les liens sont dans le texte.
+ * Si `outboxDir` est donné (tests e2e), chaque message est aussi écrit en JSON dans ce dossier, destinataire compris
+ * (e-mail : le message tel quel ; SMS : le message avec `channel: "sms"`).
  */
 export function createConsoleNotifier(options: { outboxDir?: string; log?: (line: string) => void } = {}): Notifier {
   const log = options.log ?? ((line: string) => console.info(line));
+
+  async function writeOutbox(content: object) {
+    if (!options.outboxDir) return;
+    await mkdir(options.outboxDir, { recursive: true });
+    const file = path.join(options.outboxDir, `${Date.now()}-${randomUUID()}.json`);
+    await writeFile(file, JSON.stringify(content), "utf8");
+  }
+
   return {
     async sendEmail(message: EmailMessage) {
       log(
@@ -24,11 +33,17 @@ export function createConsoleNotifier(options: { outboxDir?: string; log?: (line
           "──",
         ].join("\n"),
       );
-      if (options.outboxDir) {
-        await mkdir(options.outboxDir, { recursive: true });
-        const file = path.join(options.outboxDir, `${Date.now()}-${randomUUID()}.json`);
-        await writeFile(file, JSON.stringify(message), "utf8");
-      }
+      await writeOutbox(message);
+      return { providerMessageId: null };
+    },
+    async sendSms(message: SmsMessage) {
+      log(
+        ["── SMS (adaptateur console, non envoyé) ──", `À : ${maskPhone(message.to)}`, `Langue : ${message.language}`, "", message.text, "──"].join(
+          "\n",
+        ),
+      );
+      await writeOutbox({ channel: "sms", ...message });
+      return { providerMessageId: null };
     },
   };
 }
