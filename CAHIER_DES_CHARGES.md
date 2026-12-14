@@ -183,9 +183,17 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - **Couverture d'une panne** : le garage propose la pièce, ou l'une des pièces probables du symptôme, **et** il est généraliste, ou spécialiste d'un des domaines dont relève la panne. Un spécialiste ne reçoit donc jamais une demande hors de ses domaines, même s'il a coché la prestation (ex. une demande de carrosserie n'est jamais proposée à un spécialiste de l'injection). Panne « à préciser » (non classée) : généralistes seulement.
   - **Demande à plusieurs pannes** : un garage est proposé s'il couvre au moins une panne ; la liste et sa réponse (F5) indiquent ce qu'il couvre (« couvre 1 sur 2 »).
   - **Tri** : d'abord les spécialistes d'un domaine demandé, puis le nombre de pannes couvertes, puis les garages dont la marque du véhicule est une marque de spécialité (sans exclure les autres), puis la distance.
-  - **Mise en œuvre** : moteur de sélection en fonctions pures (`lib/garages/matching.ts`, testé) et chargement depuis la base (`lib/garages/candidates.ts`), branchés sur l'écran d'envoi des demandes (S14).
-- Statuts : `brouillon` → `envoyée` → `répondue` → `acceptée` → `rdv_confirmé` / `annulée` / `expirée`.
-- Expiration automatique si aucune réponse après un délai (paramètre, ex. 48 h).
+  - **Mise en œuvre** : moteur de sélection en fonctions pures (`lib/garages/matching.ts`, testé) et chargement depuis la base (`lib/garages/candidates.ts`), branchés sur l'écran de choix des garages.
+- **Parcours (S14)**, depuis la page de la demande (lien personnel) ; chaque étape n'est accessible que si les précédentes sont faites, et une demande envoyée ne se modifie plus :
+  1. **Pannes** : cases à cocher dans le catalogue filtré et dans les résultats de recherche (au plus `request.max_issues`) ; les propositions de l'IA confirmées s'y ajoutent ; une description analysée sans entrée du catalogue devient une panne « à préciser ».
+  2. **Lieu** : ville ou code postal (géocodage, F8) ou position du navigateur, avec son accord. Seule une position **arrondie** est enregistrée (`request.location_decimals`, 2 décimales ≈ 1 km).
+  3. **Garages** : liste des garages proposés (distance, couverture « couvre 1 sur 2 » et pannes couvertes, spécialiste, marque, langue, lien vers la page publique) ; 1 à `request.max_garages` garages cochés ; le garage choisi depuis sa page publique est précoché, ou un message dit pourquoi il ne peut pas recevoir la demande. Changer de pannes ou de lieu efface le choix.
+  4. **Coordonnées** : récapitulatif, nom, e-mail et/ou téléphone (format international E.164 ; numéro national complété par l'indicatif du pays `phone.calling_code`), accord WhatsApp (seulement avec un téléphone), disponibilités facultatives (données personnelles masquées), acceptation des conditions (`customer.terms_version`). Avant l'envoi, les garages choisis sont vérifiés de nouveau ; limite d'envois par IP (`request.send_limit_per_ip` sur `request.send_limit_window_minutes`).
+  5. **Envoi** : statut `envoyée`, date d'expiration (`request.expiry_hours`), notifications (F7) : `garage.new_request` à chaque garage (lien vers la demande dans son espace, sans les coordonnées du client) et `customer.request_sent` au client (lien de suivi). Page de suivi : statut, dates, garages destinataires et leur statut.
+- **Côté garage (S14, lecture seule)** : « Demandes reçues » dans son espace (liste et détail : véhicule, plaque, pannes couvertes ou non, lieu et distance, disponibilités, coordonnées du client). La réponse (F5) arrive en S15.
+- Statuts : `brouillon` → `envoyée` → `répondue` → `acceptée` → `rdv_confirmé` / `annulée` / `expirée`. Statut par garage destinataire : `choisi`, `envoyée`, `répondue`, `refusée`, `expirée`.
+- Expiration automatique si aucune réponse après un délai (`request.expiry_hours`) : à l'ouverture de la demande, et par la tâche planifiée `POST /api/jobs/expire-requests` (en-tête `Authorization: Bearer <CRON_SECRET>`) ; le client reçoit `customer.request_expired` avec son lien.
+- Le jeton d'accès est conservé **chiffré** (même trousseau que la plaque) en plus de son empreinte, pour pouvoir remettre le lien de suivi dans les notifications.
 
 ### F5 — Réponse du garage
 - Prix ferme TTC (et HT selon le pays), décomposition facultative pièces / main-d'œuvre.
@@ -212,7 +220,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - Un modèle soumis n'est jamais modifié : on crée une nouvelle version (`_v2`).
 - **SMS** : nombre de segments calculé avant l'envoi (alphabet GSM : 160 puis 153 caractères ; Unicode, dont l'arabe : 70 puis 67), et plafonné par `notify.sms_max_segments`.
 - Modèles de messages en fichiers de traduction, jamais dans le code.
-- Événements : nouvelle demande, nouvelle réponse, rendez-vous confirmé, rappel, annulation, expiration.
+- Événements : nouvelle demande, demande envoyée (client), nouvelle réponse, rendez-vous confirmé, rappel, annulation, expiration.
+- **Envoi** (`lib/notify/send.ts`, `lib/notify/deliver.ts`) : message rédigé dans la langue du destinataire (espace de traduction `Notifications`), premier canal joignable puis bascule en cas d'échec ; envoi après la réponse à l'utilisateur. Chaque tentative est journalisée dans `notifications_log` (type, canal, statut, identifiant du fournisseur, code d'erreur), sans adresse ni texte. Les garages n'ayant pas de téléphone en V1, ils sont joints par e-mail.
 
 ### F8 — Inscription et page gratuite du garage
 
@@ -406,20 +415,20 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `garage_brands` | Marques de spécialité du garage (tri des garages proposés) |
 | `garage_hours`, `garage_services` | Horaires (jour ISO, une ou deux plages) et prestations proposées (pièces / prestations du catalogue) |
 | `geocode_lookups` | Cache du géocodage des adresses (adresse normalisée, coordonnées et score ou « introuvable », date) |
-| `customers` | Automobiliste : contact, langue (minimum de données) |
-| `requests` | Demande : véhicule, type de véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès, garage choisi depuis sa page publique |
+| `customers` | Automobiliste, un par demande envoyée : nom, e-mail, téléphone (E.164), accord WhatsApp, langue (minimum de données) |
+| `requests` | Demande : véhicule, type de véhicule, plaque (chiffrée), statut, langue, position arrondie et libellé du lieu, disponibilités (masquées), version des conditions acceptées, dates (envoi, expiration), empreinte et version chiffrée du jeton d'accès, garage choisi depuis sa page publique |
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
-| `request_items` | Pannes du catalogue sélectionnées |
+| `request_items` | Pannes du catalogue sélectionnées (clé `item:` ou `symptom:`, ordre) |
 | `request_media` | Photos et messages vocaux : demande, analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |
 | `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date ; transcription nettoyée du message vocal et motif d'échec de la transcription |
-| `request_recipients` | Garages destinataires et statut par garage |
+| `request_recipients` | Garages destinataires : statut par garage (`selected`, `sent`, `answered`, `declined`, `expired`), pannes couvertes, distance, date d'envoi |
 | `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
 | `quote_slots` | Créneaux proposés |
 | `appointments` | Rendez-vous confirmés, annulations, motifs |
 | `catalog_search_entries` | Index de recherche du catalogue (libellés et synonymes normalisés, par langue), reconstruit à chaque import |
 | `search_misses` | Recherches sans résultat : texte (masqué), langue, véhicule (marque, modèle, génération, énergie), date, date de traitement |
 | `admin_users`, `admin_sessions` | Comptes administrateurs (e-mail, empreinte scrypt du mot de passe) et sessions (empreinte du jeton, expiration) |
-| `notifications_log` | Historique des envois |
+| `notifications_log` | Historique des envois : type, canal, statut (`sent`, `failed`, `skipped`), demande, garage, identifiant du fournisseur, code d'erreur (aucune adresse ni texte) |
 | `audit_log` | Actions sensibles (admin, suppression de données) |
 
 Aucune donnée Google Maps / Places n'est stockée.

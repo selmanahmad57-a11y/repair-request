@@ -344,7 +344,8 @@
         "hours": "o horário de funcionamento"
       },
       "completeProfile": "Completar o meu perfil",
-      "publicIncomplete": "A sua página pública ficará visível assim que o seu perfil estiver completo."
+      "publicIncomplete": "A sua página pública ficará visível assim que o seu perfil estiver completo.",
+      "receivedRequests": "Pedidos recebidos"
     },
     "profile": {
       "back": "Voltar ao meu espaço",
@@ -576,5 +577,180 @@
       "electrical_qualification": "Habilitação elétrica (veículos elétricos e híbridos)",
       "refrigerant_handling": "Certificado de manuseamento de fluidos frigorigéneos"
     }
+  },
+  "Notifications": {
+    "garage": {
+      "new_request": {
+        "subject": "Novo pedido de orçamento: {vehicle}",
+        "email": "Olá,\n\nRecebeu um novo pedido de orçamento.\n\nVeículo: {vehicle}\nTrabalhos pedidos: {repair}\n\nConsulte-o e responda aqui: {link}\n\nSem resposta, o pedido expira automaticamente.",
+        "sms": "Novo pedido de orçamento ({vehicle}): {repair}. Responda aqui: {link}"
+      }
+    },
+    "customer": {
+      "request_sent": {
+        "subject": "O seu pedido de orçamento foi enviado",
+        "email": "Olá,\n\nO seu pedido de orçamento para {vehicle} foi enviado às oficinas escolhidas.\n\nAcompanhe as respostas com esta ligação pessoal (não a partilhe): {link}\n\nOs valores e causas indicados pela plataforma são estimativas indicativas; só o orçamento da oficina vincula a oficina.",
+        "sms": "Pedido de orçamento enviado ({vehicle}). Acompanhe as respostas aqui (ligação pessoal): {link}"
+      },
+      "request_expired": {
+        "subject": "O seu pedido de orçamento expirou",
+        "email": "Olá,\n\nNenhuma oficina respondeu a tempo ao seu pedido para {vehicle}: o pedido expirou.\n\nPode consultá-lo e fazer um novo pedido aqui: {link}",
+        "sms": "O seu pedido para {vehicle} expirou sem resposta. Novo pedido aqui: {link}"
+      }
+    }
+  },
+  "Journey": {
+    "toClarify": "A esclarecer (descrição livre)",
+    "back": "Voltar ao meu pedido",
+    "coverage": "cobre {covered} de {total}",
+    "steps": {
+      "title": "Etapas do seu pedido",
+      "issues": "Avarias",
+      "location": "Local",
+      "garages": "Oficinas",
+      "contact": "Contactos e envio",
+      "change": "Alterar",
+      "open": "Continuar"
+    },
+    "issues": {
+      "choose": "Escolher «{label}»",
+      "hint": "Assinale uma ou mais avarias (no máximo {max}), na lista ou nos resultados da pesquisa, e continue.",
+      "submit": "Continuar com as avarias assinaladas",
+      "errors": {
+        "required": "Assinale pelo menos uma avaria.",
+        "tooMany": "Assinale no máximo {max} avarias."
+      }
+    },
+    "location": {
+      "metaTitle": "Onde está o veículo?",
+      "title": "Onde está o veículo?",
+      "intro": "Indique a sua localidade para encontrar oficinas próximas.",
+      "current": "Local registado: {label}",
+      "approximate": "A minha posição (aproximada)",
+      "cityLabel": "Localidade ou código postal",
+      "cityHint": "Por exemplo: Angers ou 49000.",
+      "submit": "Encontrar oficinas",
+      "or": "Ou:",
+      "geolocate": "Usar a minha posição",
+      "locating": "A localizar…",
+      "geolocateHint": "O seu navegador vai pedir a sua autorização. Só é guardada uma posição aproximada (cerca de 1 km).",
+      "denied": "Posição indisponível: indique a sua localidade.",
+      "errors": {
+        "required": "Indique uma localidade ou código postal.",
+        "notFound": "Localidade não encontrada: verifique a ortografia ou indique o código postal.",
+        "unavailable": "A pesquisa da localidade está temporariamente indisponível. Tente daqui a pouco ou use a sua posição."
+      }
+    },
+    "garages": {
+      "metaTitle": "Escolha as suas oficinas",
+      "title": "Escolha as suas oficinas",
+      "intro": "Oficinas próximas que aceitam o seu veículo e fazem os trabalhos pedidos. Escolha até {max}.",
+      "legend": "Oficinas propostas (no máximo {max})",
+      "preferredMissing": "A oficina escolhida a partir da sua página ({name}) não pode receber este pedido: zona, veículo ou trabalhos.",
+      "none": "Nenhuma oficina inscrita pode receber este pedido de momento (zona, veículo ou trabalhos).",
+      "changeLocation": "Mudar de local",
+      "specialist": "Especialista nos trabalhos pedidos",
+      "brand": "Especialista na sua marca",
+      "speaksLanguage": "Fala a sua língua",
+      "distance": "A {km} km",
+      "coverage": "Cobre {covered} de {total}: {issues}",
+      "coversAll": "Cobre os trabalhos pedidos",
+      "publicPage": "Ver a página de {name} (novo separador)",
+      "submit": "Continuar com estas oficinas",
+      "errors": {
+        "required": "Escolha pelo menos uma oficina.",
+        "tooMany": "Escolha no máximo {max} oficinas."
+      }
+    },
+    "contact": {
+      "metaTitle": "Os seus contactos",
+      "title": "Os seus contactos",
+      "intro": "As oficinas escolhidas vão responder com um preço firme e horários.",
+      "recapTitle": "Resumo",
+      "name": "O seu nome",
+      "contactLegend": "Como o contactar",
+      "contactHint": "Indique um e-mail, um telefone, ou ambos.",
+      "email": "E-mail",
+      "phone": "Telefone",
+      "phoneHint": "Por exemplo: +351 912 345 678.",
+      "whatsapp": "Aceito receber as mensagens de acompanhamento por WhatsApp (com um telefone).",
+      "availability": "A sua disponibilidade (opcional)",
+      "availabilityHint": "Por exemplo: durante a semana depois das 17h, ou sábado de manhã.",
+      "terms": "Aceito que o meu pedido e os meus contactos sejam transmitidos às oficinas escolhidas, que me responderão diretamente.",
+      "submit": "Enviar o meu pedido",
+      "privacy": "Os seus contactos só são visíveis para as oficinas escolhidas. Nunca são transmitidos a um serviço de inteligência artificial.",
+      "errors": {
+        "summary": "O formulário contém erros.",
+        "rateLimited": "Demasiados envios a partir da sua ligação. Tente novamente dentro de {minutes} minutos.",
+        "selectionChanged": "Uma oficina escolhida já não pode receber este pedido. Escolha novamente as suas oficinas.",
+        "name": {
+          "required": "Indique o seu nome.",
+          "tooLong": "No máximo {name} caracteres."
+        },
+        "contact": {
+          "required": "Indique um e-mail ou um telefone."
+        },
+        "email": {
+          "invalid": "Endereço de e-mail inválido."
+        },
+        "phone": {
+          "invalid": "Número de telefone inválido."
+        },
+        "availability": {
+          "tooLong": "No máximo {availability} caracteres."
+        },
+        "terms": {
+          "required": "Assinale esta caixa para enviar o pedido."
+        }
+      }
+    },
+    "tracking": {
+      "title": "O seu pedido foi enviado",
+      "intro": "Acompanhe aqui as respostas das oficinas.",
+      "sentNotice": "O seu pedido foi enviado. Guarde esta ligação: permite-lhe acompanhar as respostas das oficinas.",
+      "statusTitle": "Acompanhamento do pedido",
+      "sentAt": "Enviado em {date}.",
+      "expiresAt": "Sem resposta, expira em {date}.",
+      "expiredText": "Nenhuma oficina respondeu a tempo.",
+      "newRequest": "Fazer um novo pedido",
+      "recipientsTitle": "Oficinas destinatárias",
+      "keepLink": "Esta ligação é pessoal: não a partilhe."
+    },
+    "status": {
+      "draft": "Rascunho",
+      "sent": "Enviado, a aguardar respostas",
+      "answered": "Respondido",
+      "accepted": "Aceite",
+      "appointment_confirmed": "Marcação confirmada",
+      "cancelled": "Cancelado",
+      "expired": "Expirado"
+    },
+    "recipientStatus": {
+      "selected": "Escolhida",
+      "sent": "A aguardar resposta",
+      "answered": "Respondeu",
+      "declined": "Recusou",
+      "expired": "Sem resposta"
+    },
+    "separator": " — ",
+    "inParentheses": "({text})"
+  },
+  "GarageRequests": {
+    "title": "Pedidos recebidos",
+    "backToDashboard": "Voltar ao meu espaço",
+    "empty": "Ainda não recebeu pedidos.",
+    "received": "recebido em {date}",
+    "backToList": "Voltar aos pedidos recebidos",
+    "detailTitle": "Pedido de orçamento",
+    "expires": "Sem resposta, o pedido expira em {date}.",
+    "vehicle": "Veículo",
+    "plate": "Matrícula",
+    "plateNone": "Não indicada",
+    "issues": "Trabalhos pedidos",
+    "notCovered": "fora dos seus serviços",
+    "location": "Local",
+    "availability": "Disponibilidade do cliente",
+    "contact": "Contacto",
+    "replySoon": "A resposta online (preço firme, peças, horários) chega em breve. Entretanto, pode contactar o cliente."
   }
 }

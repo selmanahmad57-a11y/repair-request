@@ -12,7 +12,9 @@ import { recordSearchMiss, searchCatalog } from "@/lib/catalog/search";
 import { getConfig } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
+import { saveIssuesAction } from "@/app/[locale]/request/journey-actions";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
+import { listRequestItems } from "@/lib/requests/journey-repository";
 import { isAcceptableToken } from "@/lib/requests/token";
 import { safetyTopics } from "@/lib/safety/alerts";
 
@@ -31,7 +33,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/request/
  */
 export default async function RepairPage({ params, searchParams }: PageProps<"/[locale]/request/[token]/repair">) {
   const { locale, token } = await params;
-  const rawQuery = (await searchParams).q;
+  const { q: rawQuery, error: rawError } = await searchParams;
+  const error = rawError === "required" || rawError === "tooMany" ? rawError : null;
   const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
   setRequestLocale(locale as Locale);
   if (!isAcceptableToken(token)) notFound();
@@ -39,6 +42,22 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   if (!request) notFound();
 
   const t = await getTranslations("Repair");
+  const tj = await getTranslations("Journey");
+  const draft = request.status === "draft";
+  const [selected, maxIssues] = await Promise.all([
+    listRequestItems(request.id).then((keys) => new Set(keys)),
+    getConfig().getSetting("request.max_issues"),
+  ]);
+  /** Case « choisir cette panne » (formulaire issues-form, y compris depuis les résultats de recherche). */
+  const choose = (key: string, label: string) =>
+    draft && (
+      <span className="catalog__choose">
+        <input type="checkbox" form="issues-form" name="issue" value={key} id={`issue-${key}`} defaultChecked={selected.has(key)} />
+        <label htmlFor={`issue-${key}`} className="visually-hidden">
+          {tj("issues.choose", { label })}
+        </label>
+      </span>
+    );
   const tv = await getTranslations("Vehicle");
   const systems = filterCatalog(await loadCatalog(locale), request.energy);
   const minQueryLength = await getConfig().getSetting("search.min_query_length");
@@ -79,7 +98,26 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
         initialQuery={query}
         initialResults={outcome && !outcome.tooShort ? outcome.results : null}
         minQueryLength={minQueryLength}
+        selectForm={draft ? "issues-form" : undefined}
+        selectedKeys={[...selected]}
       />
+
+      {draft && (
+        <form id="issues-form" action={saveIssuesAction} className="journey-select" aria-describedby="issues-hint">
+          <input type="hidden" name="token" value={token} />
+          <p id="issues-hint" className="field__hint">
+            {tj("issues.hint", { max: maxIssues })}
+          </p>
+          {error && (
+            <p className="field__error" role="alert" data-testid="issues-error">
+              {tj(`issues.errors.${error}`, { max: maxIssues })}
+            </p>
+          )}
+          <button type="submit" className="button" data-testid="issues-submit">
+            {tj("issues.submit")}
+          </button>
+        </form>
+      )}
 
       <section aria-labelledby="by-symptom" className="catalog">
         <h2 id="by-symptom">{t("bySymptom")}</h2>
@@ -90,6 +128,7 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
             <ul className="catalog__list" data-testid={`symptoms-${system.key}`}>
               {system.symptoms.map((symptom) => (
                 <li key={symptom.key} data-key={symptom.key}>
+                  {choose(`symptom:${symptom.key}`, symptom.label)}
                   <details className="catalog__entry">
                     <summary>{symptom.label}</summary>
                     <SafetyAlerts topics={safetyTopics([{ key: `symptom:${symptom.key}`, systemKey: system.key }], safetyAlerts)} />
@@ -123,7 +162,14 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
             <ul className="catalog__list">
               {system.items.map((item) => (
                 <li key={item.key} data-key={item.key}>
-                  {item.label}
+                  {draft ? (
+                    <>
+                      <input type="checkbox" form="issues-form" name="issue" value={`item:${item.key}`} id={`issue-item:${item.key}`} defaultChecked={selected.has(`item:${item.key}`)} />
+                      <label htmlFor={`issue-item:${item.key}`}>{item.label}</label>
+                    </>
+                  ) : (
+                    item.label
+                  )}
                 </li>
               ))}
             </ul>

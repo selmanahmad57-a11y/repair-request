@@ -344,7 +344,8 @@
         "hours": "les horaires d'ouverture"
       },
       "completeProfile": "Compléter mon profil",
-      "publicIncomplete": "Votre page publique sera visible dès que votre profil sera complet."
+      "publicIncomplete": "Votre page publique sera visible dès que votre profil sera complet.",
+      "receivedRequests": "Demandes reçues"
     },
     "profile": {
       "back": "Retour à mon espace",
@@ -576,5 +577,180 @@
       "electrical_qualification": "Habilitation électrique (véhicules électriques et hybrides)",
       "refrigerant_handling": "Attestation de capacité fluides frigorigènes"
     }
+  },
+  "Notifications": {
+    "garage": {
+      "new_request": {
+        "subject": "Nouvelle demande de devis : {vehicle}",
+        "email": "Bonjour,\n\nUne nouvelle demande de devis vous est adressée.\n\nVéhicule : {vehicle}\nTravaux demandés : {repair}\n\nConsultez-la et répondez ici : {link}\n\nSans réponse, la demande expire automatiquement.",
+        "sms": "Nouvelle demande de devis ({vehicle}) : {repair}. Répondez ici : {link}"
+      }
+    },
+    "customer": {
+      "request_sent": {
+        "subject": "Votre demande de devis est envoyée",
+        "email": "Bonjour,\n\nVotre demande de devis pour {vehicle} est envoyée aux garages choisis.\n\nSuivez leurs réponses avec ce lien personnel (ne le partagez pas) : {link}\n\nLes montants et causes indiqués par la plateforme sont des estimations indicatives ; seul le devis du garage engage le garage.",
+        "sms": "Demande de devis envoyée ({vehicle}). Suivez les réponses ici (lien personnel) : {link}"
+      },
+      "request_expired": {
+        "subject": "Votre demande de devis a expiré",
+        "email": "Bonjour,\n\nAucun garage n'a répondu à temps à votre demande pour {vehicle} : elle a expiré.\n\nVous pouvez la consulter et faire une nouvelle demande ici : {link}",
+        "sms": "Votre demande pour {vehicle} a expiré sans réponse. Nouvelle demande ici : {link}"
+      }
+    }
+  },
+  "Journey": {
+    "toClarify": "À préciser (description libre)",
+    "back": "Retour à ma demande",
+    "coverage": "couvre {covered} sur {total}",
+    "steps": {
+      "title": "Étapes de votre demande",
+      "issues": "Pannes",
+      "location": "Lieu",
+      "garages": "Garages",
+      "contact": "Coordonnées et envoi",
+      "change": "Modifier",
+      "open": "Continuer"
+    },
+    "issues": {
+      "choose": "Choisir « {label} »",
+      "hint": "Cochez une ou plusieurs pannes (au plus {max}), dans la liste ou dans les résultats de recherche, puis continuez.",
+      "submit": "Continuer avec les pannes cochées",
+      "errors": {
+        "required": "Cochez au moins une panne.",
+        "tooMany": "Cochez au plus {max} pannes."
+      }
+    },
+    "location": {
+      "metaTitle": "Où se trouve le véhicule ?",
+      "title": "Où se trouve le véhicule ?",
+      "intro": "Indiquez votre ville pour trouver les garages proches.",
+      "current": "Lieu enregistré : {label}",
+      "approximate": "Ma position (approximative)",
+      "cityLabel": "Ville ou code postal",
+      "cityHint": "Par exemple : Angers ou 49000.",
+      "submit": "Trouver les garages",
+      "or": "Ou :",
+      "geolocate": "Utiliser ma position",
+      "locating": "Localisation…",
+      "geolocateHint": "Votre navigateur vous demandera votre accord. Seule une position approximative (environ 1 km) est enregistrée.",
+      "denied": "Position indisponible : indiquez votre ville.",
+      "errors": {
+        "required": "Indiquez une ville ou un code postal.",
+        "notFound": "Ville introuvable : vérifiez l'orthographe ou indiquez le code postal.",
+        "unavailable": "La recherche de la ville est momentanément indisponible. Réessayez dans un instant ou utilisez votre position."
+      }
+    },
+    "garages": {
+      "metaTitle": "Choisissez vos garages",
+      "title": "Choisissez vos garages",
+      "intro": "Garages proches qui acceptent votre véhicule et font les travaux demandés. Choisissez-en jusqu'à {max}.",
+      "legend": "Garages proposés (au plus {max})",
+      "preferredMissing": "Le garage choisi depuis sa page ({name}) ne peut pas recevoir cette demande : zone, véhicule ou travaux.",
+      "none": "Aucun garage inscrit ne peut recevoir cette demande pour le moment (zone, véhicule ou travaux).",
+      "changeLocation": "Changer de lieu",
+      "specialist": "Spécialiste des travaux demandés",
+      "brand": "Spécialiste de votre marque",
+      "speaksLanguage": "Parle votre langue",
+      "distance": "À {km} km",
+      "coverage": "Couvre {covered} sur {total} : {issues}",
+      "coversAll": "Couvre les travaux demandés",
+      "publicPage": "Voir la page de {name} (nouvel onglet)",
+      "submit": "Continuer avec ces garages",
+      "errors": {
+        "required": "Choisissez au moins un garage.",
+        "tooMany": "Choisissez au plus {max} garages."
+      }
+    },
+    "contact": {
+      "metaTitle": "Vos coordonnées",
+      "title": "Vos coordonnées",
+      "intro": "Les garages choisis vous répondront avec un prix ferme et des créneaux.",
+      "recapTitle": "Récapitulatif",
+      "name": "Votre nom ou prénom",
+      "contactLegend": "Comment vous joindre",
+      "contactHint": "Indiquez un e-mail, un téléphone, ou les deux.",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "phoneHint": "Par exemple : 06 12 34 56 78.",
+      "whatsapp": "J'accepte de recevoir les messages de suivi par WhatsApp (avec un téléphone).",
+      "availability": "Vos disponibilités (facultatif)",
+      "availabilityHint": "Par exemple : en semaine après 17 h, ou le samedi matin.",
+      "terms": "J'accepte que ma demande et mes coordonnées soient transmises aux garages choisis, qui me répondront directement.",
+      "submit": "Envoyer ma demande",
+      "privacy": "Vos coordonnées ne sont visibles que des garages choisis. Elles ne sont jamais transmises à un service d'intelligence artificielle.",
+      "errors": {
+        "summary": "Le formulaire contient des erreurs.",
+        "rateLimited": "Trop d'envois depuis votre connexion. Réessayez dans {minutes} minutes.",
+        "selectionChanged": "Un garage choisi ne peut plus recevoir cette demande. Choisissez de nouveau vos garages.",
+        "name": {
+          "required": "Indiquez votre nom ou prénom.",
+          "tooLong": "{name} caractères au plus."
+        },
+        "contact": {
+          "required": "Indiquez un e-mail ou un téléphone."
+        },
+        "email": {
+          "invalid": "Adresse e-mail invalide."
+        },
+        "phone": {
+          "invalid": "Numéro de téléphone invalide."
+        },
+        "availability": {
+          "tooLong": "{availability} caractères au plus."
+        },
+        "terms": {
+          "required": "Cochez cette case pour envoyer la demande."
+        }
+      }
+    },
+    "tracking": {
+      "title": "Votre demande est envoyée",
+      "intro": "Suivez ici les réponses des garages.",
+      "sentNotice": "Votre demande est envoyée. Conservez ce lien : il vous permet de suivre les réponses des garages.",
+      "statusTitle": "Suivi de votre demande",
+      "sentAt": "Envoyée le {date}.",
+      "expiresAt": "Sans réponse, elle expire le {date}.",
+      "expiredText": "Aucun garage n'a répondu à temps.",
+      "newRequest": "Faire une nouvelle demande",
+      "recipientsTitle": "Garages destinataires",
+      "keepLink": "Ce lien est personnel : ne le partagez pas."
+    },
+    "status": {
+      "draft": "Brouillon",
+      "sent": "Envoyée, en attente de réponses",
+      "answered": "Répondue",
+      "accepted": "Acceptée",
+      "appointment_confirmed": "Rendez-vous confirmé",
+      "cancelled": "Annulée",
+      "expired": "Expirée"
+    },
+    "recipientStatus": {
+      "selected": "Choisi",
+      "sent": "En attente de réponse",
+      "answered": "A répondu",
+      "declined": "A refusé",
+      "expired": "Pas de réponse"
+    },
+    "separator": " — ",
+    "inParentheses": "({text})"
+  },
+  "GarageRequests": {
+    "title": "Demandes reçues",
+    "backToDashboard": "Retour à mon espace",
+    "empty": "Aucune demande reçue pour le moment.",
+    "received": "reçue le {date}",
+    "backToList": "Retour aux demandes reçues",
+    "detailTitle": "Demande de devis",
+    "expires": "Sans réponse, la demande expire le {date}.",
+    "vehicle": "Véhicule",
+    "plate": "Plaque d'immatriculation",
+    "plateNone": "Non renseignée",
+    "issues": "Travaux demandés",
+    "notCovered": "hors de vos prestations",
+    "location": "Lieu",
+    "availability": "Disponibilités du client",
+    "contact": "Contact",
+    "replySoon": "La réponse en ligne (prix ferme, pièces, créneaux) arrive bientôt. En attendant, vous pouvez contacter le client."
   }
 }

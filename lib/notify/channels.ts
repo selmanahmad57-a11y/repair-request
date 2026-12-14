@@ -13,6 +13,7 @@ export const NOTIFICATION_TYPES = [
   "garage.appointment_confirmed",
   "garage.appointment_reminder",
   "garage.appointment_cancelled",
+  "customer.request_sent",
   "customer.new_quote",
   "customer.appointment_confirmed",
   "customer.appointment_reminder",

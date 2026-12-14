@@ -14,14 +14,18 @@ interface Props {
   /** Résultats calculés par le serveur après validation du formulaire (sans JavaScript), ou null. */
   initialResults: CatalogSearchResult[] | null;
   minQueryLength: number;
+  /** F4 — formulaire de choix des pannes (attribut form) : une case par résultat ; absent = consultation seule. */
+  selectForm?: string;
+  selectedKeys?: string[];
 }
 
 /**
  * Recherche dans le catalogue de pannes (F2). Sans JavaScript : formulaire GET, résultats rendus par le serveur
  * (et recherche sans résultat enregistrée). Avec JavaScript : suggestions dès {minQueryLength} caractères.
  */
-export function CatalogSearch({ locale, energy, initialQuery, initialResults, minQueryLength }: Props) {
+export function CatalogSearch({ locale, energy, initialQuery, initialResults, minQueryLength, selectForm, selectedKeys = [] }: Props) {
   const t = useTranslations("Repair");
+  const tj = useTranslations("Journey");
   const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState(initialResults);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -87,6 +91,17 @@ export function CatalogSearch({ locale, energy, initialQuery, initialResults, mi
           {results.map((result) => (
             <li key={`${result.type}-${result.key}`} className="catalog-search__result" data-key={result.key}>
               <p className="catalog-search__head">
+                {selectForm && (
+                  <input
+                    type="checkbox"
+                    form={selectForm}
+                    name="issue"
+                    value={`${result.type}:${result.key}`}
+                    id={`search-${result.type}-${result.key}`}
+                    defaultChecked={selectedKeys.includes(`${result.type}:${result.key}`)}
+                    aria-label={tj("issues.choose", { label: result.label })}
+                  />
+                )}
                 <span className="catalog-search__label">{result.label}</span>
                 <span className="catalog-search__type">{t(result.type === "symptom" ? "typeSymptom" : "typeItem")}</span>
               </p>

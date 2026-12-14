@@ -94,3 +94,37 @@ export async function signUpAndSignIn(page: Page, run: ReturnType<typeof garageR
   await signIn(page, await lastLoginPath(email));
   return { siret, email };
 }
+
+export const fillHours = async (page: Page, day: number, slot: number, open: string, close: string) => {
+  await page.locator(`#hours-${day}-${slot}-open`).fill(open);
+  await page.locator(`#hours-${day}-${slot}-close`).fill(close);
+};
+
+/**
+ * Profil type (complet) : généraliste, diesel et électrique, voitures, lundi avec pause de midi, samedi matin,
+ * deux prestations du premier système, anglais et arabe, 25 km.
+ */
+export async function fillProfile(page: Page): Promise<string[]> {
+  await page.goto("/fr/garage/profile");
+  await page.locator("#kind-general").check();
+  for (const energy of ["diesel", "electric"]) await page.locator(`#energies-${energy}`).check();
+  await page.locator("#vehicleTypes-car").check();
+  await fillHours(page, 1, 0, "08:00", "12:00");
+  await fillHours(page, 1, 1, "14:00", "18:30");
+  await fillHours(page, 6, 0, "09:00", "12:00");
+  const system = page.locator("details.checklist").first();
+  await system.locator("summary").click();
+  const boxes = system.locator("input[type=checkbox]");
+  const labels: string[] = [];
+  for (const index of [0, 1]) {
+    await boxes.nth(index).check();
+    labels.push((await system.locator("label").nth(index).innerText()).trim());
+  }
+  await page.locator("#language-en").check();
+  await page.locator("#language-ar").check();
+  await page.locator("#radiusKm").fill("25");
+  await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL(/\/fr\/garage\/profile\?saved=1$/);
+  await expect(page.getByTestId("profile-saved")).toBeVisible();
+  return labels;
+}
