@@ -46,7 +46,8 @@ async function storeMedia(requestId: string, media: PreparedMedia): Promise<Medi
 }
 
 /**
- * F3 — analyse une description libre (texte, message vocal, photos) et l'enregistre. Langue du garage : langue par
+ * F3 — analyse une description libre (texte, message vocal) et l'enregistre ; les photos sont seulement stockées pour
+ * le garage, jamais envoyées à l'IA (cahier des charges §12). Langue du garage : langue par
  * défaut du pays (la fiche garage est en français en France) ; catalogue proposé à l'IA dans cette langue, filtré
  * selon l'énergie du véhicule. Les fichiers sont stockés avant l'appel à l'IA (un échec du stockage n'entraîne aucun
  * appel ni aucune analyse).
@@ -71,7 +72,6 @@ export async function describeIssue(
     {
       text: input.text,
       voice: input.media.voice ? { contentType: input.media.voice.contentType, data: input.media.voice.data } : null,
-      photos: input.media.photos.map((photo) => ({ contentType: photo.contentType, data: photo.data })),
       vehicle: request.vehicle,
       customerLanguage,
       garageLanguage,

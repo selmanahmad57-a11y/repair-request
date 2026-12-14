@@ -155,10 +155,18 @@ test.describe("F3 — message vocal et photos (S12)", () => {
     expect((await response.body()).length).toBe(fakeVoice.length);
   });
 
-  test("sans texte ni fichier : description trop courte", async ({ page }) => {
+  test("sans texte ni message vocal (même avec des photos) : description trop courte", async ({ page }) => {
     await open(page);
     await page.getByTestId("describe-submit").click();
     await expect(page.getByTestId("describe-error")).toContainText("au moins 10 caractères");
+    // Photos seules : jamais envoyées à l'IA (§12), donc rien à analyser.
+    await expect(page.getByText("jamais à l'analyse automatique")).toBeVisible();
+    const buffer = await phonePhoto("#aa0000");
+    await page.getByTestId("photos-input").setInputFiles({ name: "IMG_0001.jpg", mimeType: "image/jpeg", buffer });
+    await expect(page.getByTestId("photos-preview").getByRole("img")).toHaveCount(1);
+    await page.getByTestId("describe-submit").click();
+    await expect(page.getByTestId("describe-error")).toContainText("au moins 10 caractères");
+    await expect(page.getByTestId("describe-result")).toHaveCount(0);
   });
 });
 

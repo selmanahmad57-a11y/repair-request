@@ -28,6 +28,11 @@ Navigateur des tests e2e : par défaut, celui de Playwright (`pnpm exec playwrig
 pas pour le système (macOS 12, par exemple), ajouter `PLAYWRIGHT_CHANNEL=chrome` dans `.env.local` pour utiliser Google Chrome
 installé sur le poste. La CI ne définit pas cette variable.
 
+Tests e2e en local, comme en CI et **quelle que soit la configuration de `.env.local`** :
+- registre des entreprises et géocodage factices (`tests/e2e/mocks`), e-mails, SMS et WhatsApp écrits par l'adaptateur console, IA factice, stockage en mémoire. Ces valeurs sont imposées par [playwright.config.ts](playwright.config.ts) au serveur lancé et aux tests. Seules la base (`DATABASE_URL`, branche Neon dev) et les clés de `.env.local` sont utilisées ;
+- Playwright compile l'application, puis la lance sur un port dédié (`E2E_PORT`, 3100 par défaut). Il ne réutilise jamais le serveur de développement du port 3000 ;
+- avec `PLAYWRIGHT_BASE_URL`, Playwright teste un serveur déjà lancé. Il faut alors l'avoir démarré soi-même avec ces mêmes variables.
+
 | Commande | Rôle |
 |---|---|
 | `pnpm lint` | ESLint ; interdit les textes en dur dans le JSX (`react/jsx-no-literals` + attributs `aria-label`, `alt`, `title`…) |
@@ -141,13 +146,13 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 ## Message vocal, photos et alertes de sécurité (F3, S12)
 
 - Formulaire : [components/describe](components/describe). L'enregistreur vocal s'arrête à `media.voice_max_seconds`. Les photos (`media.photos_max` au plus) sont réduites dans le navigateur et précédées de la consigne de cadrage.
-- Serveur : [lib/description/media.ts](lib/description/media.ts) contrôle le nombre, la taille et le type réel, puis [lib/media/photo.ts](lib/media/photo.ts) réencode chaque photo **sans aucune métadonnée** (EXIF, GPS, XMP, IPTC, ICC) avant tout stockage.
+- Serveur : [lib/description/media.ts](lib/description/media.ts) contrôle le nombre, la taille et le type réel, puis [lib/media/photo.ts](lib/media/photo.ts) réencode chaque photo **sans aucune métadonnée** (EXIF, GPS, XMP, IPTC, ICC) avant tout stockage. **Les photos ne sont jamais envoyées à l'IA** (cahier des charges §12) : seuls le texte et la transcription vocale sont analysés ([tests/unit/photos-not-sent-to-ai.test.ts](tests/unit/photos-not-sent-to-ai.test.ts)).
 - Stockage : [lib/storage/provider.ts](lib/storage/provider.ts), choisi par `STORAGE_ADAPTER` :
   - `memory`, par défaut ;
   - `neon` ([lib/storage/adapters/s3.ts](lib/storage/adapters/s3.ts), signature SigV4 vérifiée par les exemples officiels d'AWS). Variables `NEON_STORAGE_*` dans [.env.example](.env.example). Créer le compartiment et une clé `storage:read` + `storage:write` sur la branche Neon.
 - Fichiers servis par `/<locale>/request/<jeton>/media/<id>` (jeton de la demande obligatoire, sans cache).
 - Alertes « ne roulez pas si… » : paramètre `safety.alerts` (thèmes freinage, direction, pneus → entrées du catalogue), [components/safety/SafetyAlerts.tsx](components/safety/SafetyAlerts.tsx).
-- Tests e2e en local avec Google Chrome : `PLAYWRIGHT_CHANNEL=chrome` ; l'enregistrement vocal utilise le micro simulé de Chrome ([tests/e2e/voice-recording.spec.ts](tests/e2e/voice-recording.spec.ts)).
+- L'enregistrement vocal est testé avec le micro simulé de Chrome ([tests/e2e/voice-recording.spec.ts](tests/e2e/voice-recording.spec.ts)).
 
 ## Configuration
 

@@ -459,7 +459,7 @@
     "key": "ai.prompt_versions",
     "countryCode": null,
     "value": {
-      "issue-analysis": 2,
+      "issue-analysis": 3,
       "translation": 1,
       "transcription": 2
     }

@@ -132,6 +132,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   5. produit pour l'automobiliste une **cause probable** et une **fourchette de prix indicative**.
 - L'automobiliste valide ou corrige la proposition avant envoi.
 - Si la confiance est faible : la demande part quand même, avec la description originale + traduction, marquée « à préciser ».
+- **Les photos ne sont jamais envoyées à l'IA**, seulement au garage (décision du 14/12/2026, §12). L'IA n'analyse que le texte saisi et la transcription du message vocal. Il faut donc un texte ou un message vocal : des photos seules ne suffisent pas.
 
 **Garde-fous obligatoires :**
 - tout résultat IA est affiché comme **« estimation indicative »**, jamais comme un diagnostic ;
@@ -155,15 +156,15 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Transcription : appel séparé (prompt `transcription` v2, qui remplace aussi les données personnelles par `[phone]`, `[email]`, `[plate]` ou `[name]`). La transcription est ensuite nettoyée par le même filtre que le texte, puis analysée avec le texte saisi. Si la transcription échoue, le message reste joint au garage et l'analyse se fait sur le reste.
 - Photos : au plus `media.photos_max` (3).
   - Dans le navigateur, elles sont réduites à `media.photo_max_dimension` en JPEG, ce qui garde l'envoi léger.
-  - Sur le serveur, chaque photo est contrôlée (`media.photo_max_bytes`, type réel lu dans le contenu), puis **réencodée avant tout stockage et tout envoi à l'IA**. Le réencodage supprime toutes les métadonnées : EXIF (dont la position GPS, l'appareil et la date), XMP, IPTC et profil ICC. L'orientation est appliquée aux pixels avant suppression. Un test unitaire et un test e2e vérifient l'absence de ces données.
+  - Sur le serveur, chaque photo est contrôlée (`media.photo_max_bytes`, type réel lu dans le contenu), puis **réencodée avant tout stockage**. Les photos ne sont jamais envoyées à l'IA (§12) : un test unitaire passe par le vrai service avec texte, message vocal et 3 photos, et vérifie que l'adaptateur IA ne reçoit aucune image. Le réencodage supprime toutes les métadonnées : EXIF (dont la position GPS, l'appareil et la date), XMP, IPTC et profil ICC. L'orientation est appliquée aux pixels avant suppression. Un test unitaire et un test e2e vérifient l'absence de ces données.
 - **Consigne de cadrage** affichée au-dessus du choix des photos : photographier la panne de près, sans la plaque d'immatriculation ni personne.
 - **Floutage automatique des plaques : évalué, non retenu.** Aucune solution gratuite, exécutable sur notre serveur et fiable n'a été trouvée (évaluation du 14/12/2026) :
   - le meilleur détecteur libre publié (open-image-models, YOLOv9, licence MIT) annonce un rappel de 0,917, soit environ une plaque sur douze non floutée, sans validation publiée sur les plaques européennes ;
   - la licence est ambiguë : poids sous MIT, mais architecture YOLOv9 de référence sous GPL-3.0 ;
   - le détecteur européen EULPR est sous une licence « MIT modifiée » avec la mention « All Rights Reserved » ;
   - il faudrait un moteur ONNX natif sur un hébergement sans serveur.
-  - Un floutage qui oublie des plaques donnerait une fausse garantie. La consigne de cadrage reste donc la mesure retenue ; voir §12.
-- Prompt `issue-analysis` v2 : il annonce la transcription et les photos, et interdit de lire ou de citer une plaque, une personne ou tout autre élément identifiant visible sur une photo.
+  - Un floutage qui oublie des plaques donnerait une fausse garantie. Décision (§12) : pas de floutage, consigne de cadrage pour le garage, et **aucune photo envoyée à l'IA**.
+- Prompt `issue-analysis` v3 (en service) : il annonce la transcription du message vocal et ne mentionne aucune photo. La v2, qui prévoyait des photos, reste dans le dépôt mais n'est plus utilisée.
 - Fichiers dans le stockage objet (`/lib/storage`), sous la clé `requests/<id>/<photo|audio>/<uuid>`, sans donnée personnelle ni nom d'origine. Ils sont référencés dans `request_media` et servis à l'automobiliste par une route protégée par le jeton de la demande (sans cache partagé). Adaptateurs :
   - `memory` par défaut (développement et CI) ;
   - `neon` (stockage objet de Neon, compatible S3, signature SigV4, adressage par chemin, liens présignés de 7 jours au plus), **codé mais désactivé** tant que `STORAGE_ADAPTER` n'est pas défini.
@@ -416,7 +417,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Toutes les consignes (prompts) sont **versionnées dans le dépôt** (`/prompts`), jamais écrites en dur dans le code.
 - Chaque analyse enregistre : fournisseur, modèle, version du prompt, coût, durée.
 - Sortie structurée validée par un schéma (Zod) ; en cas d'échec → mode dégradé (description originale + traduction simple).
-- Nom, téléphone et plaque **ne sont jamais envoyés à l'IA**.
+- Nom, téléphone et plaque **ne sont jamais envoyés à l'IA**. Les photos non plus, car une plaque pourrait y figurer (§12).
 - Plafond de coût par demande et par jour (paramètres).
 - Jeu de test de 100 descriptions réelles anonymisées pour mesurer la qualité avant chaque changement de prompt ou de modèle.
 
@@ -488,8 +489,10 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Fournisseur IA : **recommandation en annexe A, à valider** (Gemini Flash-Lite sur Vertex AI, région UE).
 - ~~Fournisseur SMS et coût par message.~~ **Recommandé (décembre 2026)** : WhatsApp Cloud de Meta (≈ 0,025 € par message « utility ») en premier, OVHcloud SMS (0,058 € HT) en secours ; Twilio (0,0798 $) conservé mais jugé trop cher (§6). E-mail : Resend (§6).
 - Stockage objet UE pour les photos et l'audio : **recommandation en annexe A, à valider** (stockage objet de Neon, Francfort). Adaptateur codé (S12) ; à activer une fois le compartiment et la clé créés.
-- **Plaques visibles sur les photos** : sans floutage automatique fiable (F3, S12), une photo où la plaque apparaît malgré la consigne de cadrage serait stockée et envoyée à l'IA, ce que la règle « jamais de plaque envoyée à l'IA » interdit. Options : accepter ce risque résiduel avec la consigne seule ; ajouter une case « ma photo ne montre pas la plaque » ; ne pas envoyer les photos à l'IA (le garage les voit, l'IA analyse le texte et la voix) ; payer un service de floutage en UE. **À décider.**
-- Photos et plaques : une photo de voiture peut montrer la plaque, qui ne doit pas être envoyée à l'IA (§8). À décider avant S12 : flouter la plaque avant l'envoi, ou demander à l'automobiliste de cadrer sans la plaque et l'avertir.
+- ~~Plaques visibles sur les photos~~ — **décidé le 14/12/2026 : les photos ne sont jamais envoyées à l'IA, seulement au garage.** L'IA n'analyse que le texte saisi et la transcription vocale.
+  - Raison : aucun floutage automatique gratuit et fiable (F3, S12). Une plaque visible malgré la consigne de cadrage ne doit pas partir vers l'IA (§8).
+  - Conséquences : une demande avec photos seules est refusée (il faut un texte ou un message vocal) ; prompt `issue-analysis` v3 sans photo ; la consigne de cadrage reste affichée pour le garage ; un test unitaire vérifie qu'aucune photo n'atteint l'adaptateur IA.
+  - Options écartées : consigne seule avec photos envoyées à l'IA (risque résiduel) ; case « ma photo ne montre pas la plaque » ; service de floutage payant en UE.
 - Région UE du projet Neon et extensions disponibles.
 - ~~Liste initiale des véhicules (source et licence).~~ **Décidé (décembre 2026)** :
   - **Wikidata** (CC0) pour les marques, modèles et générations, limité aux 40 marques les plus vendues en France (rangs 1 à 20 : immatriculations 2025, PFA ; rangs 21 à 40 : complément à valider) ;
@@ -537,7 +540,7 @@ Volume : environ 1,25 Mo par demande, soit 0,63 Go par mois. Avec une conservati
 ### Recommandation
 
 - **IA : Gemini 3.5 Flash-Lite sur Vertex AI, multirégion `eu`**. C'est l'option la moins chère hébergée en UE, environ **2 $ par mois** pour 500 demandes.
-  - Un seul appel suffit, car le modèle lit la voix, les photos et le texte et rend une sortie structurée (JSON).
+  - Un seul appel suffit, car le modèle lit la voix, les photos et le texte et rend une sortie structurée (JSON). *Mise à jour du 14/12/2026 : les photos ne sont finalement jamais envoyées à l'IA (§12), et la voix est transcrite par un appel séparé (F3, S12).*
   - Le traitement reste dans l'UE, les données ne servent pas à l'entraînement, et la facturation est à l'usage.
   - Le prix UE est à confirmer dans la console Google Cloud au moment de créer le compte.
   - **Alternative** : Mistral, point d'accès UE, environ 2,6 $ par mois. C'est une société européenne, mais il faut deux appels et vérifier quels modèles sont servis en UE.
