@@ -20,6 +20,20 @@ export interface SmsMessage {
   language: string;
 }
 
+/**
+ * Message WhatsApp : hors conversation ouverte par le destinataire, seuls les modèles approuvés par Meta sont permis.
+ * Le texte est celui du modèle, dans sa langue ; seuls les paramètres ({{1}}, {{2}}…) sont fournis, dans l'ordre.
+ */
+export interface WhatsAppMessage {
+  /** Numéro au format international E.164. */
+  to: string;
+  /** Nom du modèle chez Meta (paramètre notify.whatsapp_templates). */
+  template: string;
+  /** Code de langue du modèle chez Meta (paramètre notify.whatsapp_languages, ex. « pt_PT »). */
+  language: string;
+  parameters: string[];
+}
+
 /** Résultat d'un envoi accepté par le fournisseur : son identifiant du message (null pour l'adaptateur console). */
 export interface SendResult {
   providerMessageId: string | null;
@@ -33,8 +47,12 @@ export interface SmsSender {
   sendSms(message: SmsMessage): Promise<SendResult>;
 }
 
+export interface WhatsAppSender {
+  sendWhatsApp(message: WhatsAppMessage): Promise<SendResult>;
+}
+
 /** Envoi des notifications. Un adaptateur par fournisseur ; aucun appel direct à un fournisseur ailleurs. */
-export interface Notifier extends EmailSender, SmsSender {}
+export interface Notifier extends EmailSender, SmsSender, WhatsAppSender {}
 
 /**
  * Échec d'un envoi. Le message d'erreur ne contient jamais le destinataire ni le texte (règle « aucune donnée

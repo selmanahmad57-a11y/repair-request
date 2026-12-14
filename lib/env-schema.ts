@@ -110,23 +110,39 @@ export const integrationEnvSchema = z.object({
   // Resend : adresse de l'API (https://api.resend.com) et clé d'API (droit « envoi » seulement).
   RESEND_API_URL: optionalUrl,
   RESEND_API_KEY: optionalText,
-  // Envoi des SMS : « console » (développement et tests) ou « twilio » (Twilio, région Irlande IE1).
-  NOTIFY_SMS_ADAPTER: z.enum(["console", "twilio"]),
+  // Envoi des SMS : « console » (développement et tests), « ovh » (OVHcloud SMS, France) ou « twilio » (région IE1).
+  NOTIFY_SMS_ADAPTER: z.enum(["console", "ovh", "twilio"]),
+  // Expéditeur alphanumérique des SMS (France : obligatoire pour les SMS d'entreprise, sans caractère spécial).
+  NOTIFY_SMS_SENDER: z.preprocess(emptyToUndefined, smsSender.optional()),
+  // OVHcloud : adresse de l'API (Europe : https://eu.api.ovh.com/1.0), clés d'application et de consommateur
+  // (droit POST /sms/*/jobs seulement), nom du service SMS (« sms-xx00000-1 »).
+  OVH_API_URL: optionalUrl,
+  OVH_APPLICATION_KEY: optionalText,
+  OVH_APPLICATION_SECRET: optionalText,
+  OVH_CONSUMER_KEY: optionalText,
+  OVH_SMS_SERVICE_NAME: z.preprocess(emptyToUndefined, z.string().regex(/^sms-[a-z0-9-]+$/, "nom du service SMS OVHcloud (sms-…)").optional()),
   // Twilio : adresse de l'API de la région (IE1 : https://api.dublin.ie1.twilio.com), compte, clé d'API de la région.
   TWILIO_API_URL: optionalUrl,
   TWILIO_ACCOUNT_SID: z.preprocess(emptyToUndefined, z.string().regex(/^AC[0-9a-f]{32}$/, "identifiant de compte Twilio (AC…)").optional()),
   TWILIO_API_KEY_SID: z.preprocess(emptyToUndefined, z.string().regex(/^SK[0-9a-f]{32}$/, "identifiant de clé d'API Twilio (SK…)").optional()),
   TWILIO_API_KEY_SECRET: optionalText,
-  // Expéditeur alphanumérique des SMS (France : obligatoire pour les SMS d'entreprise, sans caractère spécial).
-  TWILIO_SMS_SENDER: z.preprocess(emptyToUndefined, smsSender.optional()),
+  // Envoi WhatsApp : « console » (développement et tests) ou « meta » (API WhatsApp Cloud de Meta, modèles « utility »).
+  NOTIFY_WHATSAPP_ADAPTER: z.enum(["console", "meta"]),
+  // Meta : adresse de l'API Graph avec sa version (ex. https://graph.facebook.com/v23.0), identifiant du numéro
+  // WhatsApp Business, jeton d'accès d'un utilisateur système (droit whatsapp_business_messaging).
+  WHATSAPP_API_URL: optionalUrl,
+  WHATSAPP_PHONE_NUMBER_ID: z.preprocess(emptyToUndefined, z.string().regex(/^\d+$/, "identifiant numérique du numéro WhatsApp").optional()),
+  WHATSAPP_ACCESS_TOKEN: optionalText,
   // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
   NOTIFY_OUTBOX_DIR: optionalText,
 }).superRefine((env, ctx) => {
   const required: Record<string, readonly (keyof typeof env)[]> = {
     resend: ["NOTIFY_EMAIL_FROM", "RESEND_API_URL", "RESEND_API_KEY"],
-    twilio: ["TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET", "TWILIO_SMS_SENDER"],
+    ovh: ["NOTIFY_SMS_SENDER", "OVH_API_URL", "OVH_APPLICATION_KEY", "OVH_APPLICATION_SECRET", "OVH_CONSUMER_KEY", "OVH_SMS_SERVICE_NAME"],
+    twilio: ["NOTIFY_SMS_SENDER", "TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET"],
+    meta: ["WHATSAPP_API_URL", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"],
   };
-  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER]) {
+  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER]) {
     for (const key of required[adapter] ?? []) {
       if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `obligatoire avec l'adaptateur « ${adapter} »` });
     }

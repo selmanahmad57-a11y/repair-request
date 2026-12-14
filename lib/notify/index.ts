@@ -2,12 +2,17 @@ import { getConfig } from "@/lib/config";
 import { getIntegrationEnv } from "@/lib/env";
 import type { IntegrationEnv } from "@/lib/env-schema";
 import { createConsoleNotifier } from "./adapters/console";
+import { createOvhSmsSender } from "./adapters/ovh";
 import { createResendEmailSender } from "./adapters/resend";
 import { createTwilioSmsSender } from "./adapters/twilio";
-import type { EmailSender, Notifier, SmsSender } from "./types";
+import { createMetaWhatsAppSender } from "./adapters/whatsapp-meta";
+import { withSmsSegmentLimit } from "./sms-limit";
+import type { EmailSender, Notifier, SmsSender, WhatsAppSender } from "./types";
 
 export { NotifyError } from "./types";
-export type { EmailMessage, Notifier, SendResult, SmsMessage } from "./types";
+export type { EmailMessage, Notifier, SendResult, SmsMessage, WhatsAppMessage } from "./types";
+export { CHANNELS, NOTIFICATION_TYPES, usableChannels, type Channel, type NotificationType, type Reach } from "./channels";
+export { countSmsSegments, type SmsSegments } from "./sms-segments";
 
 let notifier: Notifier | undefined;
 
@@ -38,26 +43,58 @@ function smsSender(env: IntegrationEnv, dev: Notifier): SmsSender {
   switch (env.NOTIFY_SMS_ADAPTER) {
     case "console":
       return dev;
+    case "ovh":
+      return createOvhSmsSender({
+        apiUrl: required(env.OVH_API_URL),
+        applicationKey: required(env.OVH_APPLICATION_KEY),
+        applicationSecret: required(env.OVH_APPLICATION_SECRET),
+        consumerKey: required(env.OVH_CONSUMER_KEY),
+        serviceName: required(env.OVH_SMS_SERVICE_NAME),
+        sender: required(env.NOTIFY_SMS_SENDER),
+        timeoutMs,
+      });
     case "twilio":
       return createTwilioSmsSender({
         apiUrl: required(env.TWILIO_API_URL),
         accountSid: required(env.TWILIO_ACCOUNT_SID),
         apiKeySid: required(env.TWILIO_API_KEY_SID),
         apiKeySecret: required(env.TWILIO_API_KEY_SECRET),
-        sender: required(env.TWILIO_SMS_SENDER),
+        sender: required(env.NOTIFY_SMS_SENDER),
         timeoutMs,
       });
   }
 }
 
-/** Adaptateurs choisis par NOTIFY_EMAIL_ADAPTER (console | resend) et NOTIFY_SMS_ADAPTER (console | twilio). */
+function whatsAppSender(env: IntegrationEnv, dev: Notifier): WhatsAppSender {
+  switch (env.NOTIFY_WHATSAPP_ADAPTER) {
+    case "console":
+      return dev;
+    case "meta":
+      return createMetaWhatsAppSender({
+        apiUrl: required(env.WHATSAPP_API_URL),
+        phoneNumberId: required(env.WHATSAPP_PHONE_NUMBER_ID),
+        accessToken: required(env.WHATSAPP_ACCESS_TOKEN),
+        timeoutMs,
+      });
+  }
+}
+
+/**
+ * Adaptateurs choisis par NOTIFY_EMAIL_ADAPTER (console | resend), NOTIFY_SMS_ADAPTER (console | ovh | twilio) et
+ * NOTIFY_WHATSAPP_ADAPTER (console | meta).
+ */
 export function getNotifier(): Notifier {
   if (!notifier) {
     const env = getIntegrationEnv();
     const dev = createConsoleNotifier({ outboxDir: env.NOTIFY_OUTBOX_DIR });
     const email = emailSender(env, dev);
-    const sms = smsSender(env, dev);
-    notifier = { sendEmail: (message) => email.sendEmail(message), sendSms: (message) => sms.sendSms(message) };
+    const sms = withSmsSegmentLimit(smsSender(env, dev), () => getConfig().getSetting("notify.sms_max_segments"));
+    const whatsApp = whatsAppSender(env, dev);
+    notifier = {
+      sendEmail: (message) => email.sendEmail(message),
+      sendSms: (message) => sms.sendSms(message),
+      sendWhatsApp: (message) => whatsApp.sendWhatsApp(message),
+    };
   }
   return notifier;
 }
