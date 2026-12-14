@@ -24,6 +24,10 @@ pnpm check       # lint, typecheck, test, i18n:check, hardcode:check, db:check, 
 pnpm test:e2e    # parcours Playwright (nécessite une base Neon migrée et seedée)
 ```
 
+Navigateur des tests e2e : par défaut, celui de Playwright (`pnpm exec playwright install chromium`). Si Playwright n'en fournit
+pas pour le système (macOS 12, par exemple), ajouter `PLAYWRIGHT_CHANNEL=chrome` dans `.env.local` pour utiliser Google Chrome
+installé sur le poste. La CI ne définit pas cette variable.
+
 | Commande | Rôle |
 |---|---|
 | `pnpm lint` | ESLint ; interdit les textes en dur dans le JSX (`react/jsx-no-literals` + attributs `aria-label`, `alt`, `title`…) |
