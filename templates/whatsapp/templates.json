@@ -1,0 +1,407 @@
+{
+  "$comment": "Modèles WhatsApp (catégorie UTILITY) soumis à Meta par scripts/whatsapp-templates.ts. Ne jamais modifier le texte d'un modèle soumis : créer une nouvelle version du nom (suffixe _v2…), puis mettre à jour notify.whatsapp_templates.",
+  "version": 1,
+  "templates": [
+    {
+      "type": "garage.new_request",
+      "name": "garage_new_request_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "vehicle",
+        "repair",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Nouvelle demande de devis pour le véhicule {{1}}, travaux demandés : {{2}}. Consultez-la et répondez ici : {{3}}. Sans réponse, la demande expire automatiquement.",
+          "example": [
+            "Renault Clio IV diesel",
+            "plaquettes de frein avant",
+            "https://exemple.fr/fr/garage/requests/a1b2"
+          ]
+        },
+        "en": {
+          "body": "New quote request for the vehicle {{1}}, work requested: {{2}}. View it and reply here: {{3}}. Without a reply, the request expires automatically.",
+          "example": [
+            "Renault Clio IV diesel",
+            "front brake pads",
+            "https://exemple.fr/en/garage/requests/a1b2"
+          ]
+        },
+        "ar": {
+          "body": "طلب عرض سعر جديد للسيارة {{1}}، الأعمال المطلوبة: {{2}}. اطّلع عليه وأجب من هنا: {{3}}. ينتهي الطلب تلقائيًا إذا لم يتم الرد عليه.",
+          "example": [
+            "Renault Clio IV diesel",
+            "وسادات الفرامل الأمامية",
+            "https://exemple.fr/ar/garage/requests/a1b2"
+          ]
+        },
+        "pt_PT": {
+          "body": "Novo pedido de orçamento para o veículo {{1}}, trabalhos pedidos: {{2}}. Consulte-o e responda aqui: {{3}}. Sem resposta, o pedido expira automaticamente.",
+          "example": [
+            "Renault Clio IV diesel",
+            "pastilhas de travão dianteiras",
+            "https://exemple.fr/pt/garage/requests/a1b2"
+          ]
+        }
+      }
+    },
+    {
+      "type": "garage.appointment_confirmed",
+      "name": "garage_appointment_confirmed_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "datetime",
+        "vehicle",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Rendez-vous confirmé le {{1}} pour le véhicule {{2}}. Détails de la demande : {{3}}. En cas d'empêchement, prévenez le client depuis ce lien.",
+          "example": [
+            "mardi 16 mars à 9:00",
+            "Peugeot 208 essence",
+            "https://exemple.fr/fr/garage/requests/a1b2"
+          ]
+        },
+        "en": {
+          "body": "Appointment confirmed on {{1}} for the vehicle {{2}}. Request details: {{3}}. If you cannot make it, notify the customer from this link.",
+          "example": [
+            "Tuesday 16 March at 9:00",
+            "Peugeot 208 petrol",
+            "https://exemple.fr/en/garage/requests/a1b2"
+          ]
+        },
+        "ar": {
+          "body": "تم تأكيد الموعد يوم {{1}} للسيارة {{2}}. تفاصيل الطلب: {{3}}. إذا تعذّر عليك الالتزام بالموعد، أبلغ العميل من هذا الرابط.",
+          "example": [
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "Peugeot 208 بنزين",
+            "https://exemple.fr/ar/garage/requests/a1b2"
+          ]
+        },
+        "pt_PT": {
+          "body": "Marcação confirmada para {{1}} para o veículo {{2}}. Detalhes do pedido: {{3}}. Em caso de impedimento, avise o cliente a partir desta ligação.",
+          "example": [
+            "terça-feira, 16 de março, às 9:00",
+            "Peugeot 208 gasolina",
+            "https://exemple.fr/pt/garage/requests/a1b2"
+          ]
+        }
+      }
+    },
+    {
+      "type": "garage.appointment_reminder",
+      "name": "garage_appointment_reminder_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "datetime",
+        "vehicle",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Rappel : rendez-vous le {{1}} pour le véhicule {{2}}. Détails de la demande : {{3}}. En cas d'empêchement, prévenez le client depuis ce lien.",
+          "example": [
+            "mardi 16 mars à 9:00",
+            "Peugeot 208 essence",
+            "https://exemple.fr/fr/garage/requests/a1b2"
+          ]
+        },
+        "en": {
+          "body": "Reminder: appointment on {{1}} for the vehicle {{2}}. Request details: {{3}}. If you cannot make it, notify the customer from this link.",
+          "example": [
+            "Tuesday 16 March at 9:00",
+            "Peugeot 208 petrol",
+            "https://exemple.fr/en/garage/requests/a1b2"
+          ]
+        },
+        "ar": {
+          "body": "تذكير: موعد يوم {{1}} للسيارة {{2}}. تفاصيل الطلب: {{3}}. إذا تعذّر عليك الالتزام بالموعد، أبلغ العميل من هذا الرابط.",
+          "example": [
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "Peugeot 208 بنزين",
+            "https://exemple.fr/ar/garage/requests/a1b2"
+          ]
+        },
+        "pt_PT": {
+          "body": "Lembrete: marcação para {{1}} para o veículo {{2}}. Detalhes do pedido: {{3}}. Em caso de impedimento, avise o cliente a partir desta ligação.",
+          "example": [
+            "terça-feira, 16 de março, às 9:00",
+            "Peugeot 208 gasolina",
+            "https://exemple.fr/pt/garage/requests/a1b2"
+          ]
+        }
+      }
+    },
+    {
+      "type": "garage.appointment_cancelled",
+      "name": "garage_appointment_cancelled_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "datetime",
+        "vehicle",
+        "reason"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Le rendez-vous du {{1}} pour le véhicule {{2}} a été annulé par le client. Motif indiqué : {{3}}. Le créneau est de nouveau libre dans votre agenda.",
+          "example": [
+            "mardi 16 mars à 9:00",
+            "Peugeot 208 essence",
+            "réparation faite ailleurs"
+          ]
+        },
+        "en": {
+          "body": "The appointment on {{1}} for the vehicle {{2}} was cancelled by the customer. Reason given: {{3}}. The time slot is available again in your schedule.",
+          "example": [
+            "Tuesday 16 March at 9:00",
+            "Peugeot 208 petrol",
+            "repair done elsewhere"
+          ]
+        },
+        "ar": {
+          "body": "ألغى العميل موعد يوم {{1}} للسيارة {{2}}. السبب المذكور: {{3}}. أصبح هذا الموعد متاحًا من جديد في جدولك.",
+          "example": [
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "Peugeot 208 بنزين",
+            "تم الإصلاح في مكان آخر"
+          ]
+        },
+        "pt_PT": {
+          "body": "A marcação de {{1}} para o veículo {{2}} foi cancelada pelo cliente. Motivo indicado: {{3}}. O horário voltou a ficar livre na sua agenda.",
+          "example": [
+            "terça-feira, 16 de março, às 9:00",
+            "Peugeot 208 gasolina",
+            "reparação feita noutro local"
+          ]
+        }
+      }
+    },
+    {
+      "type": "customer.new_quote",
+      "name": "customer_new_quote_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "garage",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Le garage {{1}} a répondu à votre demande de devis. Prix, disponibilité des pièces et créneaux proposés : {{2}}. Ce lien est personnel, ne le partagez pas.",
+          "example": [
+            "Dupont Automobiles",
+            "https://exemple.fr/fr/request/Xy7k"
+          ]
+        },
+        "en": {
+          "body": "The garage {{1}} has replied to your quote request. Price, parts availability and proposed time slots: {{2}}. This link is personal, do not share it.",
+          "example": [
+            "Dupont Automobiles",
+            "https://exemple.fr/en/request/Xy7k"
+          ]
+        },
+        "ar": {
+          "body": "ردّ المرآب {{1}} على طلب عرض السعر الخاص بك. السعر وتوفّر القطع والمواعيد المقترحة: {{2}}. هذا الرابط شخصي، لا تشاركه.",
+          "example": [
+            "Dupont Automobiles",
+            "https://exemple.fr/ar/request/Xy7k"
+          ]
+        },
+        "pt_PT": {
+          "body": "A oficina {{1}} respondeu ao seu pedido de orçamento. Preço, disponibilidade das peças e horários propostos: {{2}}. Esta ligação é pessoal, não a partilhe.",
+          "example": [
+            "Dupont Automobiles",
+            "https://exemple.fr/pt/request/Xy7k"
+          ]
+        }
+      }
+    },
+    {
+      "type": "customer.appointment_confirmed",
+      "name": "customer_appointment_confirmed_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "garage",
+        "datetime",
+        "address",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Votre rendez-vous chez {{1}} est confirmé le {{2}}, à l'adresse {{3}}. Détails ou annulation : {{4}}. Ce lien est personnel, ne le partagez pas.",
+          "example": [
+            "Dupont Automobiles",
+            "mardi 16 mars à 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/fr/request/Xy7k"
+          ]
+        },
+        "en": {
+          "body": "Your appointment at {{1}} is confirmed on {{2}}, at {{3}}. Details or cancellation: {{4}}. This link is personal, do not share it.",
+          "example": [
+            "Dupont Automobiles",
+            "Tuesday 16 March at 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/en/request/Xy7k"
+          ]
+        },
+        "ar": {
+          "body": "تم تأكيد موعدك لدى {{1}} يوم {{2}}، في العنوان {{3}}. التفاصيل أو الإلغاء: {{4}}. هذا الرابط شخصي، لا تشاركه.",
+          "example": [
+            "Dupont Automobiles",
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/ar/request/Xy7k"
+          ]
+        },
+        "pt_PT": {
+          "body": "A sua marcação na oficina {{1}} está confirmada para {{2}}, na morada {{3}}. Detalhes ou cancelamento: {{4}}. Esta ligação é pessoal, não a partilhe.",
+          "example": [
+            "Dupont Automobiles",
+            "terça-feira, 16 de março, às 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/pt/request/Xy7k"
+          ]
+        }
+      }
+    },
+    {
+      "type": "customer.appointment_reminder",
+      "name": "customer_appointment_reminder_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "garage",
+        "datetime",
+        "address",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Rappel : votre rendez-vous chez {{1}} a lieu le {{2}}, à l'adresse {{3}}. Détails ou annulation : {{4}}. Ce lien est personnel, ne le partagez pas.",
+          "example": [
+            "Dupont Automobiles",
+            "mardi 16 mars à 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/fr/request/Xy7k"
+          ]
+        },
+        "en": {
+          "body": "Reminder: your appointment at {{1}} is on {{2}}, at {{3}}. Details or cancellation: {{4}}. This link is personal, do not share it.",
+          "example": [
+            "Dupont Automobiles",
+            "Tuesday 16 March at 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/en/request/Xy7k"
+          ]
+        },
+        "ar": {
+          "body": "تذكير: موعدك لدى {{1}} يوم {{2}}، في العنوان {{3}}. التفاصيل أو الإلغاء: {{4}}. هذا الرابط شخصي، لا تشاركه.",
+          "example": [
+            "Dupont Automobiles",
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/ar/request/Xy7k"
+          ]
+        },
+        "pt_PT": {
+          "body": "Lembrete: a sua marcação na {{1}} é em {{2}}, na morada {{3}}. Detalhes ou cancelamento: {{4}}. Esta ligação é pessoal, não a partilhe.",
+          "example": [
+            "Dupont Automobiles",
+            "terça-feira, 16 de março, às 9:00",
+            "12 rue Plantagenêt, 49100 Angers",
+            "https://exemple.fr/pt/request/Xy7k"
+          ]
+        }
+      }
+    },
+    {
+      "type": "customer.appointment_cancelled",
+      "name": "customer_appointment_cancelled_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "garage",
+        "datetime",
+        "reason",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Votre rendez-vous chez {{1}} du {{2}} a été annulé par le garage. Motif indiqué : {{3}}. Votre demande reste consultable ici : {{4}}. Ce lien est personnel.",
+          "example": [
+            "Dupont Automobiles",
+            "mardi 16 mars à 9:00",
+            "pièce non livrée",
+            "https://exemple.fr/fr/request/Xy7k"
+          ]
+        },
+        "en": {
+          "body": "Your appointment at {{1}} on {{2}} was cancelled by the garage. Reason given: {{3}}. Your request is still available here: {{4}}. This link is personal.",
+          "example": [
+            "Dupont Automobiles",
+            "Tuesday 16 March at 9:00",
+            "part not delivered",
+            "https://exemple.fr/en/request/Xy7k"
+          ]
+        },
+        "ar": {
+          "body": "ألغى المرآب موعدك لدى {{1}} يوم {{2}}. السبب المذكور: {{3}}. يمكنك الاطلاع على طلبك هنا: {{4}}. هذا الرابط شخصي.",
+          "example": [
+            "Dupont Automobiles",
+            "الثلاثاء 16 مارس الساعة 9:00",
+            "لم يتم تسليم القطعة",
+            "https://exemple.fr/ar/request/Xy7k"
+          ]
+        },
+        "pt_PT": {
+          "body": "A sua marcação na oficina {{1}} de {{2}} foi cancelada pela oficina. Motivo indicado: {{3}}. O seu pedido continua disponível aqui: {{4}}. Esta ligação é pessoal.",
+          "example": [
+            "Dupont Automobiles",
+            "terça-feira, 16 de março, às 9:00",
+            "peça não entregue",
+            "https://exemple.fr/pt/request/Xy7k"
+          ]
+        }
+      }
+    },
+    {
+      "type": "customer.request_expired",
+      "name": "customer_request_expired_v1",
+      "category": "UTILITY",
+      "parameters": [
+        "vehicle",
+        "link"
+      ],
+      "languages": {
+        "fr": {
+          "body": "Votre demande de devis pour le véhicule {{1}} a expiré sans réponse des garages contactés. Vous pouvez la consulter ici : {{2}}. Ce lien est personnel.",
+          "example": [
+            "Renault Clio IV diesel",
+            "https://exemple.fr/fr/request/Xy7k"
+          ]
+        },
+        "en": {
+          "body": "Your quote request for the vehicle {{1}} has expired without a reply from the garages contacted. You can view it here: {{2}}. This link is personal.",
+          "example": [
+            "Renault Clio IV diesel",
+            "https://exemple.fr/en/request/Xy7k"
+          ]
+        },
+        "ar": {
+          "body": "انتهت صلاحية طلب عرض السعر الخاص بسيارتك {{1}} دون رد من المرائب التي تم التواصل معها. يمكنك الاطلاع عليه هنا: {{2}}. هذا الرابط شخصي.",
+          "example": [
+            "Renault Clio IV diesel",
+            "https://exemple.fr/ar/request/Xy7k"
+          ]
+        },
+        "pt_PT": {
+          "body": "O seu pedido de orçamento para o veículo {{1}} expirou sem resposta das oficinas contactadas. Pode consultá-lo aqui: {{2}}. Esta ligação é pessoal.",
+          "example": [
+            "Renault Clio IV diesel",
+            "https://exemple.fr/pt/request/Xy7k"
+          ]
+        }
+      }
+    }
+  ]
+}
