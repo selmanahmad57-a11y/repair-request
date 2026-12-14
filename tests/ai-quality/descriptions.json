@@ -1,0 +1,1906 @@
+{
+  "version": 1,
+  "description": "Jeu de test de qualité de l'analyse IA des descriptions libres (S13). Préparé en décembre 2026, non exécuté.",
+  "cases": [
+    {
+      "id": "fr-01",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "Quand je freine ça grince très fort a l'avant, surtout le matin",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:brake_noise",
+          "item:brake_pads_front"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "fr-02",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "le voyant moteur orange c'est allumé hier sur l'autoroute et la voiture tire moins",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:engine_warning_light",
+          "symptom:loss_of_power",
+          "symptom:limp_mode"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-03",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "fumé noire a l'accélération et elle broute un peu",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:black_smoke",
+          "symptom:jerking_acceleration",
+          "symptom:injector_fault"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-04",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "van"
+      },
+      "text": "Mon utilitaire ne démarre plus le matin quand il fait froid, le voyant préchauffage clignote",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:hard_cold_start",
+          "symptom:glow_plug_light"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-05",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "la clim fait que du vent chaud depuis cet été",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:ac_not_cold"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "fr-06",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "bruit de claquement quand je braque a fond pour me garer",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:clicking_when_turning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-07",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "la voiture part a droite quand je lâche le volant",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:pulls_to_side"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-08",
+      "language": "fr",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "l'autonomie a beaucoup baissé, je fais 180 km au lieu de 300",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:reduced_range",
+          "symptom:battery_capacity_loss"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "fr-09",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "voyant FAP allumé, je roule surtout en ville",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:dpf_warning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-10",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "sifflement du turbo et plus de puissance en montée",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:turbo_whistle",
+          "symptom:turbo_no_boost",
+          "symptom:loss_of_power"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-11",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "la pedale d'embrayage reste au plancher",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:clutch_pedal_floor"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "fr-12",
+      "language": "fr",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "Boite auto qui donne des à-coups en passant les vitesses",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:automatic_gearbox_jerks"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-13",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "pare brise fissuré suite a un gravillon, la fissure grandit",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:windscreen_crack",
+          "item:windscreen"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-14",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "On m'a rayé la portière et le pare-choc arrière est enfoncé",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:scratch_or_dent",
+          "symptom:bumper_damaged"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "fr-15",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "odeur d'essence dans l'habitacle depuis le plein",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:fuel_smell"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "fr-16",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "le moteur chauffe, l'aiguille monte dans le rouge dans les bouchons",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:engine_overheating"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "fr-17",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "pneu crevé, j'ai mis la galette",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:flat_tyre",
+          "item:tyre_puncture"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-18",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "vidange a faire et révision des 60 000",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:service_due",
+          "item:oil_change"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "fr-19",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "Bonjour, ma voiture fait un bruit bizarre",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "fr",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "fr-20",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "ça marche pas bien depuis quelque temps, je sais pas trop quoi",
+      "tags": [
+        "vague",
+        "typo"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "fr",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "fr-21",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "il y a un probleme",
+      "tags": [
+        "vague",
+        "typo"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "fr",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "fr-22",
+      "language": "fr",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "voyant rouge triangle qui s'allume parfois, rien d'autre",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:engine_warning_light",
+          "symptom:ev_system_warning"
+        ]
+      }
+    },
+    {
+      "id": "fr-23",
+      "language": "fr",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "vibrations dans le volant a partir de 110 km/h",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:steering_vibration"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-24",
+      "language": "fr",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "la voiture ne charge plus sur la borne, ça s'arrête au bout de 2 minutes",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:charging_fails"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "fr-25",
+      "language": "fr",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "la batterie se décharge si je roule pas pendant 3 jours",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "fr",
+        "anyOfKeys": [
+          "symptom:battery_drains"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-01",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "Squeeling noise from the front brakes when I stop",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:brake_noise",
+          "item:brake_pads_front"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-02",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "engine light came on and car went into limp mode on the motorway",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:engine_warning_light",
+          "symptom:limp_mode"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-03",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "AC blows warm air only",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:ac_not_cold"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-04",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "van"
+      },
+      "text": "van wont start in the morning, glow plug light flashing",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:hard_cold_start",
+          "symptom:glow_plug_light",
+          "symptom:no_start"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-05",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "brake pedal feels spongy and goes almost to the floor",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:soft_brake_pedal",
+          "item:brake_fluid"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-06",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "lots of black smoke when accelerating hard",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:black_smoke"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-07",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "clicking noise when turning on full lock",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:clicking_when_turning",
+          "item:driveshaft"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-08",
+      "language": "en",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "range dropped a lot this winter, heater barely warm",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:reduced_range",
+          "symptom:weak_heating_ev"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-09",
+      "language": "en",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "automatic gearbox slips and revs climb without speeding up",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:automatic_gearbox_slipping"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-10",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "turbo whistles loudly and no power above 2000 rpm",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:turbo_whistle",
+          "symptom:turbo_no_boost"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-11",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "crack in the windscreen right in front of the driver",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:windscreen_crack",
+          "item:windscreen"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-12",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "someone reversed into me, rear bumper is cracked and hanging",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:bumper_damaged",
+          "item:bumper"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-13",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "car pulls to the left when braking",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:pulls_when_braking"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-14",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "exhaust sounds really loud like a tractor",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:loud_exhaust"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-15",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "need a full service before a long trip next month",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:before_long_trip",
+          "symptom:service_due"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-16",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "tyre has a bulge on the side wall",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:tyre_bulge"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-17",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "injector problem i think, rough idle and diesel smell",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:injector_fault",
+          "symptom:rough_idle",
+          "symptom:fuel_smell"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-18",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "its making a weird sound",
+      "tags": [
+        "vague",
+        "typo"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "en",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "en-19",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "something is wrong with my car please help",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "en",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "en-20",
+      "language": "en",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "just not driving right lately",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "en",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "en-21",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "steering is very heavy at low speed",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:heavy_steering"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-22",
+      "language": "en",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "car shows not ready and wont move",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:ev_not_ready"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "en-23",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "passenger window stuck half open",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:window_stuck"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "en-24",
+      "language": "en",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "adblue warning says 500 miles until no start",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:adblue_warning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "en-25",
+      "language": "en",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "coolant keeps dropping but no visible leak",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "en",
+        "anyOfKeys": [
+          "symptom:coolant_loss"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-01",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "عند الفرملة يوجد صوت صرير قوي من الأمام",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:brake_noise",
+          "item:brake_pads_front"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "ar-02",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "ضوء المحرك اشتعل والسيارة ضعيفة في الطلعات",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:engine_warning_light",
+          "symptom:loss_of_power"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-03",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "المكيف يطلع هوا حار مش بارد",
+      "tags": [
+        "typo",
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:ac_not_cold"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "ar-04",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "السيارة ما تشتغل الصبح في البرد",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:hard_cold_start",
+          "symptom:no_start"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-05",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "دخان اسود كثير عند الضغط على البنزين",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:black_smoke"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-06",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "صوت طقطقة لما ألف الدركسيون للآخر",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:clicking_when_turning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-07",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "السيارة تسحب لليمين",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:pulls_to_side"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-08",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "حرارة المحرك ترتفع للأحمر في الزحمة",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:engine_overheating"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "ar-09",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "دواسة الفرامل نازلة لتحت وطرية",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:soft_brake_pedal"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "ar-10",
+      "language": "ar",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "السيارة الكهربائية ما تشحن من الشاحن العام",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:charging_fails"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-11",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "صفير من التيربو وما فيه قوة",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:turbo_whistle",
+          "symptom:turbo_no_boost"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-12",
+      "language": "ar",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "القير الأوتوماتيك يرفس عند تغيير السرعات",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:automatic_gearbox_jerks"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-13",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "الزجاج الأمامي فيه شرخ من حجر",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:windscreen_crack",
+          "item:windscreen"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-14",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "الصدام الخلفي مكسور بعد حادث بسيط وفيه خدوش",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:bumper_damaged",
+          "symptom:scratch_or_dent"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "ar-15",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "ضوء فلتر الجسيمات شغال",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:dpf_warning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-16",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "الإطار مثقوب",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:flat_tyre",
+          "item:tyre_puncture"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-17",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "أحتاج تغيير زيت وصيانة دورية",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:service_due",
+          "item:oil_change"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "ar-18",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "فيه ريحة بنزين داخل السيارة",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:fuel_smell"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "ar-19",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "السيارة فيها مشكلة",
+      "tags": [
+        "vague",
+        "dialect"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "ar",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "ar-20",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "صوت غريب",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "ar",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "ar-21",
+      "language": "ar",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "مو طبيعية السيارة هالأيام",
+      "tags": [
+        "vague",
+        "dialect"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "ar",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "ar-22",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "sayara fiha sot ghrib mn l9odam mlli kanfrani",
+      "tags": [
+        "arabizi",
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:brake_noise"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "ar-23",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "البطارية تفضى إذا تركت السيارة يومين",
+      "tags": [
+        "dialect"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:battery_drains"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "ar-24",
+      "language": "ar",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "اهتزاز في المقود على سرعة 100",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:steering_vibration"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "ar-25",
+      "language": "ar",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "تسريب زيت تحت السيارة",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "ar",
+        "anyOfKeys": [
+          "symptom:oil_under_car"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-01",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "Os travões chiam muito quando paro",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:brake_noise",
+          "item:brake_pads_front"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "pt-02",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "acendeu a luz do motor e o carro perdeu força",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:engine_warning_light",
+          "symptom:loss_of_power"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-03",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "o ar condicionado so deita ar quente",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:ac_not_cold"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "pt-04",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "van"
+      },
+      "text": "a carrinha nao pega de manha com o frio",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:hard_cold_start",
+          "symptom:no_start"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-05",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "fumo preto ao acelerar",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:black_smoke"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-06",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "barulho de estalido quando viro o volante todo",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:clicking_when_turning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-07",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "o carro puxa para a direita",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:pulls_to_side"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-08",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "o motor aquece demais no transito",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:engine_overheating"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "pt-09",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "o pedal do travão está mole e vai ao fundo",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:soft_brake_pedal"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "pt-10",
+      "language": "pt",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "o carro eletrico não carrega no posto",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:charging_fails"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-11",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "o turbo assobia e o carro não tem força",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:turbo_whistle",
+          "symptom:turbo_no_boost"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-12",
+      "language": "pt",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "a caixa automatica dá solavancos nas mudanças",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:automatic_gearbox_jerks"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-13",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "para-brisas rachado por uma pedra",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:windscreen_crack",
+          "item:windscreen"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-14",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "bati com o para-choques traseiro e ficou riscado e amolgado",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:bumper_damaged",
+          "symptom:scratch_or_dent"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "pt-15",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "luz do filtro de particulas acesa",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:dpf_warning"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-16",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "pneu furado",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:flat_tyre",
+          "item:tyre_puncture"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-17",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "preciso de mudar o oleo e fazer revisão",
+      "tags": [
+        "typo"
+      ],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:service_due",
+          "item:oil_change"
+        ],
+        "urgency": "low"
+      }
+    },
+    {
+      "id": "pt-18",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "cheiro a gasolina dentro do carro",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:fuel_smell"
+        ],
+        "urgency": "high"
+      }
+    },
+    {
+      "id": "pt-19",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "meu carro está fazendo um barulho estranho",
+      "tags": [
+        "vague",
+        "pt-BR"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "pt",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "pt-20",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "o carro não anda bem",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "pt",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "pt-21",
+      "language": "pt",
+      "vehicle": {
+        "energy": "hybrid",
+        "vehicleType": "car"
+      },
+      "text": "tem alguma coisa errada",
+      "tags": [
+        "vague"
+      ],
+      "expected": {
+        "status": "to_clarify",
+        "detectedLanguage": "pt",
+        "anyOfKeys": []
+      }
+    },
+    {
+      "id": "pt-22",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "a embraiagem patina nas subidas",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:clutch_slipping"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-23",
+      "language": "pt",
+      "vehicle": {
+        "energy": "diesel",
+        "vehicleType": "car"
+      },
+      "text": "os injetores estão a falhar, o motor treme ao ralenti",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:injector_fault",
+          "symptom:rough_idle"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-24",
+      "language": "pt",
+      "vehicle": {
+        "energy": "petrol",
+        "vehicleType": "car"
+      },
+      "text": "o vidro da janela do passageiro partiu-se",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:broken_window",
+          "item:side_window"
+        ],
+        "urgency": "medium"
+      }
+    },
+    {
+      "id": "pt-25",
+      "language": "pt",
+      "vehicle": {
+        "energy": "electric",
+        "vehicleType": "car"
+      },
+      "text": "a autonomia baixou muito no inverno",
+      "tags": [],
+      "expected": {
+        "status": "analyzed",
+        "detectedLanguage": "pt",
+        "anyOfKeys": [
+          "symptom:reduced_range"
+        ],
+        "urgency": "low"
+      }
+    }
+  ]
+}
