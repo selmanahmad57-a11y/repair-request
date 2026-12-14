@@ -3,6 +3,7 @@ import { queryText, toGeoPoint } from "@/lib/geocoding/adapters/fr-geoplateforme
 import { timeDate, weekdayDate } from "@/lib/garages/format";
 import { hoursFieldName, normalizeTime, parseProfileForm, type FormFields, type ProfileOptions } from "@/lib/garages/profile";
 import { ENERGIES } from "@/lib/vehicles/selection";
+import { missingProfileParts } from "@/lib/garages/completeness";
 import { garageSlugBase, slugify } from "@/lib/garages/slug";
 
 describe("adresse de la page publique", () => {
@@ -54,8 +55,8 @@ const options: ProfileOptions = {
   makeIds: new Set([3, 4]),
   certifications: ["electrical_qualification", "refrigerant_handling"],
 };
-/** Cases obligatoires (au moins une énergie, un type de véhicule). */
-const accepted = { energies: ["diesel"], vehicleTypes: ["car"] };
+/** Champs obligatoires (type de garage, au moins une énergie, un type de véhicule). */
+const accepted = { kind: "general", energies: ["diesel"], vehicleTypes: ["car"] };
 const capabilities = {
   kind: "general",
   specialties: [],
@@ -140,17 +141,24 @@ describe("profil du garage : lecture du formulaire", () => {
     });
     const general = parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "general", specialties: ["injection"] }), options);
     expect(general.ok && general.value).toMatchObject({ kind: "general", specialties: [] });
-    const unknownKind = parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "admin" }), options);
-    expect(unknownKind.ok && unknownKind.value.kind).toBe("general");
+    // Type obligatoire, sans valeur par défaut.
+    expect(parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "admin" }), options)).toEqual({
+      ok: false,
+      errors: { kind: "required" },
+    });
+    expect(parseProfileForm(fields({ radiusKm: "20", energies: ["diesel"], vehicleTypes: ["car"] }), options)).toEqual({
+      ok: false,
+      errors: { kind: "required" },
+    });
   });
 
   it("énergies et types de véhicules : au moins un de chaque, valeurs proposées uniquement", () => {
-    expect(parseProfileForm(fields({ radiusKm: "20", energies: ["coal"], vehicleTypes: ["four_by_four"] }), options)).toEqual({
+    expect(parseProfileForm(fields({ radiusKm: "20", kind: "general", energies: ["coal"], vehicleTypes: ["four_by_four"] }), options)).toEqual({
       ok: false,
       errors: { energies: "required", vehicleTypes: "required" },
     });
     const result = parseProfileForm(
-      fields({ radiusKm: "20", energies: ["electric", "petrol"], vehicleTypes: ["van", "car"] }),
+      fields({ radiusKm: "20", kind: "general", energies: ["electric", "petrol"], vehicleTypes: ["van", "car"] }),
       options,
     );
     expect(result.ok && result.value).toMatchObject({ acceptedEnergies: ["petrol", "electric"], acceptedVehicleTypes: ["car", "van"] });
@@ -219,5 +227,29 @@ describe("géocodage (Géoplateforme / Base Adresse Nationale)", () => {
       "12 RUE DES ESSAIS 49000 ANGERS",
     );
     expect(queryText({ address: "3 rue des Essais", postalCode: "49000", city: "Angers" })).toBe("3 rue des Essais 49000 Angers");
+  });
+});
+
+describe("profil complet (F4, F8)", () => {
+  const complete = { kind: "general", acceptedEnergies: ["diesel"], acceptedVehicleTypes: ["car"], hoursCount: 1 };
+
+  it("complet : type choisi, au moins une énergie, un type de véhicule et une plage d'horaires", () => {
+    expect(missingProfileParts(complete)).toEqual([]);
+  });
+
+  it("garage existant sans profil enregistré : tout manque (il n'accepte plus « tout »)", () => {
+    expect(missingProfileParts({ kind: null, acceptedEnergies: null, acceptedVehicleTypes: null, hoursCount: 0 })).toEqual([
+      "kind",
+      "energies",
+      "vehicleTypes",
+      "hours",
+    ]);
+  });
+
+  it("indique chaque partie manquante", () => {
+    expect(missingProfileParts({ ...complete, kind: null })).toEqual(["kind"]);
+    expect(missingProfileParts({ ...complete, acceptedEnergies: [] })).toEqual(["energies"]);
+    expect(missingProfileParts({ ...complete, acceptedVehicleTypes: null })).toEqual(["vehicleTypes"]);
+    expect(missingProfileParts({ ...complete, hoursCount: 0 })).toEqual(["hours"]);
   });
 });

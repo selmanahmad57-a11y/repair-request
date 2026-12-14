@@ -334,7 +334,17 @@
       "publicTitle": "Votre page publique",
       "publicText": "Gratuite. Partagez-la avec vos clients : ils pourront vous demander un devis directement.",
       "viewPublic": "Voir ma page publique",
-      "publicPending": "Votre page publique sera visible dès que votre inscription aura été validée par notre équipe."
+      "publicPending": "Votre page publique sera visible dès que votre inscription aura été validée par notre équipe.",
+      "incomplete": "Complétez votre profil pour recevoir des demandes",
+      "incompleteIntro": "Tant que votre profil est incomplet, votre garage n'est proposé à aucun automobiliste et votre page publique n'est pas visible. Il manque :",
+      "missing": {
+        "kind": "le type de garage (généraliste ou spécialiste)",
+        "energies": "les énergies acceptées",
+        "vehicleTypes": "les types de véhicules acceptés",
+        "hours": "les horaires d'ouverture"
+      },
+      "completeProfile": "Compléter mon profil",
+      "publicIncomplete": "Votre page publique sera visible dès que votre profil sera complet."
     },
     "profile": {
       "back": "Retour à mon espace",
@@ -410,6 +420,9 @@
         },
         "vehicleTypes": {
           "required": "Cochez au moins un type de véhicule."
+        },
+        "kind": {
+          "required": "Choisissez le type de garage : généraliste ou spécialiste."
         }
       }
     }

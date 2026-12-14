@@ -334,7 +334,17 @@
       "publicTitle": "Your public page",
       "publicText": "Free. Share it with your customers: they can request a quote from you directly.",
       "viewPublic": "View my public page",
-      "publicPending": "Your public page will be visible as soon as our team has approved your registration."
+      "publicPending": "Your public page will be visible as soon as our team has approved your registration.",
+      "incomplete": "Complete your profile to receive requests",
+      "incompleteIntro": "Until your profile is complete, your garage is not suggested to any driver and your public page is not visible. Missing:",
+      "missing": {
+        "kind": "the type of garage (general repairs or specialist)",
+        "energies": "the fuel types accepted",
+        "vehicleTypes": "the vehicle types accepted",
+        "hours": "opening hours"
+      },
+      "completeProfile": "Complete my profile",
+      "publicIncomplete": "Your public page will be visible as soon as your profile is complete."
     },
     "profile": {
       "back": "Back to my area",
@@ -410,6 +420,9 @@
         },
         "vehicleTypes": {
           "required": "Tick at least one vehicle type."
+        },
+        "kind": {
+          "required": "Choose the type of garage: general repairs or specialist."
         }
       }
     }

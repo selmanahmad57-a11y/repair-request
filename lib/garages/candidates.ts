@@ -3,6 +3,7 @@ import type { Catalog } from "@/lib/catalog/applicability";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db/client";
+import { visibleToCustomers } from "@/lib/garages/visibility";
 import { garageBrands, garageLanguages, garages, garageServices, repairItems } from "@/lib/db/schema";
 import { distanceKm, type Point } from "./distance";
 import { matchGarages, type CatalogRefs, type GarageCapabilities, type GarageMatch, type MatchRequest } from "./matching";
@@ -59,7 +60,7 @@ export async function findGarageCandidates(
       radiusKm: garages.radiusKm,
     })
     .from(garages)
-    .where(and(eq(garages.countryCode, request.countryCode), eq(garages.status, "validated")));
+    .where(and(eq(garages.countryCode, request.countryCode), visibleToCustomers()));
 
   const position = request.position ?? null;
   type Located = (typeof rows)[number] & { distance: number | null };

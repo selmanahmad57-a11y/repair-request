@@ -92,6 +92,13 @@
       "when": 1797264715879,
       "tag": "0012_garage_capabilities",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797268550024,
+      "tag": "0013_garage_profile_required",
+      "breakpoints": true
     }
   ]
 }

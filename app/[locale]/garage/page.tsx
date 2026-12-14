@@ -5,22 +5,43 @@ import { SharePanel } from "@/components/garage/SharePanel";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { requireGarage } from "@/lib/garages/auth";
+import { missingProfileParts } from "@/lib/garages/completeness";
+import { getGarageProfile } from "@/lib/garages/profile-repository";
 import { getGarage } from "@/lib/garages/repository";
 import { publicGarageUrl, qrCodeDataUrl } from "@/lib/garages/share";
 
-/** F8 — espace garage : statut, profil, localisation de l'adresse, page publique (lien et QR code). */
+/** F8 — espace garage : profil à compléter (ce qui manque), statut, profil, localisation de l'adresse, page publique (lien et QR code). */
 export default async function GarageDashboardPage({ params }: PageProps<"/[locale]/garage">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
-  const garage = await getGarage(await requireGarage(locale));
+  const garageId = await requireGarage(locale);
+  const [garage, profile] = await Promise.all([getGarage(garageId), getGarageProfile(garageId)]);
   if (!garage) notFound();
+  // Profil incomplet : jamais proposé aux automobilistes, page publique masquée (lib/garages/completeness.ts).
+  const missing = missingProfileParts({ ...profile, hoursCount: profile.hours.length });
   const t = await getTranslations("Garage");
   const status = garage.status === "validated" ? "validated" : "pending_review";
-  // Seuls les garages validés ont une page publique visible.
-  const publicUrl = garage.status === "validated" ? publicGarageUrl(garage.slug) : null;
+  // Page publique visible pour un garage validé au profil complet.
+  const publicUrl = garage.status === "validated" && missing.length === 0 ? publicGarageUrl(garage.slug) : null;
   return (
     <>
       <h1>{garage.name}</h1>
+      {missing.length > 0 && (
+        <section className="notice" aria-labelledby="incomplete-title" data-testid="profile-incomplete">
+          <h2 id="incomplete-title">{t("dashboard.incomplete")}</h2>
+          <p>{t("dashboard.incompleteIntro")}</p>
+          <ul data-testid="profile-missing">
+            {missing.map((part) => (
+              <li key={part}>{t(`dashboard.missing.${part}`)}</li>
+            ))}
+          </ul>
+          <p>
+            <Link href="/garage/profile" className="button">
+              {t("dashboard.completeProfile")}
+            </Link>
+          </p>
+        </section>
+      )}
       <p dir="auto">{t("dashboard.siret", { siret: garage.registryId })}</p>
       <p>{t("dashboard.address", { address: garage.address })}</p>
       <section aria-labelledby="status-title">
@@ -65,7 +86,9 @@ export default async function GarageDashboardPage({ params }: PageProps<"/[local
             />
           </>
         ) : (
-          <p data-testid="public-page-pending">{t("dashboard.publicPending")}</p>
+          <p data-testid="public-page-pending">
+            {garage.status === "validated" ? t("dashboard.publicIncomplete") : t("dashboard.publicPending")}
+          </p>
         )}
       </section>
       <form action={logoutGarageAction}>

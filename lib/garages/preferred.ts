@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { getDb } from "@/lib/db/client";
+import { visibleToCustomers } from "@/lib/garages/visibility";
 import { garages } from "@/lib/db/schema";
 
 /**
@@ -24,7 +25,7 @@ export async function preferredGarage(): Promise<{ id: number; name: string; slu
   const [row] = await getDb()
     .select({ id: garages.id, name: garages.name, slug: garages.slug })
     .from(garages)
-    .where(and(eq(garages.slug, slug), eq(garages.status, "validated")))
+    .where(and(eq(garages.slug, slug), visibleToCustomers()))
     .limit(1);
   return row ?? null;
 }
