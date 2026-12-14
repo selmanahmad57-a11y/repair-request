@@ -9,6 +9,10 @@ import { QuoteForm } from "@/components/garage/QuoteForm";
 import { GarageSheet } from "@/components/request/GarageSheet";
 import { QuoteDetails } from "@/components/quotes/QuoteDetails";
 import { requireGarage } from "@/lib/garages/auth";
+import { CancelForm } from "@/components/appointments/CancelForm";
+import { cancelByGarageAction } from "@/app/[locale]/garage/requests/appointment-actions";
+import { canCancel } from "@/lib/appointments/appointment";
+import { garageAppointment } from "@/lib/appointments/repository";
 import { slotBounds } from "@/lib/quotes/quote";
 import { quoteContext } from "@/lib/quotes/service";
 import { getReceivedRequest } from "@/lib/garages/received-requests";
@@ -28,7 +32,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
  */
 export default async function ReceivedRequestPage({ params, searchParams }: PageProps<"/[locale]/garage/requests/[id]">) {
   const { locale, id } = await params;
-  const { answered, declined } = await searchParams;
+  const { answered, declined, cancel, cancelled } = await searchParams;
+  const cancelError = cancel === "reasonRequired" || cancel === "closed" ? cancel : null;
   setRequestLocale(locale as Locale);
   const garageId = await requireGarage(locale);
   if (!UUID.test(id)) notFound();
@@ -44,6 +49,7 @@ export default async function ReceivedRequestPage({ params, searchParams }: Page
     getFormatter(),
     quoteContext(id, garageId),
   ]);
+  const [ta, appointment] = await Promise.all([getTranslations("Appointments"), garageAppointment(garageId, id)]);
   if (!context) notFound();
   const open =
     recipient.status === "sent" && (request.status === "sent" || request.status === "answered") && request.expiresAt !== null && request.expiresAt > new Date();
@@ -112,6 +118,36 @@ export default async function ReceivedRequestPage({ params, searchParams }: Page
           </>
         )}
       </dl>
+      {cancelled === "1" && (
+        <p className="notice" role="status" data-testid="appointment-cancelled-notice">
+          {ta("cancelledNotice")}
+        </p>
+      )}
+      {appointment && context && (
+        <section aria-labelledby="appointment-title" className="summary" data-testid="garage-appointment" data-status={appointment.status}>
+          <h2 id="appointment-title">{ta("garageTitle")}</h2>
+          <p data-testid="garage-appointment-date">
+            {ta("garageWhen", {
+              date: format.dateTime(appointment.startsAt, { dateStyle: "full", timeStyle: "short", timeZone: context.country.timezone }),
+            })}
+          </p>
+          {appointment.status === "cancelled" ? (
+            <p data-testid="garage-appointment-cancelled">
+              {appointment.cancelledBy === "garage"
+                ? ta("cancelledByGarage", { reason: appointment.cancelReason ? ta(`cancelReasons.${appointment.cancelReason}`) : "" })
+                : ta("cancelledByCustomer", { reason: appointment.cancelReason ? ta(`cancelReasons.${appointment.cancelReason}`) : "" })}
+            </p>
+          ) : (
+            canCancel(appointment.startsAt, new Date()) && (
+              <>
+                <h3>{ta("cancelTitle")}</h3>
+                <p className="field__hint">{ta("garageCancelHint")}</p>
+                <CancelForm action={cancelByGarageAction} hidden={{ requestId: id }} party="garage" error={cancelError} />
+              </>
+            )
+          )}
+        </section>
+      )}
       {description && (
         <section aria-labelledby="sheet-title">
           <h2 id="sheet-title">{t("description")}</h2>

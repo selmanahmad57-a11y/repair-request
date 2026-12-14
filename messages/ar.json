@@ -584,6 +584,21 @@
         "subject": "طلب عرض سعر جديد: {vehicle}",
         "email": "مرحبًا،\n\nوصلك طلب عرض سعر جديد.\n\nالسيارة: {vehicle}\nالأعمال المطلوبة: {repair}\n\nاطّلع عليه وأجب من هنا: {link}\n\nينتهي الطلب تلقائيًا إذا لم يتم الرد عليه.",
         "sms": "طلب عرض سعر جديد ({vehicle}): {repair}. أجب من هنا: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "تم تأكيد الموعد في {datetime}",
+        "email": "مرحبًا،\n\nاختار العميل عرضك: تم تأكيد الموعد في {datetime} للسيارة {vehicle}.\n\nتفاصيل الطلب: {link}\n\nفي حال تعذّر الحضور، ألغِ الموعد من هذا الرابط لإبلاغ العميل.",
+        "sms": "تم تأكيد الموعد في {datetime} ({vehicle}). التفاصيل: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "تذكير: موعد في {datetime}",
+        "email": "مرحبًا،\n\nتذكير: موعد في {datetime} للسيارة {vehicle}.\n\nتفاصيل الطلب: {link}",
+        "sms": "تذكير: موعد في {datetime} ({vehicle}). التفاصيل: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "أُلغي موعد {datetime}",
+        "email": "مرحبًا،\n\nألغى العميل موعد {datetime} للسيارة {vehicle}.\nالسبب المذكور: {reason}.\n\nأصبح الموعد متاحًا من جديد.",
+        "sms": "ألغى العميل موعد {datetime} ({vehicle}). السبب: {reason}."
       }
     },
     "customer": {
@@ -601,6 +616,21 @@
         "subject": "عرض سعر جديد من ورشة {garage}",
         "email": "مرحبًا،\n\nردّت ورشة {garage} على طلب عرض السعر الخاص بك: سعر نهائي، وتوفر القطع، والمواعيد المقترحة.\n\nاطّلع على الرد من هنا (رابط شخصي، لا تشاركه): {link}",
         "sms": "ردّت ورشة {garage} على طلب عرض السعر. السعر والمواعيد: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "تم تأكيد موعدك لدى {garage}",
+        "email": "مرحبًا،\n\nتم تأكيد موعدك لدى {garage} في {datetime}.\nالعنوان: {address}\n\nالتفاصيل أو الإلغاء (رابط شخصي، لا تشاركه): {link}",
+        "sms": "تم تأكيد موعدك لدى {garage} في {datetime}، {address}. التفاصيل أو الإلغاء: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "تذكير: موعدك لدى {garage}",
+        "email": "مرحبًا،\n\nتذكير: موعدك لدى {garage} في {datetime}.\nالعنوان: {address}\n\nالتفاصيل أو الإلغاء (رابط شخصي، لا تشاركه): {link}",
+        "sms": "تذكير: موعدك لدى {garage} في {datetime}، {address}. التفاصيل: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "ألغت {garage} موعدك",
+        "email": "مرحبًا،\n\nألغت ورشة {garage} موعدك في {datetime}.\nالسبب المذكور: {reason}.\n\nلا يزال طلبك مفتوحًا: يمكنك اختيار عرض آخر من هنا (رابط شخصي): {link}",
+        "sms": "ألغت {garage} موعدك في {datetime} ({reason}). اختر عرضًا آخر: {link}"
       }
     }
   },
@@ -846,7 +876,44 @@
     },
     "received": {
       "title": "{count, plural, zero {لا عروض} one {عرض سعر واحد} two {عرضا سعر} few {# عروض أسعار} many {# عرض سعر} other {# عرض سعر}}",
-      "intro": "أسعار نهائية مقترحة من الورش. اختيار العرض والموعد قريبًا."
+      "intro": "أسعار نهائية مقترحة من الورش."
     }
+  },
+  "Appointments": {
+    "title": "موعدك",
+    "garageTitle": "الموعد",
+    "confirmedNotice": "تم تأكيد موعدك. تم إبلاغ الورشة، وستتلقى تذكيرًا قبل الموعد بيوم.",
+    "cancelledNotice": "تم إلغاء الموعد. تم إبلاغ الطرف الآخر.",
+    "garage": "الورشة",
+    "date": "التاريخ والوقت",
+    "address": "العنوان",
+    "cancelTitle": "إلغاء الموعد",
+    "cancelLegend": "سبب الإلغاء",
+    "cancelSubmit": "إلغاء الموعد",
+    "cancelErrors": {
+      "reasonRequired": "اختر سببًا.",
+      "closed": "لم يعد بالإمكان إلغاء هذا الموعد."
+    },
+    "cancelReasons": {
+      "unavailable": "لم أعد متاحًا",
+      "found_elsewhere": "وجدت حلًا آخر",
+      "no_longer_needed": "لم يعد الإصلاح ضروريًا",
+      "parts_issue": "مشكلة في القطع",
+      "other": "سبب آخر"
+    },
+    "historyTitle": "المواعيد الملغاة",
+    "historyItem": "{garage}، {date}: أُلغي {party, select, customer {من قبلك} garage {من قبل الورشة} other {}} ({reason}).",
+    "chooseIntro": "قارن العروض ثم اختر موعدًا: يتم تأكيد الموعد فورًا.",
+    "choiceErrors": {
+      "required": "اختر موعدًا.",
+      "unavailable": "هذا الموعد لم يعد متاحًا: اختر موعدًا آخر."
+    },
+    "withdrawn": "ألغت هذه الورشة الموعد: لم يعد بالإمكان اختيار عرضها.",
+    "chooseLegend": "المواعيد التي تقترحها {garage}",
+    "choose": "اختيار هذا الموعد",
+    "garageWhen": "الموعد في {date}.",
+    "cancelledByGarage": "لقد ألغيت هذا الموعد ({reason}).",
+    "cancelledByCustomer": "ألغى العميل هذا الموعد ({reason}).",
+    "garageCancelHint": "سيتم إبلاغ العميل ويمكنه اختيار ورشة أخرى. تُحتسب عمليات الإلغاء."
   }
 }

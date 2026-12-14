@@ -68,3 +68,21 @@ export async function sendRequest(
   const [row] = await sql().query("select id from requests where access_token_hash = $1", [sha256(token)]);
   return { client, token, email, requestId: row!.id as string };
 }
+
+/** Date locale à Paris dans n jours, au format du champ datetime-local. */
+export function parisDay(days: number, time: string): string {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(
+    new Date(Date.now() + days * 86_400_000), // hardcode-ok: millisecondes par jour
+  );
+  return `${day}T${time}`;
+}
+
+/** Devis du garage connecté : prix, pièces disponibles, créneaux (heure locale de Paris). */
+export async function answerWithQuote(page: Page, requestId: string, price: string, slots: string[]) {
+  await page.goto(`/fr/garage/requests/${requestId}`);
+  await page.locator("#price").fill(price);
+  await page.locator("input[name=parts][value=available]").check();
+  for (const [index, slot] of slots.entries()) await page.locator(`#slot-${index}`).fill(slot);
+  await page.getByTestId("quote-submit").click();
+  await expect(page).toHaveURL(new RegExp(`/fr/garage/requests/${requestId}\\?answered=1$`));
+}

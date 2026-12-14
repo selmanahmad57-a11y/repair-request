@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   char,
@@ -301,6 +302,44 @@ export const quoteSlots = pgTable(
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.quoteId, table.position] })],
+);
+
+export const appointmentStatus = pgEnum("appointment_status", ["confirmed", "cancelled"]);
+export const appointmentParty = pgEnum("appointment_party", ["customer", "garage"]);
+/** F6 — motif d'une annulation (liste fermée, traduite à l'affichage et dans les notifications). */
+export const cancelReason = pgEnum("cancel_reason", ["unavailable", "found_elsewhere", "no_longer_needed", "parts_issue", "other"]);
+
+/**
+ * F6 — rendez-vous : devis et créneau choisis par l'automobiliste. Un seul rendez-vous confirmé par demande (index
+ * partiel) ; un rendez-vous annulé par le garage laisse le client choisir un autre devis. Les annulations sont
+ * comptées par garage (indicateur de fiabilité, non public en V1).
+ */
+export const appointments = pgTable(
+  "appointments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    quoteId: uuid("quote_id")
+      .notNull()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
+    status: appointmentStatus("status").notNull().default("confirmed"),
+    cancelledBy: appointmentParty("cancelled_by"),
+    cancelReason: cancelReason("cancel_reason"),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("appointments_confirmed_request_idx").on(table.requestId).where(sql`status = 'confirmed'`),
+    index("appointments_garage_idx").on(table.garageId, table.status),
+    index("appointments_reminder_idx").on(table.startsAt).where(sql`status = 'confirmed' and reminder_sent_at is null`),
+  ],
 );
 
 export const notificationStatus = pgEnum("notification_status", ["sent", "failed", "skipped"]);

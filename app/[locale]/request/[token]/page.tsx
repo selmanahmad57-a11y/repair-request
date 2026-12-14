@@ -11,6 +11,10 @@ import { isAcceptableToken } from "@/lib/requests/token";
 import { QuoteDetails } from "@/components/quotes/QuoteDetails";
 import { getConfig } from "@/lib/config";
 import { listQuotes } from "@/lib/quotes/repository";
+import { CancelForm } from "@/components/appointments/CancelForm";
+import { cancelByCustomerAction, chooseQuoteAction } from "@/app/[locale]/request/appointment-actions";
+import { canCancel } from "@/lib/appointments/appointment";
+import { garageAddress, listAppointments } from "@/lib/appointments/repository";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]">): Promise<Metadata> {
   const { locale } = await params;
@@ -36,20 +40,30 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const catalog = await loadCatalog(locale);
   const issueLabels = issues.map((key) => issueLabel(key, catalog) ?? tj("toClarify"));
   const draft = request.status === "draft";
-  const justSent = (await searchParams).sent === "1";
+  const query = await searchParams;
+  const justSent = query.sent === "1";
+  const choiceError = query.choice === "required" || query.choice === "unavailable" ? query.choice : null;
+  const cancelError = query.cancel === "reasonRequired" || query.cancel === "closed" ? query.cancel : null;
 
   const t = await getTranslations("Request");
   const tv = await getTranslations("Vehicle");
   const options = await getTranslations("GarageOptions");
   const tq = await getTranslations("GarageQuote");
   const config = getConfig();
-  const [quotes, country, showExclVat] = draft
-    ? [[], null, false]
+  const ta = await getTranslations("Appointments");
+  const [quotes, country, showExclVat, appointments] = draft
+    ? [[], null, false, []]
     : await Promise.all([
         listQuotes(request.id),
         config.getCountry(request.countryCode),
         config.getSetting("quote.show_price_excl_vat", request.countryCode),
+        listAppointments(request.id),
       ]);
+  const active = appointments.find((appointment) => appointment.status === "confirmed");
+  const cancelled = appointments.filter((appointment) => appointment.status === "cancelled");
+  const withdrawn = new Set(cancelled.filter((appointment) => appointment.cancelledBy === "garage").map((appointment) => appointment.garageId));
+  const now = new Date();
+  const when = (date: Date) => format.dateTime(date, { dateStyle: "full", timeStyle: "short", timeZone: country?.timezone });
 
   // Paramètre vehicle.types : une valeur retirée de la liste depuis n'est plus affichée.
   const vehicleTypeLabel = (VEHICLE_TYPES as readonly (string | null)[]).includes(request.vehicleType)
@@ -180,10 +194,66 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
         </section>
       )}
 
+      {query.confirmed === "1" && active && (
+        <p className="notice" role="status" data-testid="appointment-confirmed-notice">
+          {ta("confirmedNotice")}
+        </p>
+      )}
+      {query.cancelled === "1" && (
+        <p className="notice" role="status" data-testid="appointment-cancelled-notice">
+          {ta("cancelledNotice")}
+        </p>
+      )}
+      {active && (
+        <section aria-labelledby="appointment-title" className="summary" data-testid="appointment">
+          <h2 id="appointment-title">{ta("title")}</h2>
+          <dl className="details">
+            <dt>{ta("garage")}</dt>
+            <dd>
+              <Link href={`/garages/${active.garageSlug}`}>{active.garageName}</Link>
+            </dd>
+            <dt>{ta("date")}</dt>
+            <dd data-testid="appointment-date">
+              <time dateTime={active.startsAt.toISOString()}>{when(active.startsAt)}</time>
+            </dd>
+            <dt>{ta("address")}</dt>
+            <dd>{garageAddress(active)}</dd>
+          </dl>
+          {canCancel(active.startsAt, now) && (
+            <>
+              <h3>{ta("cancelTitle")}</h3>
+              <CancelForm action={cancelByCustomerAction} hidden={{ token }} party="customer" error={cancelError} />
+            </>
+          )}
+        </section>
+      )}
+      {cancelled.length > 0 && (
+        <section aria-labelledby="cancelled-title">
+          <h2 id="cancelled-title">{ta("historyTitle")}</h2>
+          <ul data-testid="cancelled-appointments">
+            {cancelled.map((appointment) => (
+              <li key={appointment.id}>
+                {ta("historyItem", {
+                  garage: appointment.garageName,
+                  date: when(appointment.startsAt),
+                  party: appointment.cancelledBy ?? "other",
+                  reason: appointment.cancelReason ? ta(`cancelReasons.${appointment.cancelReason}`) : "",
+                })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {country && quotes.length > 0 && (
         <section aria-labelledby="quotes-title">
           <h2 id="quotes-title">{tq("received.title", { count: quotes.length })}</h2>
-          <p className="field__hint">{tq("received.intro")}</p>
+          <p className="field__hint">{request.status === "answered" ? ta("chooseIntro") : tq("received.intro")}</p>
+          {choiceError && (
+            <p className="field__error" role="alert" data-testid="choice-error">
+              {ta(`choiceErrors.${choiceError}`)}
+            </p>
+          )}
           <ul className="quotes" data-testid="quotes">
             {quotes.map((quote) => {
               const recipient = recipients.find((r) => r.garageId === quote.garageId);
@@ -195,6 +265,35 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                   </h3>
                   {recipient && recipient.total > 1 && <p>{tj("coverage", { covered: recipient.covered.length, total: recipient.total })}</p>}
                   <QuoteDetails quote={quote} timeZone={country.timezone} showExclVat={showExclVat} audience="customer" />
+                  {withdrawn.has(quote.garageId) ? (
+                    <p className="field__hint" data-testid="quote-withdrawn">
+                      {ta("withdrawn")}
+                    </p>
+                  ) : (
+                    request.status === "answered" &&
+                    quote.slots.some((slot) => slot > now) && (
+                      <form action={chooseQuoteAction} className="form" noValidate data-testid="choose-form">
+                        <input type="hidden" name="token" value={token} />
+                        <input type="hidden" name="quoteId" value={quote.id} />
+                        <fieldset>
+                          <legend>{ta("chooseLegend", { garage: quote.garageName })}</legend>
+                          <div className="choices">
+                            {quote.slots.map((slot, index) =>
+                              slot > now ? (
+                                <label key={slot.toISOString()} className="choice">
+                                  <input type="radio" name="slot" value={index} />
+                                  {when(slot)}
+                                </label>
+                              ) : null,
+                            )}
+                          </div>
+                        </fieldset>
+                        <button type="submit" className="button" data-testid="choose-submit">
+                          {ta("choose")}
+                        </button>
+                      </form>
+                    )
+                  )}
                 </li>
               );
             })}

@@ -584,6 +584,21 @@
         "subject": "Nouvelle demande de devis : {vehicle}",
         "email": "Bonjour,\n\nUne nouvelle demande de devis vous est adressée.\n\nVéhicule : {vehicle}\nTravaux demandés : {repair}\n\nConsultez-la et répondez ici : {link}\n\nSans réponse, la demande expire automatiquement.",
         "sms": "Nouvelle demande de devis ({vehicle}) : {repair}. Répondez ici : {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Rendez-vous confirmé le {datetime}",
+        "email": "Bonjour,\n\nLe client a choisi votre devis : rendez-vous confirmé le {datetime} pour le véhicule {vehicle}.\n\nDétails de la demande : {link}\n\nEn cas d'empêchement, annulez depuis ce lien pour prévenir le client.",
+        "sms": "Rendez-vous confirmé le {datetime} ({vehicle}). Détails : {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Rappel : rendez-vous le {datetime}",
+        "email": "Bonjour,\n\nRappel : rendez-vous le {datetime} pour le véhicule {vehicle}.\n\nDétails de la demande : {link}",
+        "sms": "Rappel : rendez-vous le {datetime} ({vehicle}). Détails : {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Rendez-vous du {datetime} annulé",
+        "email": "Bonjour,\n\nLe client a annulé le rendez-vous du {datetime} pour le véhicule {vehicle}.\nMotif indiqué : {reason}.\n\nLe créneau est de nouveau libre.",
+        "sms": "Le client a annulé le rendez-vous du {datetime} ({vehicle}). Motif : {reason}."
       }
     },
     "customer": {
@@ -601,6 +616,21 @@
         "subject": "Nouveau devis du garage {garage}",
         "email": "Bonjour,\n\nLe garage {garage} a répondu à votre demande de devis : prix ferme, disponibilité des pièces et créneaux proposés.\n\nConsultez sa réponse ici (lien personnel, ne le partagez pas) : {link}",
         "sms": "Le garage {garage} a répondu à votre demande de devis. Prix et créneaux : {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Rendez-vous confirmé chez {garage}",
+        "email": "Bonjour,\n\nVotre rendez-vous chez {garage} est confirmé le {datetime}.\nAdresse : {address}\n\nDétails ou annulation (lien personnel, ne le partagez pas) : {link}",
+        "sms": "Rendez-vous confirmé chez {garage} le {datetime}, {address}. Détails ou annulation : {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Rappel : rendez-vous chez {garage}",
+        "email": "Bonjour,\n\nRappel : votre rendez-vous chez {garage} a lieu le {datetime}.\nAdresse : {address}\n\nDétails ou annulation (lien personnel, ne le partagez pas) : {link}",
+        "sms": "Rappel : rendez-vous chez {garage} le {datetime}, {address}. Détails : {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Rendez-vous annulé par {garage}",
+        "email": "Bonjour,\n\nLe garage {garage} a annulé votre rendez-vous du {datetime}.\nMotif indiqué : {reason}.\n\nVotre demande reste ouverte : vous pouvez choisir un autre devis ici (lien personnel) : {link}",
+        "sms": "{garage} a annulé votre rendez-vous du {datetime} ({reason}). Choisissez un autre devis : {link}"
       }
     }
   },
@@ -846,7 +876,44 @@
     },
     "received": {
       "title": "{count, plural, one {Devis reçu} other {# devis reçus}}",
-      "intro": "Prix fermes proposés par les garages. Le choix du devis et du créneau arrive bientôt."
+      "intro": "Prix fermes proposés par les garages."
     }
+  },
+  "Appointments": {
+    "title": "Votre rendez-vous",
+    "garageTitle": "Rendez-vous",
+    "confirmedNotice": "Votre rendez-vous est confirmé. Le garage est prévenu ; vous recevrez un rappel la veille.",
+    "cancelledNotice": "Le rendez-vous est annulé. L'autre partie est prévenue.",
+    "garage": "Garage",
+    "date": "Date et heure",
+    "address": "Adresse",
+    "cancelTitle": "Annuler le rendez-vous",
+    "cancelLegend": "Motif de l'annulation",
+    "cancelSubmit": "Annuler le rendez-vous",
+    "cancelErrors": {
+      "reasonRequired": "Choisissez un motif.",
+      "closed": "Ce rendez-vous ne peut plus être annulé."
+    },
+    "cancelReasons": {
+      "unavailable": "Je ne suis plus disponible",
+      "found_elsewhere": "J'ai trouvé une autre solution",
+      "no_longer_needed": "La réparation n'est plus nécessaire",
+      "parts_issue": "Problème de pièces",
+      "other": "Autre raison"
+    },
+    "historyTitle": "Rendez-vous annulés",
+    "historyItem": "{garage}, {date} : annulé {party, select, customer {par vous} garage {par le garage} other {}} ({reason}).",
+    "chooseIntro": "Comparez les devis, puis choisissez un créneau : le rendez-vous est confirmé aussitôt.",
+    "choiceErrors": {
+      "required": "Choisissez un créneau.",
+      "unavailable": "Ce créneau n'est plus disponible : choisissez-en un autre."
+    },
+    "withdrawn": "Ce garage a annulé le rendez-vous : son devis ne peut plus être choisi.",
+    "chooseLegend": "Créneaux proposés par {garage}",
+    "choose": "Choisir ce créneau",
+    "garageWhen": "Rendez-vous le {date}.",
+    "cancelledByGarage": "Vous avez annulé ce rendez-vous ({reason}).",
+    "cancelledByCustomer": "Le client a annulé ce rendez-vous ({reason}).",
+    "garageCancelHint": "Le client sera prévenu et pourra choisir un autre garage. Les annulations sont comptées."
   }
 }

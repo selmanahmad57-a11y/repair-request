@@ -168,6 +168,12 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Règles pures testées : [lib/quotes/quote.ts](lib/quotes/quote.ts) (montants, créneaux dans le fuseau du pays, règle anti-annulation) ; enregistrement atomique : [lib/quotes/repository.ts](lib/quotes/repository.ts) ; traduction du commentaire et notification : [lib/quotes/service.ts](lib/quotes/service.ts).
 - Paramètres : `quote.max_slots`, `quote.slot_min_hours_ahead`, `quote.slot_max_days_ahead`, `quote.parts_delay_max_days`, `quote.price_max` (par pays), `quote.comment_max_length`, `quote.show_price_excl_vat` (par pays).
 
+## Rendez-vous (F6, S16)
+
+- Choix d'un devis et d'un créneau sur la page de suivi ([appointment-actions.ts](app/[locale]/request/appointment-actions.ts)) ; annulation par le client ou par le garage ([garage/requests/appointment-actions.ts](app/[locale]/garage/requests/appointment-actions.ts)).
+- Règles pures testées : [lib/appointments/appointment.ts](lib/appointments/appointment.ts) ; notifications (confirmation, rappel, annulation) : [lib/appointments/service.ts](lib/appointments/service.ts).
+- Rappel : `POST /api/jobs/appointment-reminders` avec `Authorization: Bearer $CRON_SECRET`, à programmer chez l'hébergeur (par exemple toutes les 15 minutes) ; délai : `appointment.reminder_hours_before`.
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

@@ -215,6 +215,13 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - L'automobiliste choisit une réponse et un créneau.
 - Confirmation envoyée aux deux parties, rappel la veille (délai en paramètre).
 - Annulation possible des deux côtés avec motif ; les annulations sont comptées par garage (indicateur de fiabilité, non public en V1).
+- **Mise en œuvre (S16)** :
+  - sur la page de suivi, chaque devis propose ses créneaux encore à venir ; le choix d'un créneau **confirme aussitôt** le rendez-vous (le garage l'a proposé) : demande « rendez-vous confirmé », un seul rendez-vous confirmé par demande ;
+  - confirmation au client (`customer.appointment_confirmed` : garage, date et heure dans le fuseau du pays, adresse, lien) et au garage (`garage.appointment_confirmed`) ;
+  - **rappel** au client et au garage `appointment.reminder_hours_before` heures avant (24 h), par la tâche planifiée `POST /api/jobs/appointment-reminders` (`CRON_SECRET`), un seul rappel par rendez-vous ;
+  - **annulation** avant l'heure, avec un motif d'une liste fermée propre à chaque partie (client : plus disponible, autre solution trouvée, réparation plus nécessaire, autre ; garage : plus disponible, problème de pièces, autre) ; l'autre partie est prévenue avec le motif traduit ;
+  - annulation par le client : la demande est annulée ; annulation par le garage : la demande revient à « répondue », le devis de ce garage est retiré et le client choisit un autre devis ;
+  - les annulations sont enregistrées par garage et par partie (`appointments`), pour le tableau des indicateurs (F9).
 
 ### F7 — Notifications
 - E-mail, SMS et WhatsApp, dans la langue de chaque destinataire.
@@ -432,7 +439,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `request_recipients` | Garages destinataires : statut par garage (`selected`, `sent`, `answered`, `declined`, `expired`), pannes couvertes, distance, dates d'envoi et de réponse, motif du refus |
 | `quotes` | Devis d'un garage (un par demande et par garage) : prix TTC en unités mineures, monnaie, taux de TVA retenu, décomposition pièces / main-d'œuvre, disponibilité des pièces et délai, commentaire et sa langue, traduction pour le client (langue, motif d'échec, fournisseur, modèle, version du prompt, coût, durée) |
 | `quote_slots` | Créneaux proposés (ordre, début en UTC ; affichés dans le fuseau du pays) |
-| `appointments` | Rendez-vous confirmés, annulations, motifs |
+| `appointments` | Rendez-vous : demande, devis, garage, début (UTC), statut (`confirmed`, `cancelled` ; un seul confirmé par demande), partie et motif de l'annulation, date du rappel envoyé |
 | `catalog_search_entries` | Index de recherche du catalogue (libellés et synonymes normalisés, par langue), reconstruit à chaque import |
 | `search_misses` | Recherches sans résultat : texte (masqué), langue, véhicule (marque, modèle, génération, énergie), date, date de traitement |
 | `admin_users`, `admin_sessions` | Comptes administrateurs (e-mail, empreinte scrypt du mot de passe) et sessions (empreinte du jeton, expiration) |
