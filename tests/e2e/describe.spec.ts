@@ -28,7 +28,7 @@ test.describe("F3 — description libre par texte", () => {
 
   test("propositions du catalogue, estimation indicative, alerte sécurité ; données personnelles retirées", async ({ page }) => {
     await openDescribe(page);
-    await describeIssue(page, "trop court");
+    await describeIssue(page, "freins");
     await expect(page.getByTestId("describe-error")).toContainText("au moins 10 caractères");
 
     await describeIssue(
