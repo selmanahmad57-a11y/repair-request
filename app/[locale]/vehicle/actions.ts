@@ -6,6 +6,7 @@ import { redirect } from "@/i18n/navigation";
 import { getConfig } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
+import { forgetPreferredGarage, preferredGarage } from "@/lib/garages/preferred";
 import { checkPlate, sealPlate } from "@/lib/plate";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createDraftRequest } from "@/lib/requests/repository";
@@ -51,7 +52,16 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
   if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes, plate: rawPlate };
 
   const locale = await getLocale();
-  const token = await createDraftRequest({ language: locale, countryCode: country.code, vehicle, plateEncrypted });
+  // Garage choisi depuis sa page publique (s'il est toujours validé) : enregistré avec la demande.
+  const preferred = await preferredGarage();
+  const token = await createDraftRequest({
+    language: locale,
+    countryCode: country.code,
+    vehicle,
+    plateEncrypted,
+    preferredGarageId: preferred?.id ?? null,
+  });
+  if (preferred) await forgetPreferredGarage();
   redirect({ href: `/request/${token}`, locale });
   return {};
 }

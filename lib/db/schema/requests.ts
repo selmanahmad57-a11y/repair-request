@@ -1,5 +1,6 @@
 import { char, index, integer, pgEnum, pgTable, smallint, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { countries } from "./countries";
+import { garages } from "./garages";
 import { languages } from "./languages";
 import { vehicleEnergy, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } from "./vehicles";
 
@@ -43,6 +44,8 @@ export const requests = pgTable("requests", {
   powerHp: smallint("power_hp"),
   /** Plaque d'immatriculation chiffrée (AES-256-GCM, voir lib/crypto/plate.ts). Jamais en clair. */
   plateEncrypted: text("plate_encrypted"),
+  /** Garage choisi depuis sa page publique (« Demander un devis »), ou null. */
+  preferredGarageId: integer("preferred_garage_id").references(() => garages.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

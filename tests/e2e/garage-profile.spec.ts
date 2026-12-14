@@ -1,0 +1,172 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { garageRun, lastLoginPath, signIn, signUpAndSignIn, startSignup, submitAccount } from "./garage-support";
+import { sha256, sql, useOwnIp, WCAG, REQUEST_URL } from "./support";
+
+/** F8 (S9) — profil du garage, géocodage, page publique multilingue, partage, « Demander un devis ». */
+const run = garageRun();
+
+test.afterAll(async () => run.cleanup());
+test.beforeEach(async ({ page }) => useOwnIp(page));
+
+const garageBySiret = async (siret: string) =>
+  (
+    await sql().query(
+      "select id, slug, latitude, longitude, location_source::text as location_source, radius_km from garages where registry_id = $1",
+      [siret],
+    )
+  )[0]!;
+
+const fillHours = async (page: Page, day: number, slot: number, open: string, close: string) => {
+  await page.locator(`#hours-${day}-${slot}-open`).fill(open);
+  await page.locator(`#hours-${day}-${slot}-close`).fill(close);
+};
+
+/** Profil type : lundi avec pause de midi, samedi matin, deux prestations du premier système, anglais et arabe, 25 km. */
+async function fillProfile(page: Page): Promise<string[]> {
+  await page.goto("/fr/garage/profile");
+  await fillHours(page, 1, 0, "08:00", "12:00");
+  await fillHours(page, 1, 1, "14:00", "18:30");
+  await fillHours(page, 6, 0, "09:00", "12:00");
+  const system = page.locator("details.checklist").first();
+  await system.locator("summary").click();
+  const boxes = system.locator("input[type=checkbox]");
+  const labels: string[] = [];
+  for (const index of [0, 1]) {
+    await boxes.nth(index).check();
+    labels.push((await system.locator("label").nth(index).innerText()).trim());
+  }
+  await page.locator("#language-en").check();
+  await page.locator("#language-ar").check();
+  await page.locator("#radiusKm").fill("25");
+  await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL(/\/fr\/garage\/profile\?saved=1$/);
+  await expect(page.getByTestId("profile-saved")).toBeVisible();
+  return labels;
+}
+
+test.describe("Profil et page publique du garage (F8)", () => {
+  test("profil enregistré, géocodage BAN, page publique dans chaque langue, partage", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    const garage = await garageBySiret(siret);
+    // Géocodage de l'adresse à l'inscription (service factice : Angers).
+    expect(garage).toMatchObject({ location_source: "geocoder", latitude: 47.4739, longitude: -0.5545 });
+    expect(garage.slug).toMatch(/^garage-des-essais-angers(-[0-9a-f]{8})?$/);
+    await expect(page.getByTestId("garage-location")).toContainText("Base Adresse Nationale");
+    await expect(page.getByTestId("garage-qr")).toBeVisible();
+    await expect(page.locator("#share-url")).toHaveValue(new RegExp(`/garages/${garage.slug}$`));
+
+    // Profil : erreur conservant la saisie, puis enregistrement.
+    await page.goto("/fr/garage/profile");
+    await fillHours(page, 2, 0, "12:00", "08:00");
+    await page.locator("#radiusKm").fill("500");
+    await page.locator("form button[type=submit]").click();
+    await expect(page.locator("form [role=alert]")).toBeVisible();
+    await expect(page.locator("#hours-2-error")).toBeVisible();
+    await expect(page.locator("#radiusKm")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#hours-2-0-open")).toHaveValue("12:00");
+    await expect(page.locator("#radiusKm")).toHaveValue("500");
+    await fillHours(page, 2, 0, "", "");
+
+    const services = await fillProfile(page);
+    await expect(page.locator("#hours-1-1-close")).toHaveValue("18:30");
+    await expect(page.locator("#language-ar")).toBeChecked();
+    await expect(page.locator("#radiusKm")).toHaveValue("25");
+    expect((await garageBySiret(siret)).radius_km).toBe(25);
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+    // Page publique (français).
+    const response = await page.goto(`/fr/garages/${garage.slug}`);
+    expect(response?.status()).toBe(200);
+    expect(response?.headers()["x-robots-tag"]).toBeUndefined();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("GARAGE DES ESSAIS");
+    const hours = page.getByTestId("garage-hours");
+    await expect(hours.locator("tr").first()).toContainText("lundi");
+    await expect(hours.locator("tr").first()).toContainText("8:00 – 12:00");
+    await expect(hours.locator("tr").first()).toContainText("18:30");
+    await expect(hours.locator("tr").last()).toContainText("Fermé");
+    for (const label of services) await expect(page.locator("main")).toContainText(label);
+    await expect(page.getByTestId("garage-languages")).toHaveText(/anglais.*arabe|arabe.*anglais/);
+    await expect(page.getByTestId("garage-zone")).toContainText("25 km");
+    await expect(page.getByTestId("garage-qr")).toBeVisible();
+    const structured = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+    expect(structured).toMatchObject({ "@type": "AutoRepair", name: "GARAGE DES ESSAIS", geo: { latitude: 47.4739 } });
+    expect(structured.openingHoursSpecification[0]).toMatchObject({ dayOfWeek: "https://schema.org/Monday", opens: "08:00" });
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+    // Anglais et arabe (RTL) : libellés traduits, même contenu.
+    await page.goto(`/en/garages/${garage.slug}`);
+    await expect(page.getByTestId("garage-hours").locator("tr").first()).toContainText("Monday");
+    await expect(page.getByTestId("garage-languages")).toContainText("English");
+    await page.goto(`/ar/garages/${garage.slug}`);
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.getByTestId("garage-zone")).toContainText("25");
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+    // Lien partagé sans langue : le visiteur arrive dans une langue du site.
+    await page.goto(`/garages/${garage.slug}`);
+    await expect(page).toHaveURL(new RegExp(`/(fr|en|pt|ar)/garages/${garage.slug}$`));
+  });
+
+  test("« Demander un devis » : parcours avec le garage choisi, enregistré dans la demande", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    const { id, slug } = await garageBySiret(siret);
+    await page.context().clearCookies();
+
+    await page.goto(`/fr/garages/${slug}`);
+    await page.getByTestId("request-quote").click();
+    await expect(page).toHaveURL(/\/fr\/vehicle$/);
+    await expect(page.getByTestId("preferred-garage-banner")).toContainText("GARAGE DES ESSAIS");
+    // Retirer le choix.
+    await page.getByTestId("preferred-garage-banner").locator("button").click();
+    await expect(page.getByTestId("preferred-garage-banner")).toHaveCount(0);
+
+    await page.goto(`/fr/garages/${slug}`);
+    await page.getByTestId("request-quote").click();
+    await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
+    await page.locator(".vehicle-search__result").first().click();
+    await expect(page.getByTestId("preferred-garage-banner")).toBeVisible();
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await expect(page).toHaveURL(REQUEST_URL);
+    await expect(page.getByTestId("preferred-garage")).toHaveText("GARAGE DES ESSAIS");
+    const token = REQUEST_URL.exec(new URL(page.url()).pathname)?.[1] ?? "";
+    const [row] = await sql().query("select preferred_garage_id from requests where access_token_hash = $1", [sha256(token)]);
+    expect(row?.preferred_garage_id).toBe(id);
+    // Choix consommé : la demande suivante part sans garage choisi.
+    await page.goto("/fr/vehicle");
+    await expect(page.getByTestId("preferred-garage-banner")).toHaveCount(0);
+  });
+
+  test("garage à vérifier : pas de page publique ; adresse introuvable : non localisée", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run, "closed");
+    await expect(page.getByTestId("public-page-pending")).toBeVisible();
+    await expect(page.locator("#share-url")).toHaveCount(0);
+    const { slug } = await garageBySiret(siret);
+    expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
+    // Le profil reste modifiable en attendant la validation.
+    await fillProfile(page);
+
+    // SIRET absent du registre, adresse introuvable par le géocodage : pas de coordonnées.
+    const manual = run.newSiret("unknown");
+    const email = run.newEmail();
+    await page.context().clearCookies();
+    await startSignup(page, manual);
+    await page.locator("#name").fill("Garage manuel");
+    await page.locator("#address").fill("1 chemin introuvable");
+    await page.locator("#postalCode").fill("49000");
+    await page.locator("#city").fill("Angers");
+    await submitAccount(page, email);
+    await signIn(page, await lastLoginPath(email));
+    await expect(page.getByTestId("garage-location")).toContainText("pas encore localisée");
+    expect(await garageBySiret(manual)).toMatchObject({ latitude: null, longitude: null, location_source: null });
+  });
+
+  test("pages du garage connecté : accessibles en arabe (RTL)", async ({ page }) => {
+    await signUpAndSignIn(page, run);
+    await page.goto("/ar/garage");
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+    await page.goto("/ar/garage/profile");
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+});

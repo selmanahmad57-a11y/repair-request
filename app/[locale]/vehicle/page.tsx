@@ -4,7 +4,9 @@ import { RequestForm } from "@/components/RequestForm";
 import { VehicleSearch } from "@/components/VehicleSearch";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
+import { forgetPreferredGarageAction } from "@/app/[locale]/garages/actions";
 import { getConfig } from "@/lib/config";
+import { preferredGarage } from "@/lib/garages/preferred";
 import { listDataSources } from "@/lib/vehicles/repository";
 import { resolveVehicleSelection } from "@/lib/vehicles/resolve";
 import { searchVehicles } from "@/lib/vehicles/search";
@@ -36,11 +38,12 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
     await resolveVehicleSelection(selection);
   const config = getConfig();
   const country = await config.getSetting("platform.default_country");
-  const [sources, minQueryLength, plateExample, suggestions] = await Promise.all([
+  const [sources, minQueryLength, plateExample, suggestions, preferred] = await Promise.all([
     listDataSources(),
     config.getSetting("search.min_query_length"),
     config.getSetting("plate.example", country),
     vehicle || query === "" ? null : searchVehicles(query),
+    preferredGarage(),
   ]);
 
   const formKey = JSON.stringify(selection);
@@ -82,6 +85,17 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
     <>
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro")}</p>
+
+      {preferred && (
+        <div className="notice" data-testid="preferred-garage-banner">
+          <p>{t("preferredGarage", { name: preferred.name })}</p>
+          <form action={forgetPreferredGarageAction}>
+            <button type="submit" className="button button--secondary">
+              {t("forgetPreferredGarage")}
+            </button>
+          </form>
+        </div>
+      )}
 
       {!vehicle && (
         <VehicleSearch

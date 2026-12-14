@@ -1,45 +1,274 @@
 [
-  { "key": "request.create_limit_per_ip", "countryCode": null, "value": 10 },
-  { "key": "request.create_limit_window_minutes", "countryCode": null, "value": 60 },
-  { "key": "request.expiry_hours", "countryCode": null, "value": 48 },
-  { "key": "request.max_garages", "countryCode": null, "value": 3 },
-  { "key": "appointment.reminder_hours_before", "countryCode": null, "value": 24 },
-  { "key": "retention.unfinished_request_months", "countryCode": null, "value": 6 },
-  { "key": "retention.plate_days_after_appointment", "countryCode": null, "value": 30 },
-  { "key": "media.voice_max_seconds", "countryCode": null, "value": 60 },
-  { "key": "media.photos_max", "countryCode": null, "value": 3 },
-  { "key": "search.min_query_length", "countryCode": null, "value": 2 },
-  { "key": "search.max_suggestions", "countryCode": null, "value": 8 },
-  { "key": "search.vehicle_min_similarity", "countryCode": null, "value": 0.4 },
-  { "key": "search.typo_min_word_length", "countryCode": null, "value": 5 },
-  { "key": "search.catalog_min_similarity", "countryCode": null, "value": 0.35 },
-  { "key": "search.catalog_relative_cutoff", "countryCode": null, "value": 0.7 },
-  { "key": "search.catalog_reverse_weight", "countryCode": null, "value": 0.9 },
-  { "key": "search.catalog_reverse_min_length", "countryCode": null, "value": 4 },
-  { "key": "search.catalog_max_results", "countryCode": null, "value": 10 },
-  { "key": "search.max_query_length", "countryCode": null, "value": 100 },
-  { "key": "search.miss_limit_per_ip", "countryCode": null, "value": 30 },
-  { "key": "search.miss_limit_window_minutes", "countryCode": null, "value": 60 },
-  { "key": "admin.session_hours", "countryCode": null, "value": 12 },
-  { "key": "admin.login_limit_per_ip", "countryCode": null, "value": 5 },
-  { "key": "admin.login_limit_window_minutes", "countryCode": null, "value": 15 },
-  { "key": "admin.password_min_length", "countryCode": null, "value": 12 },
-  { "key": "admin.max_probable_items", "countryCode": null, "value": 6 },
-  { "key": "admin.label_max_length", "countryCode": null, "value": 120 },
-  { "key": "admin.misses_max_rows", "countryCode": null, "value": 200 },
-  { "key": "platform.default_country", "countryCode": null, "value": "FR" },
-  { "key": "plate.example", "countryCode": "FR", "value": "AB-123-CD" },
-  { "key": "garage.registry_cache_hours", "countryCode": null, "value": 24 },
-  { "key": "garage.registry_timeout_ms", "countryCode": null, "value": 5000 },
-  { "key": "garage.lookup_limit_per_ip", "countryCode": null, "value": 20 },
-  { "key": "garage.lookup_limit_window_minutes", "countryCode": null, "value": 60 },
-  { "key": "garage.signup_limit_per_ip", "countryCode": null, "value": 5 },
-  { "key": "garage.signup_limit_window_minutes", "countryCode": null, "value": 60 },
-  { "key": "garage.login_limit_per_ip", "countryCode": null, "value": 5 },
-  { "key": "garage.login_limit_window_minutes", "countryCode": null, "value": 15 },
-  { "key": "garage.login_link_minutes", "countryCode": null, "value": 30 },
-  { "key": "garage.session_days", "countryCode": null, "value": 30 },
-  { "key": "garage.text_max_length", "countryCode": null, "value": 200 },
-  { "key": "garage.terms_version", "countryCode": null, "value": "2026-12" },
-  { "key": "garage.allowed_activity_codes", "countryCode": "FR", "value": ["45.20A", "45.20B", "95.31G", "95.31H"] }
+  {
+    "key": "request.create_limit_per_ip",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "request.create_limit_window_minutes",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "request.expiry_hours",
+    "countryCode": null,
+    "value": 48
+  },
+  {
+    "key": "request.max_garages",
+    "countryCode": null,
+    "value": 3
+  },
+  {
+    "key": "appointment.reminder_hours_before",
+    "countryCode": null,
+    "value": 24
+  },
+  {
+    "key": "retention.unfinished_request_months",
+    "countryCode": null,
+    "value": 6
+  },
+  {
+    "key": "retention.plate_days_after_appointment",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "media.voice_max_seconds",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "media.photos_max",
+    "countryCode": null,
+    "value": 3
+  },
+  {
+    "key": "search.min_query_length",
+    "countryCode": null,
+    "value": 2
+  },
+  {
+    "key": "search.max_suggestions",
+    "countryCode": null,
+    "value": 8
+  },
+  {
+    "key": "search.vehicle_min_similarity",
+    "countryCode": null,
+    "value": 0.4
+  },
+  {
+    "key": "search.typo_min_word_length",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "search.catalog_min_similarity",
+    "countryCode": null,
+    "value": 0.35
+  },
+  {
+    "key": "search.catalog_relative_cutoff",
+    "countryCode": null,
+    "value": 0.7
+  },
+  {
+    "key": "search.catalog_reverse_weight",
+    "countryCode": null,
+    "value": 0.9
+  },
+  {
+    "key": "search.catalog_reverse_min_length",
+    "countryCode": null,
+    "value": 4
+  },
+  {
+    "key": "search.catalog_max_results",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "search.max_query_length",
+    "countryCode": null,
+    "value": 100
+  },
+  {
+    "key": "search.miss_limit_per_ip",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "search.miss_limit_window_minutes",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "admin.session_hours",
+    "countryCode": null,
+    "value": 12
+  },
+  {
+    "key": "admin.login_limit_per_ip",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "admin.login_limit_window_minutes",
+    "countryCode": null,
+    "value": 15
+  },
+  {
+    "key": "admin.password_min_length",
+    "countryCode": null,
+    "value": 12
+  },
+  {
+    "key": "admin.max_probable_items",
+    "countryCode": null,
+    "value": 6
+  },
+  {
+    "key": "admin.label_max_length",
+    "countryCode": null,
+    "value": 120
+  },
+  {
+    "key": "admin.misses_max_rows",
+    "countryCode": null,
+    "value": 200
+  },
+  {
+    "key": "platform.default_country",
+    "countryCode": null,
+    "value": "FR"
+  },
+  {
+    "key": "plate.example",
+    "countryCode": "FR",
+    "value": "AB-123-CD"
+  },
+  {
+    "key": "garage.registry_cache_hours",
+    "countryCode": null,
+    "value": 24
+  },
+  {
+    "key": "garage.registry_timeout_ms",
+    "countryCode": null,
+    "value": 5000
+  },
+  {
+    "key": "garage.lookup_limit_per_ip",
+    "countryCode": null,
+    "value": 20
+  },
+  {
+    "key": "garage.lookup_limit_window_minutes",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "garage.signup_limit_per_ip",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "garage.signup_limit_window_minutes",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "garage.login_limit_per_ip",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "garage.login_limit_window_minutes",
+    "countryCode": null,
+    "value": 15
+  },
+  {
+    "key": "garage.login_link_minutes",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "garage.session_days",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "garage.text_max_length",
+    "countryCode": null,
+    "value": 200
+  },
+  {
+    "key": "garage.terms_version",
+    "countryCode": null,
+    "value": "2026-12"
+  },
+  {
+    "key": "garage.allowed_activity_codes",
+    "countryCode": "FR",
+    "value": [
+      "45.20A",
+      "45.20B",
+      "95.31G",
+      "95.31H"
+    ]
+  },
+  {
+    "key": "garage.radius_default_km",
+    "countryCode": null,
+    "value": 15
+  },
+  {
+    "key": "garage.radius_min_km",
+    "countryCode": null,
+    "value": 1
+  },
+  {
+    "key": "garage.radius_max_km",
+    "countryCode": null,
+    "value": 50
+  },
+  {
+    "key": "garage.spoken_languages",
+    "countryCode": null,
+    "value": [
+      "fr",
+      "en",
+      "ar",
+      "pt",
+      "es",
+      "de",
+      "it",
+      "nl",
+      "pl",
+      "ro",
+      "tr",
+      "ru",
+      "uk",
+      "zh",
+      "vi",
+      "wo"
+    ]
+  },
+  {
+    "key": "geocoder.cache_days",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "geocoder.timeout_ms",
+    "countryCode": null,
+    "value": 5000
+  },
+  {
+    "key": "geocoder.min_score",
+    "countryCode": null,
+    "value": 0.5
+  }
 ]

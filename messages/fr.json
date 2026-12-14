@@ -75,7 +75,9 @@
     "plateInvalid": "Ce numéro ne correspond pas au format attendu ({example}). Corrigez-le ou laissez le champ vide.",
     "vehicleInvalid": "Ce véhicule n'est plus disponible. Choisissez-le à nouveau.",
     "createRequest": "Continuer ma demande",
-    "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
+    "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "preferredGarage": "Demande de devis pour le garage {name}.",
+    "forgetPreferredGarage": "Ne plus choisir ce garage"
   },
   "Request": {
     "metaTitle": "Votre demande",
@@ -90,7 +92,8 @@
     "powerHpValue": "{value, number} ch",
     "nextStepTitle": "Étape suivante",
     "nextStep": "Choisissez un symptôme ou une pièce dans le catalogue adapté à votre véhicule.",
-    "chooseRepair": "Choisir la panne"
+    "chooseRepair": "Choisir la panne",
+    "preferredGarage": "Garage choisi"
   },
   "Repair": {
     "metaTitle": "Votre panne",
@@ -314,12 +317,90 @@
         "pending_review": "En cours de vérification par notre équipe"
       },
       "reasonsIntro": "Motifs de la vérification :",
-      "next": "Bientôt ici : horaires, prestations, langues parlées, zone d'intervention et page publique.",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "profileTitle": "Votre profil",
+      "profileText": "Horaires, prestations, langues parlées et zone d'intervention : ils figurent sur votre page publique.",
+      "location": {
+        "geocoder": "Adresse localisée sur la carte (Base Adresse Nationale).",
+        "registry": "Adresse localisée d'après le registre des entreprises.",
+        "none": "Adresse pas encore localisée sur la carte."
+      },
+      "editProfile": "Modifier mon profil",
+      "publicTitle": "Votre page publique",
+      "publicText": "Gratuite. Partagez-la avec vos clients : ils pourront vous demander un devis directement.",
+      "viewPublic": "Voir ma page publique",
+      "publicPending": "Votre page publique sera visible dès que votre inscription aura été validée par notre équipe."
+    },
+    "profile": {
+      "back": "Retour à mon espace",
+      "title": "Mon profil",
+      "intro": "Ces informations apparaissent sur votre page publique, dans la langue de chaque visiteur.",
+      "saved": "Profil enregistré.",
+      "submit": "Enregistrer",
+      "hours": {
+        "legend": "Horaires d'ouverture",
+        "hint": "Laissez un jour vide s'il est fermé. Une seule plage pour une journée continue ; deux pour la pause de midi.",
+        "slot0": "Matin",
+        "slot1": "Après-midi",
+        "openShort": "de",
+        "closeShort": "à",
+        "openLabel": "{day}, {slot, select, 0 {matin} other {après-midi}} : ouverture",
+        "closeLabel": "{day}, {slot, select, 0 {matin} other {après-midi}} : fermeture"
+      },
+      "services": {
+        "legend": "Prestations proposées",
+        "hint": "Cochez ce que vous faites, système par système.",
+        "system": "{system} ({checked, plural, =0 {aucune cochée} one {# cochée} other {# cochées}})"
+      },
+      "languages": {
+        "legend": "Langues parlées dans le garage"
+      },
+      "radius": {
+        "label": "Rayon d'intervention (km)",
+        "hint": "Distance maximale autour du garage pour recevoir des demandes : entre {min} et {max} km."
+      },
+      "errors": {
+        "summary": "Le formulaire contient des erreurs.",
+        "hours": {
+          "invalid": "Heure invalide.",
+          "incomplete": "Indiquez l'heure d'ouverture et l'heure de fermeture.",
+          "order": "L'heure de fermeture doit suivre l'heure d'ouverture.",
+          "overlap": "L'après-midi doit commencer après la fin de la matinée."
+        },
+        "radius": {
+          "invalid": "Indiquez un nombre entier de kilomètres.",
+          "range": "Le rayon doit être compris entre {min} et {max} km."
+        }
+      }
     }
   },
   "GarageEmail": {
     "loginSubject": "Votre lien de connexion à l'espace garage",
     "loginText": "Bonjour,\n\nPour vous connecter à votre espace garage, ouvrez ce lien :\n{url}\n\nIl est valable {minutes, plural, one {# minute} other {# minutes}} et ne peut servir qu'une fois.\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message."
+  },
+  "GaragePage": {
+    "metaTitleCity": "{name}, garage à {city}",
+    "metaDescription": "{name} : horaires, prestations, langues parlées et demande de devis en ligne.",
+    "requestQuote": "Demander un devis",
+    "hoursTitle": "Horaires",
+    "hoursUnknown": "Horaires non renseignés.",
+    "closed": "Fermé",
+    "interval": "{opens} – {closes}",
+    "servicesTitle": "Prestations",
+    "languagesTitle": "Langues parlées",
+    "zoneTitle": "Zone d'intervention",
+    "zoneCity": "Jusqu'à {km} km autour de {city}.",
+    "zone": "Jusqu'à {km} km autour du garage.",
+    "sourceGeocoder": "Localisation : Base Adresse Nationale (Licence Ouverte 2.0).",
+    "share": {
+      "title": "Partager cette page",
+      "linkLabel": "Lien de la page",
+      "copy": "Copier le lien",
+      "share": "Partager",
+      "copied": "Lien copié.",
+      "copyFailed": "Copie impossible : sélectionnez le lien pour le copier.",
+      "qrAlt": "QR code de la page de {name}",
+      "downloadQr": "Télécharger le QR code (SVG)"
+    }
   }
 }

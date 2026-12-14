@@ -93,6 +93,18 @@ export const settingSchemas = {
   "garage.terms_version": z.string().min(1),
   /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */
   "garage.allowed_activity_codes": z.array(z.string().min(1)).min(1),
+  /** F8 — rayon d'intervention proposé par défaut, minimal et maximal (km). */
+  "garage.radius_default_km": positiveInteger,
+  "garage.radius_min_km": positiveInteger,
+  "garage.radius_max_km": positiveInteger,
+  /** F8 — langues que le garage peut déclarer parler (codes ISO 639-1, noms affichés par Intl dans la langue du visiteur). */
+  "garage.spoken_languages": z.array(z.string().regex(/^[a-z]{2,3}$/, "code ISO 639")).min(1),
+  /** F8 — durée de validité d'un résultat de géocodage en cache. */
+  "geocoder.cache_days": positiveInteger,
+  /** F8 — délai maximal d'une requête au service de géocodage, en millisecondes. */
+  "geocoder.timeout_ms": positiveInteger,
+  /** F8 — score minimal (entre 0 et 1) pour accepter le premier résultat du géocodage. */
+  "geocoder.min_score": z.number().gt(0).lte(1),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

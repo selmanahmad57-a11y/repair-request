@@ -75,7 +75,9 @@
     "plateInvalid": "Este número não corresponde ao formato esperado ({example}). Corrija-o ou deixe o campo vazio.",
     "vehicleInvalid": "Este veículo já não está disponível. Escolha-o novamente.",
     "createRequest": "Continuar o meu pedido",
-    "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
+    "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+    "preferredGarage": "Pedido de orçamento para a oficina {name}.",
+    "forgetPreferredGarage": "Não escolher esta oficina"
   },
   "Request": {
     "metaTitle": "O seu pedido",
@@ -90,7 +92,8 @@
     "powerHpValue": "{value, number} cv",
     "nextStepTitle": "Próximo passo",
     "nextStep": "Escolha um sintoma ou uma peça no catálogo adaptado ao seu veículo.",
-    "chooseRepair": "Escolher a avaria"
+    "chooseRepair": "Escolher a avaria",
+    "preferredGarage": "Oficina escolhida"
   },
   "Repair": {
     "metaTitle": "A sua avaria",
@@ -314,12 +317,90 @@
         "pending_review": "Em verificação pela nossa equipa"
       },
       "reasonsIntro": "Motivos da verificação:",
-      "next": "Em breve: horários, serviços, línguas faladas, zona de intervenção e página pública.",
-      "logout": "Terminar sessão"
+      "logout": "Terminar sessão",
+      "profileTitle": "O seu perfil",
+      "profileText": "Horário, serviços, línguas faladas e zona de intervenção: aparecem na sua página pública.",
+      "location": {
+        "geocoder": "Morada localizada no mapa (Base Adresse Nationale).",
+        "registry": "Morada localizada a partir do registo das empresas.",
+        "none": "Morada ainda não localizada no mapa."
+      },
+      "editProfile": "Alterar o meu perfil",
+      "publicTitle": "A sua página pública",
+      "publicText": "Gratuita. Partilhe-a com os seus clientes: poderão pedir-lhe um orçamento diretamente.",
+      "viewPublic": "Ver a minha página pública",
+      "publicPending": "A sua página pública ficará visível assim que a sua inscrição for validada pela nossa equipa."
+    },
+    "profile": {
+      "back": "Voltar ao meu espaço",
+      "title": "O meu perfil",
+      "intro": "Estas informações aparecem na sua página pública, na língua de cada visitante.",
+      "saved": "Perfil guardado.",
+      "submit": "Guardar",
+      "hours": {
+        "legend": "Horário de abertura",
+        "hint": "Deixe um dia vazio se estiver fechado. Um só período para horário contínuo; dois para a pausa de almoço.",
+        "slot0": "Manhã",
+        "slot1": "Tarde",
+        "openShort": "das",
+        "closeShort": "às",
+        "openLabel": "{day}, {slot, select, 0 {manhã} other {tarde}}: abertura",
+        "closeLabel": "{day}, {slot, select, 0 {manhã} other {tarde}}: fecho"
+      },
+      "services": {
+        "legend": "Serviços prestados",
+        "hint": "Assinale o que faz, sistema a sistema.",
+        "system": "{system} ({checked, plural, =0 {nenhum assinalado} one {# assinalado} other {# assinalados}})"
+      },
+      "languages": {
+        "legend": "Línguas faladas na oficina"
+      },
+      "radius": {
+        "label": "Raio de intervenção (km)",
+        "hint": "Distância máxima à volta da oficina para receber pedidos: entre {min} e {max} km."
+      },
+      "errors": {
+        "summary": "O formulário contém erros.",
+        "hours": {
+          "invalid": "Hora inválida.",
+          "incomplete": "Indique a hora de abertura e a hora de fecho.",
+          "order": "A hora de fecho deve ser posterior à hora de abertura.",
+          "overlap": "A tarde deve começar depois do fim da manhã."
+        },
+        "radius": {
+          "invalid": "Indique um número inteiro de quilómetros.",
+          "range": "O raio deve estar entre {min} e {max} km."
+        }
+      }
     }
   },
   "GarageEmail": {
     "loginSubject": "A sua ligação de acesso à área da oficina",
     "loginText": "Olá,\n\nPara entrar na área da sua oficina, abra esta ligação:\n{url}\n\nÉ válida durante {minutes, plural, one {# minuto} other {# minutos}} e só pode ser usada uma vez.\nSe não fez este pedido, ignore esta mensagem."
+  },
+  "GaragePage": {
+    "metaTitleCity": "{name}, oficina em {city}",
+    "metaDescription": "{name}: horário, serviços, línguas faladas e pedido de orçamento online.",
+    "requestQuote": "Pedir um orçamento",
+    "hoursTitle": "Horário",
+    "hoursUnknown": "Horário não indicado.",
+    "closed": "Fechado",
+    "interval": "{opens} – {closes}",
+    "servicesTitle": "Serviços",
+    "languagesTitle": "Línguas faladas",
+    "zoneTitle": "Zona de intervenção",
+    "zoneCity": "Até {km} km à volta de {city}.",
+    "zone": "Até {km} km à volta da oficina.",
+    "sourceGeocoder": "Localização: Base Adresse Nationale (Licence Ouverte 2.0).",
+    "share": {
+      "title": "Partilhar esta página",
+      "linkLabel": "Ligação da página",
+      "copy": "Copiar a ligação",
+      "share": "Partilhar",
+      "copied": "Ligação copiada.",
+      "copyFailed": "Não foi possível copiar: selecione a ligação para a copiar.",
+      "qrAlt": "Código QR da página de {name}",
+      "downloadQr": "Descarregar o código QR (SVG)"
+    }
   }
 }

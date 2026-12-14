@@ -61,6 +61,14 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
           )}
           <dt>{t("plate")}</dt>
           <dd data-testid="plate-status">{request.hasPlate ? t("plateSaved") : t("plateNone")}</dd>
+          {request.preferredGarageName && request.preferredGarageSlug && (
+            <>
+              <dt>{t("preferredGarage")}</dt>
+              <dd data-testid="preferred-garage">
+                <Link href={`/garages/${request.preferredGarageSlug}`}>{request.preferredGarageName}</Link>
+              </dd>
+            </>
+          )}
         </dl>
       </section>
 
