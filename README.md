@@ -155,6 +155,13 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Alertes « ne roulez pas si… » : paramètre `safety.alerts` (thèmes freinage, direction, pneus → entrées du catalogue), [components/safety/SafetyAlerts.tsx](components/safety/SafetyAlerts.tsx).
 - L'enregistrement vocal est testé avec le micro simulé de Chrome ([tests/e2e/voice-recording.spec.ts](tests/e2e/voice-recording.spec.ts)).
 
+## Parcours de la demande et notifications (F4, F7, S14)
+
+- Étapes : pannes (cases à cocher dans [la page du catalogue](app/[locale]/request/[token]/repair/page.tsx)) → [lieu](app/[locale]/request/[token]/location/page.tsx) → [garages](app/[locale]/request/[token]/garages/page.tsx) → [coordonnées et envoi](app/[locale]/request/[token]/contact/page.tsx). Actions serveur : [journey-actions.ts](app/[locale]/request/journey-actions.ts) ; règles pures testées : [lib/requests/journey.ts](lib/requests/journey.ts).
+- Notifications : [lib/notify/send.ts](lib/notify/send.ts) rédige le message (espace de traduction `Notifications`) et [lib/notify/deliver.ts](lib/notify/deliver.ts) l'envoie avec bascule ; chaque tentative est journalisée dans `notifications_log`. Envoi après la réponse (`after()`).
+- Côté garage : `/<langue>/garage/requests` (lecture seule en S14 ; la réponse arrive en S15).
+- Expiration : à l'ouverture de la demande, et par la tâche planifiée `POST /api/jobs/expire-requests` avec l'en-tête `Authorization: Bearer $CRON_SECRET` (32 caractères au moins ; sans `CRON_SECRET`, la route répond 404). À programmer chez l'hébergeur (par exemple toutes les heures).
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

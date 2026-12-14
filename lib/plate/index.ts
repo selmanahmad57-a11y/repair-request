@@ -24,6 +24,18 @@ export function sealPlate(plate: string): string {
   return encryptPlate(plate, getPlateKeyring());
 }
 
+/**
+ * Jeton d'accès d'une demande, chiffré avec le même trousseau (AES-256-GCM, rotation des clés) : permet de remettre le
+ * lien de suivi dans les notifications suivantes (expiration, réponses). La recherche se fait toujours par l'empreinte.
+ */
+export function sealAccessToken(token: string): string {
+  return encryptPlate(token, getPlateKeyring());
+}
+
+export function openAccessToken(stored: string): string {
+  return decryptPlate(stored, getPlateKeyring());
+}
+
 /** Déchiffre une plaque stockée. Réservé aux garages destinataires (F5) : jamais affichée ailleurs, jamais loggée. */
 export function openPlate(stored: string): string {
   return decryptPlate(stored, getPlateKeyring());

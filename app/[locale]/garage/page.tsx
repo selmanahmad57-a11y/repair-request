@@ -58,6 +58,11 @@ export default async function GarageDashboardPage({ params }: PageProps<"/[local
           </>
         )}
       </section>
+      <p>
+        <Link href="/garage/requests" className="button" data-testid="received-requests-link">
+          {t("dashboard.receivedRequests")}
+        </Link>
+      </p>
       <section aria-labelledby="profile-title">
         <h2 id="profile-title">{t("dashboard.profileTitle")}</h2>
         <p>{t("dashboard.profileText")}</p>

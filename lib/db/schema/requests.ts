@@ -1,4 +1,20 @@
-import { char, index, integer, jsonb, numeric, pgEnum, pgTable, smallint, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  char,
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 import { countries } from "./countries";
 import { garages } from "./garages";
 import { languages } from "./languages";
@@ -24,6 +40,8 @@ export const requestStatus = pgEnum("request_status", [
 export const requests = pgTable("requests", {
   id: uuid("id").primaryKey().defaultRandom(),
   accessTokenHash: char("access_token_hash", { length: 64 }).notNull().unique(),
+  /** Jeton chiffré (lib/plate : sealAccessToken), pour remettre le lien de suivi dans les notifications. */
+  accessTokenEncrypted: text("access_token_encrypted"),
   status: requestStatus("status").notNull().default("draft"),
   language: varchar("language", { length: 16 })
     .notNull()
@@ -48,6 +66,21 @@ export const requests = pgTable("requests", {
   plateEncrypted: text("plate_encrypted"),
   /** Garage choisi depuis sa page publique (« Demander un devis »), ou null. */
   preferredGarageId: integer("preferred_garage_id").references(() => garages.id, { onDelete: "set null" }),
+  /**
+   * F4 — position du client (ville géocodée ou géolocalisation acceptée), arrondie (paramètre
+   * request.location_decimals) : jamais la position exacte.
+   */
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
+  /** Ville reconnue (ou null pour une géolocalisation), affichée au garage. */
+  locationLabel: varchar("location_label", { length: 160 }),
+  /** Disponibilités souhaitées (texte libre facultatif, nettoyé des données personnelles). */
+  availability: text("availability"),
+  /** Version des conditions acceptées par l'automobiliste à l'envoi (paramètre customer.terms_version). */
+  termsVersion: varchar("terms_version", { length: 32 }),
+  sentAt: timestamp("sent_at", { withTimezone: true }),
+  /** Expiration sans réponse (sent_at + request.expiry_hours). */
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -144,4 +177,89 @@ export const requestMedia = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("request_media_request_idx").on(table.requestId, table.createdAt)],
+);
+
+/** F4 — pannes choisies dans le catalogue (« item:<clé> » ou « symptom:<clé> »), dans l'ordre du choix. */
+export const requestItems = pgTable(
+  "request_items",
+  {
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    key: varchar("key", { length: 96 }).notNull(),
+    position: smallint("position").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.requestId, table.key] })],
+);
+
+/**
+ * F4 — contact de l'automobiliste pour une demande (minimum de données, pas de compte) : prénom ou nom, e-mail et/ou
+ * téléphone (E.164), accord WhatsApp explicite, langue. Visible seulement des garages destinataires. Jamais journalisé.
+ */
+export const customers = pgTable("customers", {
+  id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+  requestId: uuid("request_id")
+    .notNull()
+    .unique()
+    .references(() => requests.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 120 }).notNull(),
+  email: varchar("email", { length: 254 }),
+  phone: varchar("phone", { length: 20 }),
+  whatsappOptIn: boolean("whatsapp_opt_in").notNull().default(false),
+  language: varchar("language", { length: 16 })
+    .notNull()
+    .references(() => languages.code),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Statut d'une demande pour un garage destinataire (F4, F5). */
+export const recipientStatus = pgEnum("recipient_status", ["selected", "sent", "answered", "declined", "expired"]);
+
+/**
+ * F4 — garages choisis (statut « selected » avant l'envoi), puis destinataires. `covered` : indices des pannes de la
+ * demande que le garage couvre, sur `total` (« couvre 1 sur 2 »).
+ */
+export const requestRecipients = pgTable(
+  "request_recipients",
+  {
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    status: recipientStatus("status").notNull().default("selected"),
+    covered: smallint("covered").array().notNull().default([]),
+    total: smallint("total").notNull(),
+    /** Distance arrondie au km lors du choix, si la position est connue. */
+    distanceKm: smallint("distance_km"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.requestId, table.garageId] }),
+    index("request_recipients_garage_idx").on(table.garageId, table.status),
+  ],
+);
+
+export const notificationStatus = pgEnum("notification_status", ["sent", "failed", "skipped"]);
+
+/**
+ * F7 — historique des envois : type, canal, destinataire (garage ou demande), résultat. Jamais l'adresse, le numéro
+ * ni le texte du message (aucune donnée personnelle en clair).
+ */
+export const notificationsLog = pgTable(
+  "notifications_log",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    type: varchar("type", { length: 64 }).notNull(),
+    channel: varchar("channel", { length: 16 }),
+    status: notificationStatus("status").notNull(),
+    requestId: uuid("request_id").references(() => requests.id, { onDelete: "cascade" }),
+    garageId: integer("garage_id").references(() => garages.id, { onDelete: "cascade" }),
+    providerMessageId: varchar("provider_message_id", { length: 128 }),
+    errorCode: varchar("error_code", { length: 64 }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("notifications_log_request_idx").on(table.requestId, table.createdAt)],
 );

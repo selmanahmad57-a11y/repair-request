@@ -49,7 +49,7 @@ test.describe("F2 — catalogue de pannes filtré selon le véhicule", () => {
     await expect(entry(page, "reduced_range")).toHaveCount(0);
 
     const smoke = entry(page, "black_smoke");
-    await smoke.getByText("Fumée noire à l'échappement").click();
+    await smoke.locator("summary", { hasText: "Fumée noire à l'échappement" }).click();
     await expect(smoke.getByText("Pièces ou prestations probables :")).toBeVisible();
     await expect(smoke.locator("li").first()).toHaveText("Injecteurs");
     await expect(smoke.getByText("Vanne EGR")).toBeVisible();

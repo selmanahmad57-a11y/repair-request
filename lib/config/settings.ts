@@ -19,6 +19,22 @@ export const settingSchemas = {
   "request.expiry_hours": positiveInteger,
   /** F4 — nombre maximal de garages destinataires d'une demande. */
   "request.max_garages": positiveInteger,
+  /** F4 — nombre maximal de pannes du catalogue dans une demande. */
+  "request.max_issues": positiveInteger,
+  /** F4 — décimales conservées de la position du client (2 ≈ 1 km) : jamais la position exacte. */
+  // hardcode-ok: au-delà de 6 décimales (≈ 10 cm), la précision n'a plus de sens
+  "request.location_decimals": z.number().int().min(0).max(6),
+  /** F4 — longueur maximale (caractères) du nom et des disponibilités saisis à l'étape contact. */
+  "request.name_max_length": positiveInteger,
+  "request.availability_max_length": positiveInteger,
+  /** Anti-abus — envois de demandes par adresse IP dans la fenêtre. */
+  "request.send_limit_per_ip": positiveInteger,
+  "request.send_limit_window_minutes": positiveInteger,
+  /** F4 — version des conditions acceptées par l'automobiliste à l'envoi. */
+  "customer.terms_version": z.string().min(1),
+  /** F4 — indicatif téléphonique du pays (sans « + ») : un numéro national « 0… » devient « +<indicatif>… ». */
+  // Texte de chiffres : la colonne jsonb, relue par Drizzle, peut le rendre sous forme de nombre (« "33" » → 33).
+  "phone.calling_code": z.coerce.string().regex(/^[1-9]\d{0,3}$/),
   /** F6 — délai du rappel avant le rendez-vous. */
   "appointment.reminder_hours_before": positiveInteger,
   /** §9 — conservation des demandes non abouties. */

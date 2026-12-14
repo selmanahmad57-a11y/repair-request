@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { VEHICLE_TYPES, type VehicleType } from "@/lib/garages/capabilities";
-import { getRequestSummaryByToken } from "@/lib/requests/repository";
+import { loadCatalog } from "@/lib/catalog/repository";
+import { issueLabel } from "@/lib/requests/journey-repository";
+import { loadJourney } from "@/lib/requests/journey-service";
 import { isAcceptableToken } from "@/lib/requests/token";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]">): Promise<Metadata> {
@@ -19,12 +21,19 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/request/
  * Demande en cours (fin de F1), ouverte par son jeton d'accès (256 bits ; refusé sous 128 bits sans requête en base).
  * La plaque n'est jamais déchiffrée ici : seule sa présence est indiquée.
  */
-export default async function RequestPage({ params }: PageProps<"/[locale]/request/[token]">) {
+export default async function RequestPage({ params, searchParams }: PageProps<"/[locale]/request/[token]">) {
   const { locale, token } = await params;
   setRequestLocale(locale as Locale);
   if (!isAcceptableToken(token)) notFound();
-  const request = await getRequestSummaryByToken(token);
-  if (!request) notFound();
+  const journey = await loadJourney(token);
+  if (!journey) notFound();
+  const { request, issues, recipients, state } = journey;
+  const tj = await getTranslations("Journey");
+  const format = await getFormatter();
+  const catalog = await loadCatalog(locale);
+  const issueLabels = issues.map((key) => issueLabel(key, catalog) ?? tj("toClarify"));
+  const draft = request.status === "draft";
+  const justSent = (await searchParams).sent === "1";
 
   const t = await getTranslations("Request");
   const tv = await getTranslations("Vehicle");
@@ -37,8 +46,13 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
 
   return (
     <>
-      <h1>{t("title")}</h1>
-      <p className="lead">{t("intro")}</p>
+      <h1>{draft ? t("title") : tj("tracking.title")}</h1>
+      <p className="lead">{draft ? t("intro") : tj("tracking.intro")}</p>
+      {justSent && !draft && (
+        <p className="notice" role="status" data-testid="request-sent">
+          {tj("tracking.sentNotice")}
+        </p>
+      )}
 
       <section className="summary" aria-labelledby="request-vehicle-title">
         <h2 id="request-vehicle-title">{t("vehicleTitle")}</h2>
@@ -79,16 +93,74 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
         </dl>
       </section>
 
-      <section aria-labelledby="next-step-title">
-        <h2 id="next-step-title">{t("nextStepTitle")}</h2>
-        <p>{t("nextStep")}</p>
-        <Link href={`/request/${token}/repair`} className="button">
-          {t("chooseRepair")}
-        </Link>{" "}
-        <Link href={`/request/${token}/describe`} className="button button--secondary">
-          {t("describe")}
-        </Link>
-      </section>
+      {draft ? (
+        <section aria-labelledby="journey-title">
+          <h2 id="journey-title">{tj("steps.title")}</h2>
+          <ol className="journey-steps" data-testid="journey-steps">
+            <li data-step="issues" data-done={state.issueCount > 0}>
+              <h3>{tj("steps.issues")}</h3>
+              <p>{issueLabels.length > 0 ? format.list(issueLabels) : t("nextStep")}</p>
+              <Link href={`/request/${token}/repair`} className={state.issueCount > 0 ? "button button--secondary" : "button"}>
+                {state.issueCount > 0 ? tj("steps.change") : t("chooseRepair")}
+              </Link>{" "}
+              <Link href={`/request/${token}/describe`} className="button button--secondary">
+                {t("describe")}
+              </Link>
+            </li>
+            <li data-step="location" data-done={state.hasLocation}>
+              <h3>{tj("steps.location")}</h3>
+              {state.hasLocation && <p>{request.locationLabel ?? tj("location.approximate")}</p>}
+              {state.issueCount > 0 && (
+                <Link href={`/request/${token}/location`} className={state.hasLocation ? "button button--secondary" : "button"}>
+                  {state.hasLocation ? tj("steps.change") : tj("steps.open")}
+                </Link>
+              )}
+            </li>
+            <li data-step="garages" data-done={state.selectedGarages > 0}>
+              <h3>{tj("steps.garages")}</h3>
+              {recipients.length > 0 && <p>{format.list(recipients.map((recipient) => recipient.name))}</p>}
+              {state.hasLocation && state.issueCount > 0 && (
+                <Link href={`/request/${token}/garages`} className={recipients.length > 0 ? "button button--secondary" : "button"}>
+                  {recipients.length > 0 ? tj("steps.change") : tj("steps.open")}
+                </Link>
+              )}
+            </li>
+            <li data-step="contact" data-done={false}>
+              <h3>{tj("steps.contact")}</h3>
+              {journey.next === "contact" && (
+                <Link href={`/request/${token}/contact`} className="button">
+                  {tj("steps.open")}
+                </Link>
+              )}
+            </li>
+          </ol>
+        </section>
+      ) : (
+        <section aria-labelledby="tracking-title">
+          <h2 id="tracking-title">{tj("tracking.statusTitle")}</h2>
+          <p data-testid="request-status">{tj(`status.${request.status}`)}</p>
+          {request.sentAt && <p>{tj("tracking.sentAt", { date: format.dateTime(request.sentAt, { dateStyle: "long", timeStyle: "short" }) })}</p>}
+          {request.status === "sent" && request.expiresAt && (
+            <p>{tj("tracking.expiresAt", { date: format.dateTime(request.expiresAt, { dateStyle: "long", timeStyle: "short" }) })}</p>
+          )}
+          {request.status === "expired" && (
+            <p>
+              {tj("tracking.expiredText")} <Link href="/vehicle">{tj("tracking.newRequest")}</Link>
+            </p>
+          )}
+          <p>{format.list(issueLabels)}</p>
+          <h3>{tj("tracking.recipientsTitle")}</h3>
+          <ul data-testid="recipients">
+            {recipients.map((recipient) => (
+              <li key={recipient.garageId}>
+                <Link href={`/garages/${recipient.slug}`}>{recipient.name}</Link>{tj("separator")}{tj(`recipientStatus.${recipient.status}`)}
+                {recipient.total > 1 && <>{" "}{tj("inParentheses", { text: tj("coverage", { covered: recipient.covered.length, total: recipient.total }) })}</>}
+              </li>
+            ))}
+          </ul>
+          <p className="field__hint">{tj("tracking.keepLink")}</p>
+        </section>
+      )}
     </>
   );
 }

@@ -60,6 +60,8 @@ export const serverEnvSchema = z
     RATE_LIMIT_IP_SECRET: z.base64().refine((value) => Buffer.from(value, "base64").length >= PLATE_KEY_BYTES, {
       message: "RATE_LIMIT_IP_SECRET doit faire au moins 32 octets (openssl rand -base64 32).",
     }),
+    // Tâches planifiées (/api/jobs/*) : secret attendu dans « Authorization: Bearer … ». Absent : tâches désactivées.
+    CRON_SECRET: z.preprocess((value) => (value === "" ? undefined : value), z.string().min(PLATE_KEY_BYTES).optional()),
   })
   .superRefine((env, ctx) => {
     const ids = [env.PLATE_ENCRYPTION_KEY_ID, ...env.PLATE_ENCRYPTION_PREVIOUS_KEYS.map((k) => k.id)];
