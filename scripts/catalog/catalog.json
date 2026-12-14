@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "energyGroups": {
     "ice": [
       "petrol",
@@ -1792,6 +1792,3404 @@
         ]
       },
       "energies": "electrified"
+    },
+    {
+      "key": "seasonal_check",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Contrôle avant l'hiver ou les vacances",
+        "en": "Winter or holiday check",
+        "pt": "Verificação antes do inverno ou das férias",
+        "ar": "فحص قبل الشتاء أو السفر"
+      },
+      "synonyms": {
+        "fr": [
+          "check-up vacances",
+          "contrôle hiver",
+          "contrôle avant départ"
+        ],
+        "en": [
+          "winter check",
+          "pre-trip check"
+        ],
+        "pt": [
+          "check-up de férias"
+        ],
+        "ar": [
+          "فحص قبل السفر"
+        ]
+      }
+    },
+    {
+      "key": "fluid_top_up",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Mise à niveau des liquides",
+        "en": "Fluid top-up",
+        "pt": "Atestar os níveis dos líquidos",
+        "ar": "تعبئة السوائل"
+      },
+      "synonyms": {
+        "fr": [
+          "niveaux",
+          "remise à niveau"
+        ],
+        "en": [
+          "fluid levels"
+        ],
+        "pt": [
+          "níveis"
+        ],
+        "ar": [
+          "مستوى السوائل"
+        ]
+      }
+    },
+    {
+      "key": "service_light_reset",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Remise à zéro de l'indicateur d'entretien",
+        "en": "Service indicator reset",
+        "pt": "Reposição do indicador de manutenção",
+        "ar": "إعادة ضبط مؤشر الصيانة"
+      },
+      "synonyms": {
+        "fr": [
+          "remise à zéro vidange",
+          "clé d'entretien"
+        ],
+        "en": [
+          "service light reset",
+          "oil light reset"
+        ],
+        "pt": [
+          "reset da manutenção"
+        ],
+        "ar": [
+          "تصفير الصيانة"
+        ]
+      }
+    },
+    {
+      "key": "pre_purchase_inspection",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Inspection avant achat d'occasion",
+        "en": "Pre-purchase inspection",
+        "pt": "Inspeção antes da compra de usado",
+        "ar": "فحص قبل شراء سيارة مستعملة"
+      },
+      "synonyms": {
+        "fr": [
+          "contrôle achat occasion",
+          "expertise véhicule"
+        ],
+        "en": [
+          "used car inspection"
+        ],
+        "pt": [
+          "inspeção de usado"
+        ],
+        "ar": [
+          "فحص سيارة مستعملة"
+        ]
+      }
+    },
+    {
+      "key": "timing_chain",
+      "system": "engine",
+      "labels": {
+        "fr": "Chaîne de distribution",
+        "en": "Timing chain",
+        "pt": "Corrente de distribuição",
+        "ar": "جنزير التوقيت"
+      },
+      "synonyms": {
+        "fr": [
+          "chaine de distribution",
+          "kit chaîne"
+        ],
+        "en": [
+          "cam chain"
+        ],
+        "pt": [
+          "corrente"
+        ],
+        "ar": [
+          "كاتينة",
+          "جنزير المحرك"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "decarbonization",
+      "system": "engine",
+      "labels": {
+        "fr": "Décalaminage moteur",
+        "en": "Engine decarbonisation",
+        "pt": "Descarbonização do motor",
+        "ar": "إزالة الكربون من المحرك"
+      },
+      "synonyms": {
+        "fr": [
+          "décalaminage",
+          "nettoyage moteur à l'hydrogène",
+          "nettoyage injection"
+        ],
+        "en": [
+          "carbon clean",
+          "engine decoke"
+        ],
+        "pt": [
+          "limpeza do motor"
+        ],
+        "ar": [
+          "تنظيف المحرك من الكربون"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "cylinder_head",
+      "system": "engine",
+      "labels": {
+        "fr": "Culasse (réparation, rectification)",
+        "en": "Cylinder head (repair, skimming)",
+        "pt": "Cabeça do motor (reparação, retificação)",
+        "ar": "رأس المحرك (إصلاح وتسوية)"
+      },
+      "synonyms": {
+        "fr": [
+          "rectification culasse",
+          "surfaçage culasse"
+        ],
+        "en": [
+          "head skim"
+        ],
+        "pt": [
+          "retificação da cabeça",
+          "colaça"
+        ],
+        "ar": [
+          "تسوية الرأس",
+          "السلندر هيد"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "engine_replacement",
+      "system": "engine",
+      "labels": {
+        "fr": "Échange moteur (occasion ou reconditionné)",
+        "en": "Engine replacement (used or reconditioned)",
+        "pt": "Substituição do motor (usado ou recondicionado)",
+        "ar": "تبديل المحرك (مستعمل أو مجدد)"
+      },
+      "synonyms": {
+        "fr": [
+          "moteur d'occasion",
+          "changement moteur",
+          "moteur reconditionné"
+        ],
+        "en": [
+          "replacement engine",
+          "engine swap"
+        ],
+        "pt": [
+          "troca de motor"
+        ],
+        "ar": [
+          "تغيير المحرك",
+          "مكينة مستعملة"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "fuel_pump",
+      "system": "engine",
+      "labels": {
+        "fr": "Pompe à carburant (gavage)",
+        "en": "Fuel pump (lift pump)",
+        "pt": "Bomba de combustível",
+        "ar": "مضخة الوقود"
+      },
+      "synonyms": {
+        "fr": [
+          "pompe à essence",
+          "pompe de gavage",
+          "pompe à gasoil"
+        ],
+        "en": [
+          "lift pump",
+          "in-tank pump"
+        ],
+        "pt": [
+          "bomba de gasolina"
+        ],
+        "ar": [
+          "طرمبة البنزين",
+          "طلمبة الوقود"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "high_pressure_pump",
+      "system": "engine",
+      "labels": {
+        "fr": "Pompe haute pression (diesel)",
+        "en": "High-pressure fuel pump (diesel)",
+        "pt": "Bomba de alta pressão (diesel)",
+        "ar": "مضخة الضغط العالي (ديزل)"
+      },
+      "synonyms": {
+        "fr": [
+          "pompe injection",
+          "pompe hp",
+          "pompe à injection"
+        ],
+        "en": [
+          "injection pump",
+          "hp pump"
+        ],
+        "pt": [
+          "bomba injetora"
+        ],
+        "ar": [
+          "طرمبة الديزل",
+          "بمب الحقن"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "throttle_body",
+      "system": "engine",
+      "labels": {
+        "fr": "Boîtier papillon",
+        "en": "Throttle body",
+        "pt": "Corpo do acelerador (borboleta)",
+        "ar": "بوابة الهواء (الثروتل)"
+      },
+      "synonyms": {
+        "fr": [
+          "papillon des gaz",
+          "corps de papillon"
+        ],
+        "en": [
+          "throttle valve"
+        ],
+        "pt": [
+          "borboleta"
+        ],
+        "ar": [
+          "الثروتل",
+          "بوابة الهواء"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "maf_sensor",
+      "system": "engine",
+      "labels": {
+        "fr": "Débitmètre d'air",
+        "en": "Mass air flow sensor (MAF)",
+        "pt": "Medidor de massa de ar",
+        "ar": "حساس تدفق الهواء (MAF)"
+      },
+      "synonyms": {
+        "fr": [
+          "débitmètre",
+          "capteur débit d'air"
+        ],
+        "en": [
+          "maf",
+          "air flow meter"
+        ],
+        "pt": [
+          "debitómetro",
+          "maf"
+        ],
+        "ar": [
+          "حساس الهواء",
+          "maf"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "camshaft_sensor",
+      "system": "engine",
+      "labels": {
+        "fr": "Capteur d'arbre à cames",
+        "en": "Camshaft position sensor",
+        "pt": "Sensor da árvore de cames",
+        "ar": "حساس عمود الكامات"
+      },
+      "synonyms": {
+        "fr": [
+          "capteur cames",
+          "capteur de phase"
+        ],
+        "en": [
+          "cam sensor"
+        ],
+        "pt": [
+          "sensor de fase"
+        ],
+        "ar": [
+          "حساس الكامة"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "crankshaft_sensor",
+      "system": "engine",
+      "labels": {
+        "fr": "Capteur de vilebrequin (PMH)",
+        "en": "Crankshaft position sensor",
+        "pt": "Sensor da cambota (PMS)",
+        "ar": "حساس عمود المرفق (الكرنك)"
+      },
+      "synonyms": {
+        "fr": [
+          "capteur pmh",
+          "capteur vilebrequin"
+        ],
+        "en": [
+          "crank sensor",
+          "ckp sensor"
+        ],
+        "pt": [
+          "sensor pms"
+        ],
+        "ar": [
+          "حساس الكرنك"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "coolant_temp_sensor",
+      "system": "engine",
+      "labels": {
+        "fr": "Sonde de température d'eau",
+        "en": "Coolant temperature sensor",
+        "pt": "Sensor de temperatura do líquido de refrigeração",
+        "ar": "حساس حرارة الماء"
+      },
+      "synonyms": {
+        "fr": [
+          "sonde température moteur",
+          "capteur température liquide"
+        ],
+        "en": [
+          "temperature sensor"
+        ],
+        "pt": [
+          "sensor de temperatura"
+        ],
+        "ar": [
+          "حساس الحرارة"
+        ]
+      }
+    },
+    {
+      "key": "coolant_hoses",
+      "system": "engine",
+      "labels": {
+        "fr": "Durites de refroidissement",
+        "en": "Coolant hoses",
+        "pt": "Tubos do sistema de refrigeração",
+        "ar": "خراطيم التبريد"
+      },
+      "synonyms": {
+        "fr": [
+          "durite",
+          "durite d'eau",
+          "tuyau de radiateur"
+        ],
+        "en": [
+          "radiator hose"
+        ],
+        "pt": [
+          "tubo do radiador",
+          "mangueira"
+        ],
+        "ar": [
+          "لي الرادياتير",
+          "خرطوم الماء"
+        ]
+      }
+    },
+    {
+      "key": "expansion_tank",
+      "system": "engine",
+      "labels": {
+        "fr": "Vase d'expansion",
+        "en": "Expansion tank",
+        "pt": "Vaso de expansão",
+        "ar": "خزان التمدد (قربة الماء)"
+      },
+      "synonyms": {
+        "fr": [
+          "bocal liquide de refroidissement",
+          "bouchon de vase"
+        ],
+        "en": [
+          "coolant reservoir",
+          "header tank"
+        ],
+        "pt": [
+          "depósito do líquido"
+        ],
+        "ar": [
+          "قربة الماء",
+          "خزان الماء"
+        ]
+      }
+    },
+    {
+      "key": "cooling_fan",
+      "system": "engine",
+      "labels": {
+        "fr": "Motoventilateur de refroidissement",
+        "en": "Radiator cooling fan",
+        "pt": "Ventilador do radiador",
+        "ar": "مروحة الرادياتير"
+      },
+      "synonyms": {
+        "fr": [
+          "ventilateur moteur",
+          "ventilo radiateur",
+          "groupe motoventilateur"
+        ],
+        "en": [
+          "radiator fan",
+          "engine fan"
+        ],
+        "pt": [
+          "ventoinha"
+        ],
+        "ar": [
+          "مروحة التبريد",
+          "المروحة"
+        ]
+      }
+    },
+    {
+      "key": "oil_pump",
+      "system": "engine",
+      "labels": {
+        "fr": "Pompe à huile",
+        "en": "Oil pump",
+        "pt": "Bomba de óleo",
+        "ar": "مضخة الزيت"
+      },
+      "synonyms": {
+        "en": [
+          "engine oil pump"
+        ],
+        "ar": [
+          "طرمبة الزيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "sump_gasket",
+      "system": "engine",
+      "labels": {
+        "fr": "Joint de carter d'huile",
+        "en": "Oil sump gasket",
+        "pt": "Junta do cárter",
+        "ar": "جوان كارتير الزيت"
+      },
+      "synonyms": {
+        "fr": [
+          "carter d'huile",
+          "joint carter"
+        ],
+        "en": [
+          "oil pan gasket",
+          "sump"
+        ],
+        "pt": [
+          "cárter"
+        ],
+        "ar": [
+          "الكارتير",
+          "حوض الزيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "valve_cover_gasket",
+      "system": "engine",
+      "labels": {
+        "fr": "Joint de cache-culbuteurs",
+        "en": "Valve cover gasket",
+        "pt": "Junta da tampa das válvulas",
+        "ar": "جوان غطاء الصمامات"
+      },
+      "synonyms": {
+        "fr": [
+          "joint couvre-culasse",
+          "cache culbuteur"
+        ],
+        "en": [
+          "rocker cover gasket",
+          "cam cover gasket"
+        ],
+        "pt": [
+          "junta da tampa de válvulas"
+        ],
+        "ar": [
+          "جوان غطاء المحرك",
+          "جوان الغطاء"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "crankshaft_seal",
+      "system": "engine",
+      "labels": {
+        "fr": "Joint spi de vilebrequin",
+        "en": "Crankshaft oil seal",
+        "pt": "Retentor da cambota",
+        "ar": "صوفة عمود المرفق"
+      },
+      "synonyms": {
+        "fr": [
+          "joint spi",
+          "bague d'étanchéité"
+        ],
+        "en": [
+          "crank seal",
+          "main seal"
+        ],
+        "pt": [
+          "retentor"
+        ],
+        "ar": [
+          "صوفة الكرنك",
+          "سيل الزيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "turbo_hose",
+      "system": "engine",
+      "labels": {
+        "fr": "Durite de turbo",
+        "en": "Turbo boost hose",
+        "pt": "Tubo do turbo",
+        "ar": "خرطوم التيربو"
+      },
+      "synonyms": {
+        "fr": [
+          "durite d'air",
+          "manchon turbo"
+        ],
+        "en": [
+          "boost pipe",
+          "intercooler hose"
+        ],
+        "pt": [
+          "mangueira do turbo"
+        ],
+        "ar": [
+          "لي التيربو"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "intercooler",
+      "system": "engine",
+      "labels": {
+        "fr": "Échangeur air-air (intercooler)",
+        "en": "Intercooler",
+        "pt": "Intercooler",
+        "ar": "مبرد هواء الشاحن (إنتركولر)"
+      },
+      "synonyms": {
+        "fr": [
+          "échangeur",
+          "intercooler"
+        ],
+        "en": [
+          "charge air cooler"
+        ],
+        "pt": [
+          "permutador"
+        ],
+        "ar": [
+          "الانتركولر"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "vacuum_pump",
+      "system": "engine",
+      "labels": {
+        "fr": "Pompe à vide",
+        "en": "Vacuum pump",
+        "pt": "Bomba de vácuo",
+        "ar": "مضخة التفريغ"
+      },
+      "synonyms": {
+        "fr": [
+          "pompe à dépression"
+        ],
+        "en": [
+          "brake vacuum pump"
+        ],
+        "pt": [
+          "bomba de vácuo"
+        ],
+        "ar": [
+          "طرمبة الفاكيوم"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "oil_cooler",
+      "system": "engine",
+      "labels": {
+        "fr": "Refroidisseur d'huile (échangeur eau-huile)",
+        "en": "Oil cooler",
+        "pt": "Radiador de óleo",
+        "ar": "مبرد الزيت"
+      },
+      "synonyms": {
+        "fr": [
+          "échangeur eau huile",
+          "radiateur d'huile"
+        ],
+        "en": [
+          "oil heat exchanger"
+        ],
+        "pt": [
+          "refrigerador de óleo"
+        ],
+        "ar": [
+          "رادياتير الزيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "hydraulic_tappets",
+      "system": "engine",
+      "labels": {
+        "fr": "Poussoirs hydrauliques",
+        "en": "Hydraulic tappets (lifters)",
+        "pt": "Tuchos hidráulicos",
+        "ar": "الأكواب الهيدروليكية (التاكيهات)"
+      },
+      "synonyms": {
+        "fr": [
+          "poussoirs",
+          "culbuteurs"
+        ],
+        "en": [
+          "lifters",
+          "tappets"
+        ],
+        "pt": [
+          "tuches"
+        ],
+        "ar": [
+          "التاكيهات",
+          "البلوف"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "glow_plug_relay",
+      "system": "engine",
+      "labels": {
+        "fr": "Boîtier de préchauffage",
+        "en": "Glow plug relay",
+        "pt": "Relé das velas de incandescência",
+        "ar": "ريليه شمعات التسخين"
+      },
+      "synonyms": {
+        "fr": [
+          "relais de préchauffage",
+          "boitier préchauffage"
+        ],
+        "en": [
+          "glow plug control unit"
+        ],
+        "pt": [
+          "relé de pré-aquecimento"
+        ],
+        "ar": [
+          "ريليه التسخين"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "fuel_tank",
+      "system": "engine",
+      "labels": {
+        "fr": "Réservoir de carburant",
+        "en": "Fuel tank",
+        "pt": "Depósito de combustível",
+        "ar": "خزان الوقود"
+      },
+      "synonyms": {
+        "fr": [
+          "réservoir",
+          "jauge à carburant"
+        ],
+        "en": [
+          "petrol tank",
+          "fuel gauge"
+        ],
+        "pt": [
+          "depósito",
+          "boia do depósito"
+        ],
+        "ar": [
+          "تانك البنزين",
+          "خزان البنزين"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "lpg_injectors",
+      "system": "engine",
+      "labels": {
+        "fr": "Injecteurs GPL",
+        "en": "LPG injectors",
+        "pt": "Injetores GPL",
+        "ar": "بخاخات الغاز المسال"
+      },
+      "synonyms": {
+        "fr": [
+          "rampe gpl",
+          "injecteur gpl"
+        ],
+        "en": [
+          "lpg injector rail"
+        ],
+        "pt": [
+          "injetores de gás"
+        ],
+        "ar": [
+          "بخاخات الغاز"
+        ]
+      },
+      "energies": "lpg"
+    },
+    {
+      "key": "lpg_vaporizer",
+      "system": "engine",
+      "labels": {
+        "fr": "Détendeur GPL (vaporiseur)",
+        "en": "LPG reducer (vaporiser)",
+        "pt": "Redutor GPL",
+        "ar": "منظم الغاز المسال"
+      },
+      "synonyms": {
+        "fr": [
+          "détendeur",
+          "vaporisateur gpl"
+        ],
+        "en": [
+          "lpg vaporiser",
+          "reducer"
+        ],
+        "pt": [
+          "redutor"
+        ],
+        "ar": [
+          "منظم الغاز",
+          "الريجيلاتير"
+        ]
+      },
+      "energies": "lpg"
+    },
+    {
+      "key": "ecu",
+      "system": "engine",
+      "labels": {
+        "fr": "Calculateur moteur",
+        "en": "Engine control unit (ECU)",
+        "pt": "Centralina do motor",
+        "ar": "كمبيوتر المحرك (ECU)"
+      },
+      "synonyms": {
+        "fr": [
+          "calculateur",
+          "boîtier électronique moteur",
+          "reprogrammation"
+        ],
+        "en": [
+          "ecu",
+          "engine computer"
+        ],
+        "pt": [
+          "centralina",
+          "ecu"
+        ],
+        "ar": [
+          "كمبيوتر السيارة",
+          "ecu"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "start_stop",
+      "system": "engine",
+      "labels": {
+        "fr": "Système Start & Stop",
+        "en": "Start-stop system",
+        "pt": "Sistema start-stop",
+        "ar": "نظام التشغيل والإيقاف التلقائي"
+      },
+      "synonyms": {
+        "fr": [
+          "stop and start",
+          "start stop",
+          "stop & start"
+        ],
+        "en": [
+          "stop start",
+          "auto start stop"
+        ],
+        "pt": [
+          "start stop"
+        ],
+        "ar": [
+          "ستارت ستوب"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "brake_pads_rear",
+      "system": "brakes",
+      "labels": {
+        "fr": "Plaquettes de frein arrière",
+        "en": "Rear brake pads",
+        "pt": "Pastilhas de travão traseiras",
+        "ar": "تيل الفرامل الخلفي"
+      },
+      "synonyms": {
+        "fr": [
+          "plaquettes arrière"
+        ],
+        "en": [
+          "rear pads"
+        ],
+        "pt": [
+          "pastilhas traseiras"
+        ],
+        "ar": [
+          "فحمات خلفية"
+        ]
+      }
+    },
+    {
+      "key": "brake_discs_rear",
+      "system": "brakes",
+      "labels": {
+        "fr": "Disques et plaquettes arrière",
+        "en": "Rear discs and pads",
+        "pt": "Discos e pastilhas traseiros",
+        "ar": "أقراص وتيل الفرامل الخلفية"
+      },
+      "synonyms": {
+        "fr": [
+          "disques arrière"
+        ],
+        "en": [
+          "rear discs",
+          "rear rotors"
+        ],
+        "pt": [
+          "discos traseiros"
+        ],
+        "ar": [
+          "هوبات خلفية"
+        ]
+      }
+    },
+    {
+      "key": "brake_caliper",
+      "system": "brakes",
+      "labels": {
+        "fr": "Étrier de frein",
+        "en": "Brake caliper",
+        "pt": "Pinça de travão",
+        "ar": "كاليبر الفرامل"
+      },
+      "synonyms": {
+        "fr": [
+          "étrier",
+          "étrier grippé"
+        ],
+        "en": [
+          "caliper",
+          "seized caliper"
+        ],
+        "pt": [
+          "pinça"
+        ],
+        "ar": [
+          "الكاليبر",
+          "فك الفرامل"
+        ]
+      }
+    },
+    {
+      "key": "brake_hoses",
+      "system": "brakes",
+      "labels": {
+        "fr": "Flexibles et canalisations de frein",
+        "en": "Brake hoses and pipes",
+        "pt": "Tubos e flexíveis de travão",
+        "ar": "خراطيم وأنابيب الفرامل"
+      },
+      "synonyms": {
+        "fr": [
+          "flexible de frein",
+          "durite de frein",
+          "canalisation"
+        ],
+        "en": [
+          "brake line",
+          "brake pipe"
+        ],
+        "pt": [
+          "tubo de travão"
+        ],
+        "ar": [
+          "لي الفرامل",
+          "أنبوب الفرامل"
+        ]
+      }
+    },
+    {
+      "key": "master_cylinder",
+      "system": "brakes",
+      "labels": {
+        "fr": "Maître-cylindre de frein",
+        "en": "Brake master cylinder",
+        "pt": "Bomba de travão (cilindro mestre)",
+        "ar": "الأسطوانة الرئيسية للفرامل"
+      },
+      "synonyms": {
+        "fr": [
+          "maitre cylindre"
+        ],
+        "en": [
+          "master cylinder"
+        ],
+        "pt": [
+          "cilindro mestre"
+        ],
+        "ar": [
+          "علبة الفرامل الرئيسية",
+          "الماستر"
+        ]
+      }
+    },
+    {
+      "key": "brake_servo",
+      "system": "brakes",
+      "labels": {
+        "fr": "Servofrein (mastervac)",
+        "en": "Brake servo (booster)",
+        "pt": "Servofreio",
+        "ar": "معزز الفرامل (السيرفو)"
+      },
+      "synonyms": {
+        "fr": [
+          "mastervac",
+          "assistance de freinage"
+        ],
+        "en": [
+          "brake booster"
+        ],
+        "pt": [
+          "servo-freio"
+        ],
+        "ar": [
+          "السيرفو",
+          "البوستر"
+        ]
+      }
+    },
+    {
+      "key": "handbrake_cable",
+      "system": "brakes",
+      "labels": {
+        "fr": "Câble de frein à main",
+        "en": "Handbrake cable",
+        "pt": "Cabo do travão de mão",
+        "ar": "سلك فرامل اليد"
+      },
+      "synonyms": {
+        "fr": [
+          "câble frein de parking"
+        ],
+        "en": [
+          "parking brake cable"
+        ],
+        "pt": [
+          "cabo do travão"
+        ],
+        "ar": [
+          "سلك الهاند بريك"
+        ]
+      }
+    },
+    {
+      "key": "electric_parking_brake_motor",
+      "system": "brakes",
+      "labels": {
+        "fr": "Moteur de frein de parking électrique",
+        "en": "Electric parking brake motor",
+        "pt": "Motor do travão de estacionamento elétrico",
+        "ar": "محرك فرامل الوقوف الكهربائية"
+      },
+      "synonyms": {
+        "fr": [
+          "frein de parking électrique",
+          "moteur étrier arrière"
+        ],
+        "en": [
+          "epb motor",
+          "electronic handbrake"
+        ],
+        "pt": [
+          "travão de mão elétrico"
+        ],
+        "ar": [
+          "الهاند بريك الكهربائي"
+        ]
+      }
+    },
+    {
+      "key": "esp_unit",
+      "system": "brakes",
+      "labels": {
+        "fr": "Bloc hydraulique de freinage (ESP)",
+        "en": "Brake hydraulic unit (ESP)",
+        "pt": "Bloco hidráulico de travagem (ESP)",
+        "ar": "وحدة الفرامل الهيدروليكية (ESP)"
+      },
+      "synonyms": {
+        "fr": [
+          "esp",
+          "groupe hydraulique",
+          "bloc esp"
+        ],
+        "en": [
+          "esp",
+          "stability control"
+        ],
+        "pt": [
+          "esp"
+        ],
+        "ar": [
+          "esp",
+          "نظام الثبات"
+        ]
+      }
+    },
+    {
+      "key": "brake_light_switch",
+      "system": "brakes",
+      "labels": {
+        "fr": "Contacteur de feux stop",
+        "en": "Brake light switch",
+        "pt": "Interruptor das luzes de travagem",
+        "ar": "مفتاح أضواء الفرامل"
+      },
+      "synonyms": {
+        "fr": [
+          "contacteur de stop",
+          "feux stop"
+        ],
+        "en": [
+          "stop light switch"
+        ],
+        "pt": [
+          "interruptor do stop"
+        ],
+        "ar": [
+          "حساس الستوب"
+        ]
+      }
+    },
+    {
+      "key": "clutch_master_cylinder",
+      "system": "transmission",
+      "labels": {
+        "fr": "Émetteur d'embrayage",
+        "en": "Clutch master cylinder",
+        "pt": "Bomba da embraiagem",
+        "ar": "الأسطوانة الرئيسية للقابض"
+      },
+      "synonyms": {
+        "fr": [
+          "émetteur",
+          "maître-cylindre d'embrayage"
+        ],
+        "en": [
+          "clutch master"
+        ],
+        "pt": [
+          "cilindro emissor"
+        ],
+        "ar": [
+          "علبة الدبرياج العلوية"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "clutch_slave_cylinder",
+      "system": "transmission",
+      "labels": {
+        "fr": "Récepteur d'embrayage (butée hydraulique)",
+        "en": "Clutch slave cylinder (release bearing)",
+        "pt": "Cilindro recetor da embraiagem (rolamento)",
+        "ar": "الأسطوانة الفرعية للقابض (البلية)"
+      },
+      "synonyms": {
+        "fr": [
+          "récepteur",
+          "butée d'embrayage",
+          "butée hydraulique"
+        ],
+        "en": [
+          "release bearing",
+          "slave cylinder"
+        ],
+        "pt": [
+          "rolamento de embraiagem",
+          "recetor"
+        ],
+        "ar": [
+          "بلية الدبرياج",
+          "علبة الدبرياج السفلية"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "clutch_cable",
+      "system": "transmission",
+      "labels": {
+        "fr": "Câble d'embrayage",
+        "en": "Clutch cable",
+        "pt": "Cabo da embraiagem",
+        "ar": "سلك القابض"
+      },
+      "synonyms": {
+        "en": [
+          "clutch wire"
+        ],
+        "pt": [
+          "cabo de embreagem"
+        ],
+        "ar": [
+          "سلك الدبرياج"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gearbox_repair",
+      "system": "transmission",
+      "labels": {
+        "fr": "Boîte de vitesses manuelle (réparation)",
+        "en": "Manual gearbox (repair)",
+        "pt": "Caixa de velocidades manual (reparação)",
+        "ar": "علبة السرعات اليدوية (إصلاح)"
+      },
+      "synonyms": {
+        "fr": [
+          "boîte manuelle",
+          "boite de vitesse",
+          "roulement de boîte",
+          "synchro"
+        ],
+        "en": [
+          "manual transmission",
+          "gearbox rebuild"
+        ],
+        "pt": [
+          "caixa manual"
+        ],
+        "ar": [
+          "القير العادي",
+          "الجيربوكس"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gear_linkage",
+      "system": "transmission",
+      "labels": {
+        "fr": "Câbles et commande de boîte",
+        "en": "Gear linkage (cables)",
+        "pt": "Cabos e comando da caixa",
+        "ar": "أسلاك وذراع تبديل السرعات"
+      },
+      "synonyms": {
+        "fr": [
+          "câbles de boîte",
+          "tringlerie",
+          "levier de vitesse"
+        ],
+        "en": [
+          "gear cables",
+          "gear shifter"
+        ],
+        "pt": [
+          "cabos das mudanças"
+        ],
+        "ar": [
+          "أسلاك القير",
+          "عصا القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "automatic_gearbox_oil",
+      "system": "transmission",
+      "labels": {
+        "fr": "Vidange de boîte automatique",
+        "en": "Automatic transmission fluid change",
+        "pt": "Mudança de óleo da caixa automática",
+        "ar": "تغيير زيت القير الأوتوماتيك"
+      },
+      "synonyms": {
+        "fr": [
+          "vidange bva",
+          "huile boîte auto",
+          "vidange dynamique"
+        ],
+        "en": [
+          "atf change",
+          "transmission flush"
+        ],
+        "pt": [
+          "óleo da caixa automática"
+        ],
+        "ar": [
+          "زيت القير الأوتوماتيك"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "dual_clutch",
+      "system": "transmission",
+      "labels": {
+        "fr": "Boîte à double embrayage (DSG, EDC…)",
+        "en": "Dual-clutch gearbox (DSG, EDC…)",
+        "pt": "Caixa de dupla embraiagem (DSG, EDC…)",
+        "ar": "ناقل حركة مزدوج القابض (DSG)"
+      },
+      "synonyms": {
+        "fr": [
+          "dsg",
+          "edc",
+          "double embrayage",
+          "mécatronique"
+        ],
+        "en": [
+          "dsg",
+          "dct",
+          "mechatronic"
+        ],
+        "pt": [
+          "dsg",
+          "dupla embraiagem"
+        ],
+        "ar": [
+          "dsg",
+          "القير المزدوج"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "differential",
+      "system": "transmission",
+      "labels": {
+        "fr": "Différentiel",
+        "en": "Differential",
+        "pt": "Diferencial",
+        "ar": "الدفرنس (الترس التفاضلي)"
+      },
+      "synonyms": {
+        "fr": [
+          "pont",
+          "huile de pont"
+        ],
+        "en": [
+          "diff",
+          "axle oil"
+        ],
+        "pt": [
+          "diferencial"
+        ],
+        "ar": [
+          "الدفرنس",
+          "الكرونة"
+        ]
+      }
+    },
+    {
+      "key": "transfer_case",
+      "system": "transmission",
+      "labels": {
+        "fr": "Boîte de transfert et arbre de transmission (4x4)",
+        "en": "Transfer case and propshaft (4x4)",
+        "pt": "Caixa de transferência e veio de transmissão (4x4)",
+        "ar": "علبة التوزيع وعمود الإدارة (دفع رباعي)"
+      },
+      "synonyms": {
+        "fr": [
+          "4x4",
+          "transmission intégrale",
+          "arbre de transmission"
+        ],
+        "en": [
+          "4wd",
+          "propshaft",
+          "awd"
+        ],
+        "pt": [
+          "tração integral",
+          "4x4"
+        ],
+        "ar": [
+          "دفع رباعي",
+          "الشفت"
+        ]
+      }
+    },
+    {
+      "key": "gearbox_mount",
+      "system": "transmission",
+      "labels": {
+        "fr": "Support de boîte de vitesses",
+        "en": "Gearbox mount",
+        "pt": "Apoio da caixa de velocidades",
+        "ar": "قاعدة علبة السرعات"
+      },
+      "synonyms": {
+        "fr": [
+          "silentbloc de boîte",
+          "support boite"
+        ],
+        "en": [
+          "transmission mount"
+        ],
+        "pt": [
+          "coxim da caixa"
+        ],
+        "ar": [
+          "كرسي القير"
+        ]
+      }
+    },
+    {
+      "key": "gearbox_seal",
+      "system": "transmission",
+      "labels": {
+        "fr": "Joints de boîte de vitesses (fuite)",
+        "en": "Gearbox oil seals (leak)",
+        "pt": "Retentores da caixa (fuga)",
+        "ar": "صوفات علبة السرعات (تسريب)"
+      },
+      "synonyms": {
+        "fr": [
+          "joint spi de boîte",
+          "fuite boîte"
+        ],
+        "en": [
+          "gearbox leak",
+          "output shaft seal"
+        ],
+        "pt": [
+          "fuga da caixa"
+        ],
+        "ar": [
+          "تسريب زيت القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "springs",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Ressorts de suspension",
+        "en": "Suspension springs",
+        "pt": "Molas de suspensão",
+        "ar": "نوابض التعليق (السوست)"
+      },
+      "synonyms": {
+        "fr": [
+          "ressort",
+          "ressort cassé"
+        ],
+        "en": [
+          "coil springs",
+          "broken spring"
+        ],
+        "pt": [
+          "molas",
+          "mola partida"
+        ],
+        "ar": [
+          "السوست",
+          "اليايات"
+        ]
+      }
+    },
+    {
+      "key": "anti_roll_bar_link",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Biellettes de barre stabilisatrice",
+        "en": "Anti-roll bar links",
+        "pt": "Tirantes da barra estabilizadora",
+        "ar": "وصلات عمود التوازن"
+      },
+      "synonyms": {
+        "fr": [
+          "biellette de barre",
+          "barre stabilisatrice",
+          "barre antiroulis"
+        ],
+        "en": [
+          "drop links",
+          "sway bar links"
+        ],
+        "pt": [
+          "barra estabilizadora"
+        ],
+        "ar": [
+          "مساعد الميزان",
+          "عمود التوازن"
+        ]
+      }
+    },
+    {
+      "key": "strut_mount",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Coupelles de suspension",
+        "en": "Strut top mounts",
+        "pt": "Apoios dos amortecedores",
+        "ar": "كراسي المساعدات العلوية"
+      },
+      "synonyms": {
+        "fr": [
+          "coupelle",
+          "butée de suspension"
+        ],
+        "en": [
+          "top mount",
+          "strut bearing"
+        ],
+        "pt": [
+          "apoio do amortecedor"
+        ],
+        "ar": [
+          "كرسي المساعد",
+          "قاعدة المساعد"
+        ]
+      }
+    },
+    {
+      "key": "steering_rack",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Crémaillère de direction",
+        "en": "Steering rack",
+        "pt": "Caixa de direção (cremalheira)",
+        "ar": "علبة الدركسيون (الجريدة)"
+      },
+      "synonyms": {
+        "fr": [
+          "boîtier de direction",
+          "soufflet de crémaillère"
+        ],
+        "en": [
+          "rack and pinion"
+        ],
+        "pt": [
+          "caixa de direção"
+        ],
+        "ar": [
+          "علبة الدركسيون",
+          "الجريدة"
+        ]
+      }
+    },
+    {
+      "key": "power_steering_pump",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Pompe de direction assistée",
+        "en": "Power steering pump",
+        "pt": "Bomba da direção assistida",
+        "ar": "مضخة التوجيه المعزز"
+      },
+      "synonyms": {
+        "fr": [
+          "pompe de direction",
+          "groupe électropompe"
+        ],
+        "en": [
+          "steering pump"
+        ],
+        "pt": [
+          "bomba da direção"
+        ],
+        "ar": [
+          "طرمبة الدركسيون",
+          "بمب الباور"
+        ]
+      }
+    },
+    {
+      "key": "power_steering_fluid",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Liquide de direction assistée",
+        "en": "Power steering fluid",
+        "pt": "Óleo da direção assistida",
+        "ar": "زيت التوجيه المعزز"
+      },
+      "synonyms": {
+        "fr": [
+          "huile de direction",
+          "lhm"
+        ],
+        "en": [
+          "steering fluid"
+        ],
+        "pt": [
+          "óleo da direção"
+        ],
+        "ar": [
+          "زيت الدركسيون",
+          "زيت الباور"
+        ]
+      }
+    },
+    {
+      "key": "wheel_hub",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Moyeu de roue",
+        "en": "Wheel hub",
+        "pt": "Cubo de roda",
+        "ar": "محور العجلة (الصرة)"
+      },
+      "synonyms": {
+        "fr": [
+          "moyeu",
+          "fusée"
+        ],
+        "en": [
+          "hub",
+          "stub axle"
+        ],
+        "pt": [
+          "cubo"
+        ],
+        "ar": [
+          "الصرة",
+          "المحور"
+        ]
+      }
+    },
+    {
+      "key": "tyre_puncture",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Réparation de crevaison",
+        "en": "Puncture repair",
+        "pt": "Reparação de furo",
+        "ar": "إصلاح ثقب الإطار"
+      },
+      "synonyms": {
+        "fr": [
+          "crevaison",
+          "pneu crevé",
+          "mèche"
+        ],
+        "en": [
+          "flat tyre",
+          "puncture",
+          "flat tire"
+        ],
+        "pt": [
+          "furo",
+          "pneu furado"
+        ],
+        "ar": [
+          "بنشر",
+          "تصليح الكاوتش"
+        ]
+      }
+    },
+    {
+      "key": "tyre_pressure_sensor",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Capteurs de pression des pneus (TPMS)",
+        "en": "Tyre pressure sensors (TPMS)",
+        "pt": "Sensores de pressão dos pneus (TPMS)",
+        "ar": "حساسات ضغط الإطارات (TPMS)"
+      },
+      "synonyms": {
+        "fr": [
+          "tpms",
+          "valve capteur",
+          "capteur pression"
+        ],
+        "en": [
+          "tpms",
+          "tire pressure sensor"
+        ],
+        "pt": [
+          "tpms"
+        ],
+        "ar": [
+          "حساس الهواء",
+          "tpms"
+        ]
+      }
+    },
+    {
+      "key": "seasonal_tyres",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Changement des pneus été / hiver",
+        "en": "Summer / winter tyre change",
+        "pt": "Troca de pneus de verão / inverno",
+        "ar": "تبديل إطارات الصيف / الشتاء"
+      },
+      "synonyms": {
+        "fr": [
+          "pneus hiver",
+          "pneus neige",
+          "pneus été"
+        ],
+        "en": [
+          "winter tyres",
+          "snow tires"
+        ],
+        "pt": [
+          "pneus de inverno"
+        ],
+        "ar": [
+          "إطارات الشتاء",
+          "كاوتش الثلج"
+        ]
+      }
+    },
+    {
+      "key": "tyre_storage",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Gardiennage de pneus",
+        "en": "Tyre storage",
+        "pt": "Armazenamento de pneus",
+        "ar": "تخزين الإطارات"
+      },
+      "synonyms": {
+        "fr": [
+          "stockage pneus",
+          "hôtel à pneus"
+        ],
+        "en": [
+          "tyre hotel"
+        ],
+        "pt": [
+          "guarda de pneus"
+        ],
+        "ar": [
+          "حفظ الإطارات"
+        ]
+      }
+    },
+    {
+      "key": "rim_repair",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Réparation de jantes",
+        "en": "Alloy wheel repair",
+        "pt": "Reparação de jantes",
+        "ar": "إصلاح الجنوط"
+      },
+      "synonyms": {
+        "fr": [
+          "jante",
+          "jante voilée",
+          "rénovation jantes"
+        ],
+        "en": [
+          "rim repair",
+          "buckled wheel"
+        ],
+        "pt": [
+          "jante empenada"
+        ],
+        "ar": [
+          "الجنط",
+          "تعديل الجنوط"
+        ]
+      }
+    },
+    {
+      "key": "rear_axle",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Train arrière (silentblocs d'essieu)",
+        "en": "Rear axle (bushes)",
+        "pt": "Eixo traseiro (casquilhos)",
+        "ar": "المحور الخلفي (جلب الدنجل)"
+      },
+      "synonyms": {
+        "fr": [
+          "essieu arrière",
+          "silentbloc de train arrière"
+        ],
+        "en": [
+          "rear axle bushes",
+          "trailing arm"
+        ],
+        "pt": [
+          "eixo traseiro"
+        ],
+        "ar": [
+          "الدنجل الخلفي",
+          "المحور الخلفي"
+        ]
+      }
+    },
+    {
+      "key": "air_suspension",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Suspension pneumatique",
+        "en": "Air suspension",
+        "pt": "Suspensão pneumática",
+        "ar": "التعليق الهوائي"
+      },
+      "synonyms": {
+        "fr": [
+          "coussin d'air",
+          "compresseur de suspension",
+          "hydractive"
+        ],
+        "en": [
+          "air bag suspension",
+          "air spring"
+        ],
+        "pt": [
+          "suspensão a ar"
+        ],
+        "ar": [
+          "المساعدات الهوائية"
+        ]
+      }
+    },
+    {
+      "key": "steering_column",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Colonne de direction",
+        "en": "Steering column",
+        "pt": "Coluna de direção",
+        "ar": "عمود التوجيه"
+      },
+      "synonyms": {
+        "fr": [
+          "colonne",
+          "neiman",
+          "antivol de direction"
+        ],
+        "en": [
+          "steering lock"
+        ],
+        "pt": [
+          "coluna"
+        ],
+        "ar": [
+          "عمود الدركسيون"
+        ]
+      }
+    },
+    {
+      "key": "exhaust_manifold",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Collecteur d'échappement et joint",
+        "en": "Exhaust manifold and gasket",
+        "pt": "Coletor de escape e junta",
+        "ar": "مجمع العادم والجوان"
+      },
+      "synonyms": {
+        "fr": [
+          "collecteur échappement",
+          "joint de collecteur"
+        ],
+        "en": [
+          "manifold gasket"
+        ],
+        "pt": [
+          "coletor de escape"
+        ],
+        "ar": [
+          "مشعب العادم",
+          "جوان الأكزوست"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "flexible_pipe",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Flexible d'échappement",
+        "en": "Exhaust flexi pipe",
+        "pt": "Flexível de escape",
+        "ar": "الوصلة المرنة للعادم"
+      },
+      "synonyms": {
+        "fr": [
+          "flexible",
+          "tresse d'échappement"
+        ],
+        "en": [
+          "flex pipe"
+        ],
+        "pt": [
+          "flexível"
+        ],
+        "ar": [
+          "الفلكسبل",
+          "وصلة الشكمان"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "exhaust_mount",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Supports et silentblocs d'échappement",
+        "en": "Exhaust mounts and hangers",
+        "pt": "Apoios do escape",
+        "ar": "حمالات العادم"
+      },
+      "synonyms": {
+        "fr": [
+          "silentbloc échappement",
+          "attache échappement"
+        ],
+        "en": [
+          "exhaust hanger"
+        ],
+        "pt": [
+          "borrachas do escape"
+        ],
+        "ar": [
+          "جلب الشكمان",
+          "تعليقة الأكزوست"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "dpf_cleaning",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Nettoyage et régénération du FAP",
+        "en": "DPF cleaning and regeneration",
+        "pt": "Limpeza e regeneração do FAP",
+        "ar": "تنظيف وتجديد فلتر الجسيمات"
+      },
+      "synonyms": {
+        "fr": [
+          "régénération fap",
+          "nettoyage fap",
+          "décrassage"
+        ],
+        "en": [
+          "dpf clean",
+          "forced regeneration"
+        ],
+        "pt": [
+          "regeneração do fap"
+        ],
+        "ar": [
+          "تنظيف فلتر الدخان"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "dpf_pressure_sensor",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Capteur de pression différentielle (FAP)",
+        "en": "DPF differential pressure sensor",
+        "pt": "Sensor de pressão diferencial (FAP)",
+        "ar": "حساس الضغط التفاضلي (DPF)"
+      },
+      "synonyms": {
+        "fr": [
+          "capteur fap",
+          "capteur de pression fap"
+        ],
+        "en": [
+          "dpf sensor"
+        ],
+        "pt": [
+          "sensor do fap"
+        ],
+        "ar": [
+          "حساس فلتر الدخان"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "nox_sensor",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Sonde NOx",
+        "en": "NOx sensor",
+        "pt": "Sensor de NOx",
+        "ar": "حساس أكاسيد النيتروجين (NOx)"
+      },
+      "synonyms": {
+        "fr": [
+          "capteur nox"
+        ],
+        "en": [
+          "nox"
+        ],
+        "pt": [
+          "nox"
+        ],
+        "ar": [
+          "حساس nox"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "adblue_tank_pump",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Réservoir et pompe AdBlue",
+        "en": "AdBlue tank and pump",
+        "pt": "Depósito e bomba AdBlue",
+        "ar": "خزان ومضخة AdBlue"
+      },
+      "synonyms": {
+        "fr": [
+          "réservoir adblue",
+          "pompe adblue",
+          "injecteur adblue"
+        ],
+        "en": [
+          "adblue pump",
+          "adblue heater"
+        ],
+        "pt": [
+          "bomba adblue"
+        ],
+        "ar": [
+          "طرمبة ادبلو"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "exhaust_temp_sensor",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Sonde de température des gaz d'échappement",
+        "en": "Exhaust gas temperature sensor",
+        "pt": "Sensor de temperatura dos gases de escape",
+        "ar": "حساس حرارة غازات العادم"
+      },
+      "synonyms": {
+        "fr": [
+          "sonde température échappement",
+          "sonde egt"
+        ],
+        "en": [
+          "egt sensor"
+        ],
+        "pt": [
+          "sensor egt"
+        ],
+        "ar": [
+          "حساس حرارة الأكزوست"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "immobiliser",
+      "system": "electrical",
+      "labels": {
+        "fr": "Antidémarrage (transpondeur)",
+        "en": "Immobiliser (transponder)",
+        "pt": "Imobilizador (transponder)",
+        "ar": "نظام منع التشغيل (الإيموبلايزر)"
+      },
+      "synonyms": {
+        "fr": [
+          "antidemarrage",
+          "transpondeur",
+          "antivol"
+        ],
+        "en": [
+          "immobilizer",
+          "transponder"
+        ],
+        "pt": [
+          "imobilizador"
+        ],
+        "ar": [
+          "الإيموبلايزر"
+        ]
+      }
+    },
+    {
+      "key": "car_key",
+      "system": "electrical",
+      "labels": {
+        "fr": "Clé et télécommande (duplication, pile)",
+        "en": "Key and remote (copy, battery)",
+        "pt": "Chave e comando (cópia, pilha)",
+        "ar": "المفتاح والريموت (نسخ، بطارية)"
+      },
+      "synonyms": {
+        "fr": [
+          "clé",
+          "télécommande",
+          "double de clé",
+          "carte mains libres"
+        ],
+        "en": [
+          "key fob",
+          "spare key",
+          "remote"
+        ],
+        "pt": [
+          "chave",
+          "comando"
+        ],
+        "ar": [
+          "المفتاح",
+          "الريموت",
+          "نسخ مفتاح"
+        ]
+      }
+    },
+    {
+      "key": "central_locking",
+      "system": "electrical",
+      "labels": {
+        "fr": "Verrouillage centralisé",
+        "en": "Central locking",
+        "pt": "Fecho centralizado",
+        "ar": "القفل المركزي"
+      },
+      "synonyms": {
+        "fr": [
+          "fermeture centralisée",
+          "condamnation"
+        ],
+        "en": [
+          "door locking"
+        ],
+        "pt": [
+          "fecho central"
+        ],
+        "ar": [
+          "السنترال لوك"
+        ]
+      }
+    },
+    {
+      "key": "horn",
+      "system": "electrical",
+      "labels": {
+        "fr": "Klaxon (avertisseur sonore)",
+        "en": "Horn",
+        "pt": "Buzina",
+        "ar": "الزمور (البوق)"
+      },
+      "synonyms": {
+        "fr": [
+          "avertisseur"
+        ],
+        "en": [
+          "car horn"
+        ],
+        "pt": [
+          "buzina"
+        ],
+        "ar": [
+          "الزامور",
+          "الهون"
+        ]
+      }
+    },
+    {
+      "key": "fuses_relays",
+      "system": "electrical",
+      "labels": {
+        "fr": "Fusibles et relais",
+        "en": "Fuses and relays",
+        "pt": "Fusíveis e relés",
+        "ar": "الفيوزات والريليهات"
+      },
+      "synonyms": {
+        "fr": [
+          "fusible",
+          "relais",
+          "boîte à fusibles"
+        ],
+        "en": [
+          "fuse",
+          "relay",
+          "fuse box"
+        ],
+        "pt": [
+          "fusível",
+          "relé"
+        ],
+        "ar": [
+          "فيوز",
+          "ريليه"
+        ]
+      }
+    },
+    {
+      "key": "wiring",
+      "system": "electrical",
+      "labels": {
+        "fr": "Faisceau électrique (recherche de panne)",
+        "en": "Wiring loom (fault finding)",
+        "pt": "Cablagem elétrica (procura de avaria)",
+        "ar": "الضفيرة الكهربائية (البحث عن العطل)"
+      },
+      "synonyms": {
+        "fr": [
+          "faisceau",
+          "câblage",
+          "court-circuit",
+          "connecteur"
+        ],
+        "en": [
+          "wiring harness",
+          "short circuit"
+        ],
+        "pt": [
+          "cablagem",
+          "curto-circuito"
+        ],
+        "ar": [
+          "الأسلاك",
+          "ماس كهربائي"
+        ]
+      }
+    },
+    {
+      "key": "dashboard",
+      "system": "electrical",
+      "labels": {
+        "fr": "Tableau de bord (compteur, écran)",
+        "en": "Instrument cluster (dashboard)",
+        "pt": "Quadrante (painel de instrumentos)",
+        "ar": "لوحة العدادات (الطبلون)"
+      },
+      "synonyms": {
+        "fr": [
+          "compteur",
+          "combiné d'instruments",
+          "afficheur"
+        ],
+        "en": [
+          "dashboard",
+          "speedometer"
+        ],
+        "pt": [
+          "painel",
+          "conta-quilómetros"
+        ],
+        "ar": [
+          "الطبلون",
+          "العداد"
+        ]
+      }
+    },
+    {
+      "key": "parking_sensors",
+      "system": "electrical",
+      "labels": {
+        "fr": "Radars de recul (aide au stationnement)",
+        "en": "Parking sensors",
+        "pt": "Sensores de estacionamento",
+        "ar": "حساسات الركن"
+      },
+      "synonyms": {
+        "fr": [
+          "radar de recul",
+          "capteurs de stationnement",
+          "radar avant"
+        ],
+        "en": [
+          "park assist",
+          "reversing sensors"
+        ],
+        "pt": [
+          "sensores de marcha atrás"
+        ],
+        "ar": [
+          "حساسات الخلفية",
+          "حساس الرجوع"
+        ]
+      }
+    },
+    {
+      "key": "reversing_camera",
+      "system": "electrical",
+      "labels": {
+        "fr": "Caméra de recul",
+        "en": "Reversing camera",
+        "pt": "Câmara de marcha-atrás",
+        "ar": "كاميرا الرجوع"
+      },
+      "synonyms": {
+        "fr": [
+          "caméra arrière"
+        ],
+        "en": [
+          "backup camera",
+          "rear camera"
+        ],
+        "pt": [
+          "câmara traseira"
+        ],
+        "ar": [
+          "كاميرا خلفية"
+        ]
+      }
+    },
+    {
+      "key": "radio_navigation",
+      "system": "electrical",
+      "labels": {
+        "fr": "Autoradio, écran multimédia et GPS",
+        "en": "Radio, infotainment screen and sat nav",
+        "pt": "Autorrádio, ecrã multimédia e GPS",
+        "ar": "الراديو والشاشة والملاحة"
+      },
+      "synonyms": {
+        "fr": [
+          "autoradio",
+          "gps",
+          "écran tactile",
+          "carplay"
+        ],
+        "en": [
+          "head unit",
+          "infotainment",
+          "navigation"
+        ],
+        "pt": [
+          "rádio",
+          "navegação"
+        ],
+        "ar": [
+          "المسجل",
+          "الشاشة",
+          "جي بي اس"
+        ]
+      }
+    },
+    {
+      "key": "headlight_adjustment",
+      "system": "electrical",
+      "labels": {
+        "fr": "Réglage des phares",
+        "en": "Headlight alignment",
+        "pt": "Regulação dos faróis",
+        "ar": "ضبط الأضواء الأمامية"
+      },
+      "synonyms": {
+        "fr": [
+          "réglage feux",
+          "hauteur des phares"
+        ],
+        "en": [
+          "headlight aim"
+        ],
+        "pt": [
+          "afinação dos faróis"
+        ],
+        "ar": [
+          "ضبط الأنوار"
+        ]
+      }
+    },
+    {
+      "key": "xenon_led",
+      "system": "electrical",
+      "labels": {
+        "fr": "Phares xénon ou LED (ballast, module)",
+        "en": "Xenon or LED headlights (ballast, module)",
+        "pt": "Faróis de xénon ou LED (balastro, módulo)",
+        "ar": "مصابيح زينون أو LED (البالاست)"
+      },
+      "synonyms": {
+        "fr": [
+          "xénon",
+          "ballast",
+          "phare led",
+          "module led"
+        ],
+        "en": [
+          "hid ballast",
+          "led headlight"
+        ],
+        "pt": [
+          "xénon",
+          "balastro"
+        ],
+        "ar": [
+          "زينون",
+          "البالاست"
+        ]
+      }
+    },
+    {
+      "key": "wiper_motor",
+      "system": "electrical",
+      "labels": {
+        "fr": "Moteur et tringlerie d'essuie-glace",
+        "en": "Wiper motor and linkage",
+        "pt": "Motor e mecanismo do limpa-para-brisas",
+        "ar": "محرك المساحات"
+      },
+      "synonyms": {
+        "fr": [
+          "moteur essuie glace",
+          "mécanisme essuie-glace"
+        ],
+        "en": [
+          "wiper linkage"
+        ],
+        "pt": [
+          "motor do limpa-vidros"
+        ],
+        "ar": [
+          "ماتور المساحات"
+        ]
+      }
+    },
+    {
+      "key": "heated_seats",
+      "system": "electrical",
+      "labels": {
+        "fr": "Sièges chauffants et électriques",
+        "en": "Heated and electric seats",
+        "pt": "Bancos aquecidos e elétricos",
+        "ar": "المقاعد المدفأة والكهربائية"
+      },
+      "synonyms": {
+        "fr": [
+          "siège chauffant",
+          "siège électrique"
+        ],
+        "en": [
+          "seat heater",
+          "power seat"
+        ],
+        "pt": [
+          "bancos aquecidos"
+        ],
+        "ar": [
+          "تدفئة المقاعد"
+        ]
+      }
+    },
+    {
+      "key": "airbag",
+      "system": "electrical",
+      "labels": {
+        "fr": "Airbags (diagnostic, remplacement)",
+        "en": "Airbags (diagnosis, replacement)",
+        "pt": "Airbags (diagnóstico, substituição)",
+        "ar": "الوسائد الهوائية (تشخيص واستبدال)"
+      },
+      "synonyms": {
+        "fr": [
+          "airbag",
+          "coussin gonflable",
+          "contacteur tournant"
+        ],
+        "en": [
+          "srs",
+          "clock spring"
+        ],
+        "pt": [
+          "airbag"
+        ],
+        "ar": [
+          "الإيرباج",
+          "الوسادة الهوائية"
+        ]
+      }
+    },
+    {
+      "key": "adas_calibration",
+      "system": "electrical",
+      "labels": {
+        "fr": "Calibrage des aides à la conduite (caméra, radar)",
+        "en": "ADAS calibration (camera, radar)",
+        "pt": "Calibração dos sistemas de assistência (câmara, radar)",
+        "ar": "معايرة أنظمة مساعدة السائق (الكاميرا والرادار)"
+      },
+      "synonyms": {
+        "fr": [
+          "calibrage caméra",
+          "adas",
+          "régulateur adaptatif",
+          "aide au maintien de voie"
+        ],
+        "en": [
+          "adas",
+          "lane assist",
+          "adaptive cruise"
+        ],
+        "pt": [
+          "adas"
+        ],
+        "ar": [
+          "معايرة الكاميرا",
+          "adas"
+        ]
+      }
+    },
+    {
+      "key": "electric_mirrors",
+      "system": "electrical",
+      "labels": {
+        "fr": "Rétroviseurs électriques (moteur, rabattement)",
+        "en": "Electric mirrors (motor, folding)",
+        "pt": "Retrovisores elétricos (motor, rebatimento)",
+        "ar": "المرايا الكهربائية (المحرك والطي)"
+      },
+      "synonyms": {
+        "fr": [
+          "rétroviseur électrique",
+          "rabattement rétro"
+        ],
+        "en": [
+          "power mirror",
+          "mirror folding"
+        ],
+        "pt": [
+          "retrovisor elétrico"
+        ],
+        "ar": [
+          "المرايات الكهربائية"
+        ]
+      }
+    },
+    {
+      "key": "ac_leak",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Recherche de fuite de climatisation",
+        "en": "Air conditioning leak test",
+        "pt": "Deteção de fugas do ar condicionado",
+        "ar": "كشف تسرب المكيف"
+      },
+      "synonyms": {
+        "fr": [
+          "fuite clim",
+          "test d'étanchéité clim"
+        ],
+        "en": [
+          "ac leak",
+          "aircon leak"
+        ],
+        "pt": [
+          "fuga do ar condicionado"
+        ],
+        "ar": [
+          "تسريب غاز المكيف"
+        ]
+      }
+    },
+    {
+      "key": "ac_condenser",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Condenseur de climatisation",
+        "en": "Air conditioning condenser",
+        "pt": "Condensador do ar condicionado",
+        "ar": "مكثف المكيف (الكوندنسر)"
+      },
+      "synonyms": {
+        "fr": [
+          "condenseur",
+          "radiateur de clim"
+        ],
+        "en": [
+          "ac condenser"
+        ],
+        "pt": [
+          "condensador"
+        ],
+        "ar": [
+          "الكوندنسر",
+          "رادياتير المكيف"
+        ]
+      }
+    },
+    {
+      "key": "ac_disinfection",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Nettoyage et désinfection de la climatisation",
+        "en": "Air conditioning cleaning and disinfection",
+        "pt": "Limpeza e desinfeção do ar condicionado",
+        "ar": "تنظيف وتعقيم المكيف"
+      },
+      "synonyms": {
+        "fr": [
+          "désinfection clim",
+          "traitement antibactérien",
+          "nettoyage clim"
+        ],
+        "en": [
+          "ac sanitise",
+          "aircon clean"
+        ],
+        "pt": [
+          "desinfeção"
+        ],
+        "ar": [
+          "تعقيم المكيف"
+        ]
+      }
+    },
+    {
+      "key": "heater_core",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Radiateur de chauffage",
+        "en": "Heater matrix",
+        "pt": "Radiador da sofagem",
+        "ar": "رادياتير التدفئة"
+      },
+      "synonyms": {
+        "fr": [
+          "radiateur de chauffage",
+          "aérotherme"
+        ],
+        "en": [
+          "heater core"
+        ],
+        "pt": [
+          "radiador de aquecimento"
+        ],
+        "ar": [
+          "رادياتير الدفاية"
+        ]
+      }
+    },
+    {
+      "key": "blower_motor",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Pulseur d'air (ventilation)",
+        "en": "Blower motor",
+        "pt": "Motor da ventilação",
+        "ar": "مروحة المكيف الداخلية"
+      },
+      "synonyms": {
+        "fr": [
+          "pulseur",
+          "ventilation habitacle",
+          "moteur de ventilation"
+        ],
+        "en": [
+          "heater fan",
+          "blower"
+        ],
+        "pt": [
+          "ventilador da sofagem"
+        ],
+        "ar": [
+          "مروحة الدفاية",
+          "البلاور"
+        ]
+      }
+    },
+    {
+      "key": "blower_resistor",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Résistance de pulseur",
+        "en": "Blower motor resistor",
+        "pt": "Resistência da ventilação",
+        "ar": "مقاومة مروحة المكيف"
+      },
+      "synonyms": {
+        "fr": [
+          "résistance de ventilation",
+          "module de pulseur"
+        ],
+        "en": [
+          "heater resistor"
+        ],
+        "pt": [
+          "resistência da sofagem"
+        ],
+        "ar": [
+          "مقاومة البلاور"
+        ]
+      }
+    },
+    {
+      "key": "climate_control",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Commandes de chauffage et climatisation",
+        "en": "Heating and air conditioning controls",
+        "pt": "Comandos de aquecimento e ar condicionado",
+        "ar": "أزرار التدفئة والتكييف"
+      },
+      "synonyms": {
+        "fr": [
+          "clim automatique",
+          "volet de mixage",
+          "commande de chauffage",
+          "moteur de volet"
+        ],
+        "en": [
+          "climate control",
+          "blend door"
+        ],
+        "pt": [
+          "climatização automática"
+        ],
+        "ar": [
+          "لوحة المكيف",
+          "قلاب الهواء"
+        ]
+      }
+    },
+    {
+      "key": "ac_evaporator",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Évaporateur de climatisation",
+        "en": "Air conditioning evaporator",
+        "pt": "Evaporador do ar condicionado",
+        "ar": "مبخر المكيف (الثلاجة)"
+      },
+      "synonyms": {
+        "fr": [
+          "évaporateur",
+          "évacuation d'eau de clim"
+        ],
+        "en": [
+          "evaporator"
+        ],
+        "pt": [
+          "evaporador"
+        ],
+        "ar": [
+          "ثلاجة المكيف",
+          "المبخر"
+        ]
+      }
+    },
+    {
+      "key": "side_window",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Vitre latérale",
+        "en": "Side window",
+        "pt": "Vidro lateral",
+        "ar": "الزجاج الجانبي"
+      },
+      "synonyms": {
+        "fr": [
+          "vitre cassée",
+          "vitre de porte",
+          "custode"
+        ],
+        "en": [
+          "door glass",
+          "broken window"
+        ],
+        "pt": [
+          "vidro da porta"
+        ],
+        "ar": [
+          "زجاج الباب"
+        ]
+      }
+    },
+    {
+      "key": "rear_window",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Lunette arrière",
+        "en": "Rear windscreen",
+        "pt": "Óculo traseiro",
+        "ar": "الزجاج الخلفي"
+      },
+      "synonyms": {
+        "fr": [
+          "vitre arrière",
+          "dégivrage lunette"
+        ],
+        "en": [
+          "rear window",
+          "back glass"
+        ],
+        "pt": [
+          "vidro traseiro"
+        ],
+        "ar": [
+          "الزجاج الخلفي"
+        ]
+      }
+    },
+    {
+      "key": "mirror_glass",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Rétroviseur extérieur (coque, miroir)",
+        "en": "Wing mirror (cover, glass)",
+        "pt": "Espelho retrovisor (capa, vidro)",
+        "ar": "المرآة الجانبية (الغطاء والزجاج)"
+      },
+      "synonyms": {
+        "fr": [
+          "rétroviseur",
+          "rétro cassé",
+          "miroir"
+        ],
+        "en": [
+          "side mirror",
+          "door mirror"
+        ],
+        "pt": [
+          "retrovisor",
+          "espelho"
+        ],
+        "ar": [
+          "المراية",
+          "مراية جانبية"
+        ]
+      }
+    },
+    {
+      "key": "paint",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Peinture (élément ou complète)",
+        "en": "Paintwork (panel or full)",
+        "pt": "Pintura (peça ou completa)",
+        "ar": "الدهان (قطعة أو كامل)"
+      },
+      "synonyms": {
+        "fr": [
+          "peinture voiture",
+          "vernis"
+        ],
+        "en": [
+          "respray",
+          "paint"
+        ],
+        "pt": [
+          "pintura"
+        ],
+        "ar": [
+          "البوية",
+          "صبغ"
+        ]
+      }
+    },
+    {
+      "key": "dent_repair",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Débosselage sans peinture",
+        "en": "Paintless dent repair",
+        "pt": "Reparação de mossas sem pintura",
+        "ar": "إصلاح الطعجات بدون دهان"
+      },
+      "synonyms": {
+        "fr": [
+          "débosselage",
+          "bosse",
+          "grêle"
+        ],
+        "en": [
+          "dent",
+          "hail damage"
+        ],
+        "pt": [
+          "mossa",
+          "amolgadela"
+        ],
+        "ar": [
+          "طعجة",
+          "سمكرة"
+        ]
+      }
+    },
+    {
+      "key": "bumper",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Pare-chocs (réparation, remplacement)",
+        "en": "Bumper (repair, replacement)",
+        "pt": "Para-choques (reparação, substituição)",
+        "ar": "الصدام (إصلاح أو تبديل)"
+      },
+      "synonyms": {
+        "fr": [
+          "pare choc",
+          "bouclier"
+        ],
+        "en": [
+          "bumper"
+        ],
+        "pt": [
+          "para-choques"
+        ],
+        "ar": [
+          "الصدام",
+          "الدعامية"
+        ]
+      }
+    },
+    {
+      "key": "scratch_repair",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Retouche de rayures",
+        "en": "Scratch repair",
+        "pt": "Reparação de riscos",
+        "ar": "إصلاح الخدوش"
+      },
+      "synonyms": {
+        "fr": [
+          "rayure",
+          "éraflure",
+          "polissage"
+        ],
+        "en": [
+          "scratch",
+          "scuff",
+          "polishing"
+        ],
+        "pt": [
+          "risco",
+          "polimento"
+        ],
+        "ar": [
+          "خدش",
+          "تلميع"
+        ]
+      }
+    },
+    {
+      "key": "door_lock",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Serrure et poignée de porte",
+        "en": "Door lock and handle",
+        "pt": "Fechadura e puxador da porta",
+        "ar": "قفل ومقبض الباب"
+      },
+      "synonyms": {
+        "fr": [
+          "serrure",
+          "poignée de porte",
+          "barillet"
+        ],
+        "en": [
+          "door handle",
+          "lock"
+        ],
+        "pt": [
+          "fechadura",
+          "puxador"
+        ],
+        "ar": [
+          "قفل الباب",
+          "مسكة الباب"
+        ]
+      }
+    },
+    {
+      "key": "boot_strut",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Vérins de hayon ou de capot",
+        "en": "Tailgate or bonnet struts",
+        "pt": "Amortecedores da mala ou do capô",
+        "ar": "مكابس الشنطة أو الكبوت"
+      },
+      "synonyms": {
+        "fr": [
+          "vérin de coffre",
+          "vérins",
+          "hayon"
+        ],
+        "en": [
+          "boot strut",
+          "gas strut"
+        ],
+        "pt": [
+          "amortecedor da mala"
+        ],
+        "ar": [
+          "مساعد الشنطة"
+        ]
+      }
+    },
+    {
+      "key": "windscreen_chip",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Réparation d'impact de pare-brise",
+        "en": "Windscreen chip repair",
+        "pt": "Reparação de impacto no para-brisas",
+        "ar": "إصلاح كسر صغير في الزجاج الأمامي"
+      },
+      "synonyms": {
+        "fr": [
+          "impact pare-brise",
+          "éclat"
+        ],
+        "en": [
+          "chip repair",
+          "stone chip"
+        ],
+        "pt": [
+          "impacto no vidro"
+        ],
+        "ar": [
+          "طقة الزجاج",
+          "نقرة الزجاج"
+        ]
+      }
+    },
+    {
+      "key": "headlight_renovation",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Rénovation des optiques de phares",
+        "en": "Headlight restoration",
+        "pt": "Renovação dos faróis",
+        "ar": "تلميع الأضواء الأمامية"
+      },
+      "synonyms": {
+        "fr": [
+          "phares jaunis",
+          "polissage phares",
+          "optiques opaques"
+        ],
+        "en": [
+          "headlight polish"
+        ],
+        "pt": [
+          "polimento de faróis"
+        ],
+        "ar": [
+          "تلميع الفوانيس"
+        ]
+      }
+    },
+    {
+      "key": "rust_treatment",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Traitement de la corrosion",
+        "en": "Rust treatment",
+        "pt": "Tratamento da ferrugem",
+        "ar": "معالجة الصدأ"
+      },
+      "synonyms": {
+        "fr": [
+          "rouille",
+          "corrosion",
+          "bas de caisse"
+        ],
+        "en": [
+          "rust",
+          "corrosion"
+        ],
+        "pt": [
+          "ferrugem",
+          "corrosão"
+        ],
+        "ar": [
+          "الصدأ",
+          "تآكل"
+        ]
+      }
+    },
+    {
+      "key": "seals_leaks",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Joints de portes et infiltrations d'eau",
+        "en": "Door seals and water leaks",
+        "pt": "Borrachas das portas e infiltrações",
+        "ar": "جوانات الأبواب وتسرب الماء"
+      },
+      "synonyms": {
+        "fr": [
+          "joint de porte",
+          "infiltration",
+          "étanchéité"
+        ],
+        "en": [
+          "door seal",
+          "water leak"
+        ],
+        "pt": [
+          "borracha da porta",
+          "infiltração"
+        ],
+        "ar": [
+          "جلدة الباب",
+          "تسريب ماء"
+        ]
+      }
+    },
+    {
+      "key": "washer_pump",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Lave-glace (pompe, gicleurs)",
+        "en": "Screenwash (pump, jets)",
+        "pt": "Lava-vidros (bomba, esguichos)",
+        "ar": "بخاخ الزجاج (المضخة والفتحات)"
+      },
+      "synonyms": {
+        "fr": [
+          "lave glace",
+          "gicleur",
+          "pompe lave-glace"
+        ],
+        "en": [
+          "washer jets",
+          "washer pump"
+        ],
+        "pt": [
+          "esguicho",
+          "bomba do lava-vidros"
+        ],
+        "ar": [
+          "رشاش الماء",
+          "مضخة المساحات"
+        ]
+      }
+    },
+    {
+      "key": "ev_service",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Révision véhicule électrique",
+        "en": "Electric vehicle service",
+        "pt": "Revisão de veículo elétrico",
+        "ar": "صيانة السيارة الكهربائية"
+      },
+      "synonyms": {
+        "fr": [
+          "entretien électrique",
+          "révision ve"
+        ],
+        "en": [
+          "ev service"
+        ],
+        "pt": [
+          "revisão ve"
+        ],
+        "ar": [
+          "صيانة الكهربائية"
+        ]
+      },
+      "energies": [
+        "electric"
+      ]
+    },
+    {
+      "key": "traction_battery_diag",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Diagnostic de la batterie de traction (état de santé)",
+        "en": "Traction battery health check (SoH)",
+        "pt": "Diagnóstico da bateria de tração (estado de saúde)",
+        "ar": "فحص حالة بطارية الجر"
+      },
+      "synonyms": {
+        "fr": [
+          "soh",
+          "état de santé batterie",
+          "certificat batterie"
+        ],
+        "en": [
+          "soh",
+          "battery health"
+        ],
+        "pt": [
+          "soh",
+          "saúde da bateria"
+        ],
+        "ar": [
+          "صحة البطارية",
+          "soh"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "charging_cable",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Câble de recharge",
+        "en": "Charging cable",
+        "pt": "Cabo de carregamento",
+        "ar": "كابل الشحن"
+      },
+      "synonyms": {
+        "fr": [
+          "câble type 2",
+          "chargeur portable"
+        ],
+        "en": [
+          "type 2 cable",
+          "ev cable"
+        ],
+        "pt": [
+          "cabo tipo 2"
+        ],
+        "ar": [
+          "سلك الشحن"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "dc_dc_converter",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Convertisseur DC/DC",
+        "en": "DC/DC converter",
+        "pt": "Conversor DC/DC",
+        "ar": "محول التيار DC/DC"
+      },
+      "synonyms": {
+        "fr": [
+          "convertisseur",
+          "dcdc"
+        ],
+        "en": [
+          "dcdc"
+        ],
+        "pt": [
+          "conversor"
+        ],
+        "ar": [
+          "المحول"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "heat_pump",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Pompe à chaleur",
+        "en": "Heat pump",
+        "pt": "Bomba de calor",
+        "ar": "المضخة الحرارية"
+      },
+      "synonyms": {
+        "fr": [
+          "pac",
+          "chauffage électrique"
+        ],
+        "en": [
+          "ev heater"
+        ],
+        "pt": [
+          "aquecimento"
+        ],
+        "ar": [
+          "التدفئة الكهربائية"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "inverter",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Onduleur",
+        "en": "Inverter",
+        "pt": "Inversor",
+        "ar": "العاكس (الإنفرتر)"
+      },
+      "synonyms": {
+        "fr": [
+          "électronique de puissance"
+        ],
+        "en": [
+          "power electronics"
+        ],
+        "pt": [
+          "eletrónica de potência"
+        ],
+        "ar": [
+          "الانفرتر"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "reduction_gear",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Réducteur (transmission électrique)",
+        "en": "Reduction gearbox (EV transmission)",
+        "pt": "Redutor (transmissão elétrica)",
+        "ar": "علبة التخفيض (ناقل الحركة الكهربائي)"
+      },
+      "synonyms": {
+        "fr": [
+          "réducteur",
+          "huile de réducteur"
+        ],
+        "en": [
+          "ev gearbox",
+          "reducer"
+        ],
+        "pt": [
+          "redutor"
+        ],
+        "ar": [
+          "علبة التخفيض"
+        ]
+      },
+      "energies": [
+        "electric"
+      ]
+    },
+    {
+      "key": "high_voltage_cables",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Câbles et connecteurs haute tension",
+        "en": "High-voltage cables and connectors",
+        "pt": "Cabos e conectores de alta tensão",
+        "ar": "كابلات وموصلات الجهد العالي"
+      },
+      "synonyms": {
+        "fr": [
+          "haute tension",
+          "câble orange"
+        ],
+        "en": [
+          "hv cables",
+          "orange cables"
+        ],
+        "pt": [
+          "alta tensão"
+        ],
+        "ar": [
+          "الجهد العالي"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "ev_software_update",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Mise à jour logicielle (électrique et hybride)",
+        "en": "Software update (electric and hybrid)",
+        "pt": "Atualização de software (elétrico e híbrido)",
+        "ar": "تحديث البرمجيات (الكهربائية والهجينة)"
+      },
+      "synonyms": {
+        "fr": [
+          "mise à jour",
+          "logiciel",
+          "reprogrammation bms"
+        ],
+        "en": [
+          "software update",
+          "firmware"
+        ],
+        "pt": [
+          "atualização"
+        ],
+        "ar": [
+          "تحديث السوفتوير"
+        ]
+      },
+      "energies": "electrified"
     }
   ],
   "symptoms": [
@@ -3025,6 +6423,2743 @@
         ],
         "ar": [
           "عطل النظام الهجين"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "service_light_on",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Voyant ou clé d'entretien allumé",
+        "en": "Service light on",
+        "pt": "Luz de manutenção acesa",
+        "ar": "ضوء الصيانة مضاء"
+      },
+      "items": [
+        "service_light_reset",
+        "full_service",
+        "oil_change"
+      ],
+      "synonyms": {
+        "fr": [
+          "voyant clé",
+          "vidange à faire",
+          "entretien à prévoir"
+        ],
+        "en": [
+          "service due light",
+          "spanner light"
+        ],
+        "pt": [
+          "chave de manutenção"
+        ],
+        "ar": [
+          "لمبة الصيانة"
+        ]
+      }
+    },
+    {
+      "key": "before_long_trip",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Préparer un long trajet",
+        "en": "Getting ready for a long trip",
+        "pt": "Preparar uma viagem longa",
+        "ar": "التحضير لرحلة طويلة"
+      },
+      "items": [
+        "seasonal_check",
+        "fluid_top_up",
+        "tyres",
+        "brake_pads_front"
+      ],
+      "synonyms": {
+        "fr": [
+          "départ en vacances",
+          "long voyage"
+        ],
+        "en": [
+          "road trip",
+          "holiday trip"
+        ],
+        "pt": [
+          "viagem",
+          "férias"
+        ],
+        "ar": [
+          "سفر طويل"
+        ]
+      }
+    },
+    {
+      "key": "buying_used_car",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Achat d'une voiture d'occasion",
+        "en": "Buying a used car",
+        "pt": "Comprar um carro usado",
+        "ar": "شراء سيارة مستعملة"
+      },
+      "items": [
+        "pre_purchase_inspection",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "vérifier une occasion",
+          "avant achat"
+        ],
+        "en": [
+          "second-hand car check"
+        ],
+        "pt": [
+          "carro em segunda mão"
+        ],
+        "ar": [
+          "فحص قبل الشراء"
+        ]
+      }
+    },
+    {
+      "key": "engine_stalls",
+      "system": "engine",
+      "labels": {
+        "fr": "Le moteur cale",
+        "en": "The engine stalls",
+        "pt": "O motor vai abaixo",
+        "ar": "المحرك يطفئ فجأة"
+      },
+      "items": [
+        "throttle_body",
+        "maf_sensor",
+        "fuel_pump",
+        "crankshaft_sensor",
+        "fuel_filter"
+      ],
+      "synonyms": {
+        "fr": [
+          "calage",
+          "moteur qui s'arrête",
+          "cale au ralenti"
+        ],
+        "en": [
+          "stalling",
+          "cuts out"
+        ],
+        "pt": [
+          "motor desliga",
+          "vai abaixo"
+        ],
+        "ar": [
+          "السيارة تطفي",
+          "انطفاء المحرك"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "rough_idle",
+      "system": "engine",
+      "labels": {
+        "fr": "Ralenti instable",
+        "en": "Rough or unstable idle",
+        "pt": "Ralenti irregular",
+        "ar": "عدم ثبات المحرك على الوضع الخامل"
+      },
+      "items": [
+        "throttle_body",
+        "maf_sensor",
+        "spark_plugs",
+        "injectors",
+        "egr_valve"
+      ],
+      "synonyms": {
+        "fr": [
+          "ralenti qui varie",
+          "ralenti irrégulier",
+          "régime qui monte et descend"
+        ],
+        "en": [
+          "hunting idle",
+          "erratic idle"
+        ],
+        "pt": [
+          "ralenti instável"
+        ],
+        "ar": [
+          "تذبذب الدوران",
+          "رجفة على الوقوف"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "engine_knocking",
+      "system": "engine",
+      "labels": {
+        "fr": "Claquement ou cliquetis moteur",
+        "en": "Engine knocking or ticking",
+        "pt": "Batimento ou tiquetaque no motor",
+        "ar": "طقطقة أو دق في المحرك"
+      },
+      "items": [
+        "hydraulic_tappets",
+        "timing_chain",
+        "injectors",
+        "oil_pump"
+      ],
+      "synonyms": {
+        "fr": [
+          "cliquetis",
+          "claquement",
+          "tic tic moteur",
+          "bruit de culbuteurs"
+        ],
+        "en": [
+          "ticking noise",
+          "tapping",
+          "knock"
+        ],
+        "pt": [
+          "batimento",
+          "barulho no motor"
+        ],
+        "ar": [
+          "طقطقة",
+          "صوت دق في المحرك"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "coolant_leak",
+      "system": "engine",
+      "labels": {
+        "fr": "Fuite de liquide de refroidissement",
+        "en": "Coolant leak",
+        "pt": "Fuga de líquido de refrigeração",
+        "ar": "تسرب سائل التبريد"
+      },
+      "items": [
+        "coolant_hoses",
+        "water_pump",
+        "radiator",
+        "expansion_tank"
+      ],
+      "synonyms": {
+        "fr": [
+          "fuite d'eau moteur",
+          "flaque verte",
+          "flaque rose"
+        ],
+        "en": [
+          "leaking coolant",
+          "antifreeze leak"
+        ],
+        "pt": [
+          "fuga de água"
+        ],
+        "ar": [
+          "تسريب ماء الرادياتير"
+        ]
+      }
+    },
+    {
+      "key": "oil_under_car",
+      "system": "engine",
+      "labels": {
+        "fr": "Tache d'huile sous la voiture",
+        "en": "Oil puddle under the car",
+        "pt": "Mancha de óleo debaixo do carro",
+        "ar": "بقعة زيت تحت السيارة"
+      },
+      "items": [
+        "oil_leak",
+        "sump_gasket",
+        "valve_cover_gasket",
+        "crankshaft_seal",
+        "gearbox_seal"
+      ],
+      "synonyms": {
+        "fr": [
+          "fuite sous la voiture",
+          "goutte d'huile",
+          "flaque d'huile"
+        ],
+        "en": [
+          "oil drip",
+          "oil spot"
+        ],
+        "pt": [
+          "pinga óleo"
+        ],
+        "ar": [
+          "تنقيط زيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "coolant_loss",
+      "system": "engine",
+      "labels": {
+        "fr": "Perte de liquide de refroidissement sans fuite visible",
+        "en": "Losing coolant with no visible leak",
+        "pt": "Perda de líquido de refrigeração sem fuga visível",
+        "ar": "نقص سائل التبريد دون تسرب ظاهر"
+      },
+      "items": [
+        "head_gasket",
+        "expansion_tank",
+        "water_pump",
+        "oil_cooler"
+      ],
+      "synonyms": {
+        "fr": [
+          "niveau d'eau qui baisse",
+          "bocal vide",
+          "mayonnaise"
+        ],
+        "en": [
+          "coolant disappearing"
+        ],
+        "pt": [
+          "falta de água"
+        ],
+        "ar": [
+          "الماء ينقص"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "fuel_smell",
+      "system": "engine",
+      "labels": {
+        "fr": "Odeur de carburant",
+        "en": "Fuel smell",
+        "pt": "Cheiro a combustível",
+        "ar": "رائحة وقود"
+      },
+      "items": [
+        "fuel_tank",
+        "injectors",
+        "fuel_filter",
+        "fuel_pump"
+      ],
+      "synonyms": {
+        "fr": [
+          "odeur d'essence",
+          "odeur de gasoil",
+          "sent l'essence"
+        ],
+        "en": [
+          "petrol smell",
+          "diesel smell"
+        ],
+        "pt": [
+          "cheiro a gasolina"
+        ],
+        "ar": [
+          "ريحة بنزين"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "turbo_whistle",
+      "system": "engine",
+      "labels": {
+        "fr": "Sifflement du turbo",
+        "en": "Turbo whistling",
+        "pt": "Assobio do turbo",
+        "ar": "صفير التيربو"
+      },
+      "items": [
+        "turbo",
+        "turbo_hose",
+        "intercooler"
+      ],
+      "synonyms": {
+        "fr": [
+          "turbo qui siffle",
+          "sifflement à l'accélération"
+        ],
+        "en": [
+          "turbo whine"
+        ],
+        "pt": [
+          "turbo a assobiar"
+        ],
+        "ar": [
+          "صفارة التيربو"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "limp_mode",
+      "system": "engine",
+      "labels": {
+        "fr": "Mode dégradé (puissance limitée)",
+        "en": "Limp mode (reduced power)",
+        "pt": "Modo de emergência (potência limitada)",
+        "ar": "وضع الطوارئ (قوة محدودة)"
+      },
+      "items": [
+        "turbo",
+        "egr_valve",
+        "dpf",
+        "maf_sensor",
+        "ecu"
+      ],
+      "synonyms": {
+        "fr": [
+          "mode dégradé",
+          "bridage",
+          "puissance réduite"
+        ],
+        "en": [
+          "limp home",
+          "reduced power"
+        ],
+        "pt": [
+          "modo de segurança"
+        ],
+        "ar": [
+          "وضع الحماية"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "jerking_acceleration",
+      "system": "engine",
+      "labels": {
+        "fr": "À-coups à l'accélération",
+        "en": "Jerking when accelerating",
+        "pt": "Solavancos ao acelerar",
+        "ar": "تقطيع عند التسارع"
+      },
+      "items": [
+        "ignition_coil",
+        "spark_plugs",
+        "injectors",
+        "maf_sensor",
+        "clutch_kit"
+      ],
+      "synonyms": {
+        "fr": [
+          "à coups",
+          "broute",
+          "ça tousse",
+          "trous à l'accélération"
+        ],
+        "en": [
+          "hesitation",
+          "stuttering"
+        ],
+        "pt": [
+          "engasga",
+          "esticões"
+        ],
+        "ar": [
+          "تفتفة",
+          "تقطيع"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "engine_vibration",
+      "system": "engine",
+      "labels": {
+        "fr": "Vibrations moteur au ralenti",
+        "en": "Engine vibrating at idle",
+        "pt": "Vibrações do motor ao ralenti",
+        "ar": "اهتزاز المحرك على الوقوف"
+      },
+      "items": [
+        "engine_mount",
+        "spark_plugs",
+        "injectors"
+      ],
+      "synonyms": {
+        "fr": [
+          "moteur qui tremble",
+          "vibre à l'arrêt"
+        ],
+        "en": [
+          "shaking at idle"
+        ],
+        "pt": [
+          "motor a tremer"
+        ],
+        "ar": [
+          "رجة المحرك"
+        ]
+      }
+    },
+    {
+      "key": "glow_plug_light",
+      "system": "engine",
+      "labels": {
+        "fr": "Voyant de préchauffage qui clignote",
+        "en": "Glow plug light flashing",
+        "pt": "Luz das velas de incandescência a piscar",
+        "ar": "ضوء شمعات التسخين يومض"
+      },
+      "items": [
+        "glow_plugs",
+        "glow_plug_relay",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "voyant ressort",
+          "voyant bougie",
+          "tire-bouchon orange"
+        ],
+        "en": [
+          "coil light flashing"
+        ],
+        "pt": [
+          "luz da mola"
+        ],
+        "ar": [
+          "لمبة السلك"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "hard_cold_start",
+      "system": "engine",
+      "labels": {
+        "fr": "Démarrage difficile à froid",
+        "en": "Hard to start when cold",
+        "pt": "Dificuldade em pegar a frio",
+        "ar": "صعوبة التشغيل في البرد"
+      },
+      "items": [
+        "glow_plugs",
+        "battery_12v",
+        "starter",
+        "fuel_filter",
+        "coolant_temp_sensor"
+      ],
+      "synonyms": {
+        "fr": [
+          "démarre mal le matin",
+          "froid démarrage"
+        ],
+        "en": [
+          "cold start problem"
+        ],
+        "pt": [
+          "arranque a frio"
+        ],
+        "ar": [
+          "لا تشتغل الصبح"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "fan_always_on",
+      "system": "engine",
+      "labels": {
+        "fr": "Le ventilateur tourne en permanence",
+        "en": "Cooling fan always running",
+        "pt": "O ventilador trabalha sempre",
+        "ar": "المروحة تعمل باستمرار"
+      },
+      "items": [
+        "cooling_fan",
+        "coolant_temp_sensor",
+        "thermostat",
+        "fuses_relays"
+      ],
+      "synonyms": {
+        "fr": [
+          "ventilateur qui ne s'arrête pas",
+          "ventilo à fond"
+        ],
+        "en": [
+          "fan stays on"
+        ],
+        "pt": [
+          "ventoinha sempre ligada"
+        ],
+        "ar": [
+          "المروحة شغالة دائما"
+        ]
+      }
+    },
+    {
+      "key": "engine_not_warming",
+      "system": "engine",
+      "labels": {
+        "fr": "Le moteur ne monte pas en température",
+        "en": "Engine doesn't warm up",
+        "pt": "O motor não aquece",
+        "ar": "المحرك لا يصل لدرجة الحرارة"
+      },
+      "items": [
+        "thermostat",
+        "coolant_temp_sensor",
+        "heater_core"
+      ],
+      "synonyms": {
+        "fr": [
+          "aiguille de température basse",
+          "moteur froid"
+        ],
+        "en": [
+          "temperature gauge low"
+        ],
+        "pt": [
+          "temperatura baixa"
+        ],
+        "ar": [
+          "عداد الحرارة منخفض"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "lpg_not_switching",
+      "system": "engine",
+      "labels": {
+        "fr": "La voiture ne passe pas au GPL",
+        "en": "Car won't switch to LPG",
+        "pt": "O carro não passa para GPL",
+        "ar": "السيارة لا تتحول إلى الغاز"
+      },
+      "items": [
+        "lpg_system",
+        "lpg_vaporizer",
+        "lpg_injectors"
+      ],
+      "synonyms": {
+        "fr": [
+          "reste à l'essence",
+          "gpl ne marche plus",
+          "bip gpl"
+        ],
+        "en": [
+          "lpg not working"
+        ],
+        "pt": [
+          "gpl não funciona"
+        ],
+        "ar": [
+          "الغاز لا يشتغل"
+        ]
+      },
+      "energies": "lpg"
+    },
+    {
+      "key": "oil_consumption",
+      "system": "engine",
+      "labels": {
+        "fr": "Consommation d'huile excessive",
+        "en": "Excessive oil consumption",
+        "pt": "Consumo excessivo de óleo",
+        "ar": "استهلاك زيت مرتفع"
+      },
+      "items": [
+        "turbo",
+        "valve_cover_gasket",
+        "head_gasket",
+        "oil_leak"
+      ],
+      "synonyms": {
+        "fr": [
+          "mange de l'huile",
+          "boit de l'huile",
+          "niveau d'huile baisse"
+        ],
+        "en": [
+          "burning oil",
+          "using oil"
+        ],
+        "pt": [
+          "gasta óleo"
+        ],
+        "ar": [
+          "السيارة تاكل زيت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "brake_grinding",
+      "system": "brakes",
+      "labels": {
+        "fr": "Bruit de frottement métallique au freinage",
+        "en": "Metal grinding when braking",
+        "pt": "Ruído metálico ao travar",
+        "ar": "صوت احتكاك معدني عند الفرملة"
+      },
+      "items": [
+        "brake_pads_front",
+        "brake_discs_front",
+        "brake_pads_rear",
+        "brake_discs_rear"
+      ],
+      "synonyms": {
+        "fr": [
+          "frottement",
+          "fer contre fer",
+          "plaquettes usées"
+        ],
+        "en": [
+          "grinding brakes",
+          "metal on metal"
+        ],
+        "pt": [
+          "ferro com ferro"
+        ],
+        "ar": [
+          "حديد على حديد"
+        ]
+      }
+    },
+    {
+      "key": "pulls_when_braking",
+      "system": "brakes",
+      "labels": {
+        "fr": "La voiture tire d'un côté au freinage",
+        "en": "Pulls to one side when braking",
+        "pt": "Puxa para um lado ao travar",
+        "ar": "السيارة تنحرف عند الفرملة"
+      },
+      "items": [
+        "brake_caliper",
+        "brake_hoses",
+        "brake_pads_front",
+        "suspension_arm"
+      ],
+      "synonyms": {
+        "fr": [
+          "déporte au freinage",
+          "tire au freinage"
+        ],
+        "en": [
+          "brake pull"
+        ],
+        "pt": [
+          "foge ao travar"
+        ],
+        "ar": [
+          "تميل عند الفرامل"
+        ]
+      }
+    },
+    {
+      "key": "brake_fluid_leak",
+      "system": "brakes",
+      "labels": {
+        "fr": "Fuite de liquide de frein",
+        "en": "Brake fluid leak",
+        "pt": "Fuga de líquido de travões",
+        "ar": "تسرب سائل الفرامل"
+      },
+      "items": [
+        "brake_hoses",
+        "brake_caliper",
+        "master_cylinder"
+      ],
+      "synonyms": {
+        "fr": [
+          "niveau de liquide de frein bas"
+        ],
+        "en": [
+          "leaking brake fluid"
+        ],
+        "pt": [
+          "fuga de óleo dos travões"
+        ],
+        "ar": [
+          "زيت الفرامل ينقص"
+        ]
+      }
+    },
+    {
+      "key": "hard_brake_pedal",
+      "system": "brakes",
+      "labels": {
+        "fr": "Pédale de frein dure",
+        "en": "Hard brake pedal",
+        "pt": "Pedal de travão duro",
+        "ar": "دواسة الفرامل قاسية"
+      },
+      "items": [
+        "brake_servo",
+        "vacuum_pump",
+        "master_cylinder"
+      ],
+      "synonyms": {
+        "fr": [
+          "frein dur",
+          "plus d'assistance de freinage"
+        ],
+        "en": [
+          "stiff brake pedal"
+        ],
+        "pt": [
+          "travão duro"
+        ],
+        "ar": [
+          "الفرامل ناشفة"
+        ]
+      }
+    },
+    {
+      "key": "handbrake_weak",
+      "system": "brakes",
+      "labels": {
+        "fr": "Le frein à main ne tient pas",
+        "en": "Handbrake doesn't hold",
+        "pt": "O travão de mão não segura",
+        "ar": "فرامل اليد لا تمسك"
+      },
+      "items": [
+        "handbrake_cable",
+        "handbrake",
+        "brake_rear"
+      ],
+      "synonyms": {
+        "fr": [
+          "frein à main qui ne serre plus",
+          "frein à main mou"
+        ],
+        "en": [
+          "weak handbrake"
+        ],
+        "pt": [
+          "travão de mão fraco"
+        ],
+        "ar": [
+          "الهاند بريك ضعيف"
+        ]
+      }
+    },
+    {
+      "key": "parking_brake_fault",
+      "system": "brakes",
+      "labels": {
+        "fr": "Défaut du frein de parking électrique",
+        "en": "Electric parking brake fault",
+        "pt": "Avaria do travão de estacionamento elétrico",
+        "ar": "عطل فرامل الوقوف الكهربائية"
+      },
+      "items": [
+        "electric_parking_brake_motor",
+        "handbrake",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "frein de parking bloqué",
+          "voyant epb"
+        ],
+        "en": [
+          "epb fault",
+          "parking brake stuck"
+        ],
+        "pt": [
+          "travão de mão elétrico avariado"
+        ],
+        "ar": [
+          "الهاند بريك الكهربائي معطل"
+        ]
+      }
+    },
+    {
+      "key": "brake_warning_light",
+      "system": "brakes",
+      "labels": {
+        "fr": "Voyant de frein allumé",
+        "en": "Brake warning light on",
+        "pt": "Luz de travões acesa",
+        "ar": "ضوء الفرامل مضاء"
+      },
+      "items": [
+        "brake_fluid",
+        "brake_pads_front",
+        "brake_pads_rear",
+        "master_cylinder"
+      ],
+      "synonyms": {
+        "fr": [
+          "voyant rouge frein",
+          "témoin d'usure plaquettes"
+        ],
+        "en": [
+          "brake light dashboard"
+        ],
+        "pt": [
+          "luz dos travões"
+        ],
+        "ar": [
+          "لمبة الفرامل"
+        ]
+      }
+    },
+    {
+      "key": "brake_lights_out",
+      "system": "brakes",
+      "labels": {
+        "fr": "Les feux stop ne s'allument pas",
+        "en": "Brake lights not working",
+        "pt": "As luzes de travagem não acendem",
+        "ar": "أضواء الفرامل لا تعمل"
+      },
+      "items": [
+        "brake_light_switch",
+        "headlight_bulbs",
+        "fuses_relays"
+      ],
+      "synonyms": {
+        "fr": [
+          "feux stop éteints",
+          "stop ne marche pas"
+        ],
+        "en": [
+          "stop lights out"
+        ],
+        "pt": [
+          "stop não acende"
+        ],
+        "ar": [
+          "الستوب لا يضيء"
+        ]
+      }
+    },
+    {
+      "key": "hot_wheel",
+      "system": "brakes",
+      "labels": {
+        "fr": "Une roue chauffe beaucoup après roulage",
+        "en": "One wheel gets very hot",
+        "pt": "Uma roda aquece muito",
+        "ar": "عجلة تسخن كثيرا بعد القيادة"
+      },
+      "items": [
+        "brake_caliper",
+        "wheel_bearing",
+        "brake_hoses"
+      ],
+      "synonyms": {
+        "fr": [
+          "jante brûlante",
+          "odeur de frein",
+          "frein qui reste serré"
+        ],
+        "en": [
+          "sticking brake",
+          "brake binding"
+        ],
+        "pt": [
+          "travão preso"
+        ],
+        "ar": [
+          "ريحة فرامل",
+          "فرامل معلقة"
+        ]
+      }
+    },
+    {
+      "key": "hard_clutch_pedal",
+      "system": "transmission",
+      "labels": {
+        "fr": "Pédale d'embrayage dure",
+        "en": "Heavy clutch pedal",
+        "pt": "Pedal da embraiagem duro",
+        "ar": "دواسة القابض ثقيلة"
+      },
+      "items": [
+        "clutch_cable",
+        "clutch_kit",
+        "clutch_master_cylinder"
+      ],
+      "synonyms": {
+        "fr": [
+          "embrayage dur",
+          "pédale lourde"
+        ],
+        "en": [
+          "stiff clutch"
+        ],
+        "pt": [
+          "embraiagem dura"
+        ],
+        "ar": [
+          "الدبرياج ثقيل"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "clutch_pedal_floor",
+      "system": "transmission",
+      "labels": {
+        "fr": "La pédale d'embrayage reste au plancher",
+        "en": "Clutch pedal stays on the floor",
+        "pt": "O pedal da embraiagem fica em baixo",
+        "ar": "دواسة القابض تبقى في الأرض"
+      },
+      "items": [
+        "clutch_slave_cylinder",
+        "clutch_master_cylinder",
+        "clutch_kit"
+      ],
+      "synonyms": {
+        "fr": [
+          "pédale molle",
+          "plus d'embrayage"
+        ],
+        "en": [
+          "clutch pedal sticks",
+          "no clutch"
+        ],
+        "pt": [
+          "pedal não volta"
+        ],
+        "ar": [
+          "الدبرياج نازل"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "clutch_noise",
+      "system": "transmission",
+      "labels": {
+        "fr": "Bruit à l'embrayage",
+        "en": "Clutch noise",
+        "pt": "Ruído na embraiagem",
+        "ar": "صوت في القابض"
+      },
+      "items": [
+        "clutch_kit",
+        "clutch_slave_cylinder",
+        "dual_mass_flywheel"
+      ],
+      "synonyms": {
+        "fr": [
+          "bruit en débrayant",
+          "claquement au démarrage"
+        ],
+        "en": [
+          "clutch rattle"
+        ],
+        "pt": [
+          "barulho da embraiagem"
+        ],
+        "ar": [
+          "صوت الدبرياج"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gear_pops_out",
+      "system": "transmission",
+      "labels": {
+        "fr": "Une vitesse saute",
+        "en": "Jumps out of gear",
+        "pt": "Uma mudança salta",
+        "ar": "السرعة تخرج من مكانها"
+      },
+      "items": [
+        "gearbox_repair",
+        "gear_linkage",
+        "gearbox_mount"
+      ],
+      "synonyms": {
+        "fr": [
+          "la vitesse saute",
+          "sort de la 2e",
+          "décroche"
+        ],
+        "en": [
+          "popping out of gear"
+        ],
+        "pt": [
+          "salta a mudança"
+        ],
+        "ar": [
+          "القير ينط"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gearbox_noise",
+      "system": "transmission",
+      "labels": {
+        "fr": "Bruit de boîte de vitesses",
+        "en": "Gearbox noise",
+        "pt": "Ruído na caixa de velocidades",
+        "ar": "صوت في علبة السرعات"
+      },
+      "items": [
+        "gearbox_repair",
+        "gearbox_oil",
+        "differential"
+      ],
+      "synonyms": {
+        "fr": [
+          "boîte qui siffle",
+          "boîte qui grogne",
+          "roulement de boîte"
+        ],
+        "en": [
+          "whining gearbox",
+          "transmission noise"
+        ],
+        "pt": [
+          "caixa a fazer barulho"
+        ],
+        "ar": [
+          "صوت القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "automatic_gearbox_jerks",
+      "system": "transmission",
+      "labels": {
+        "fr": "À-coups de la boîte automatique",
+        "en": "Automatic gearbox jerking",
+        "pt": "Solavancos da caixa automática",
+        "ar": "ارتجاج القير الأوتوماتيك"
+      },
+      "items": [
+        "automatic_gearbox_oil",
+        "automatic_gearbox",
+        "dual_clutch"
+      ],
+      "synonyms": {
+        "fr": [
+          "boîte auto qui tape",
+          "passage de rapport brutal",
+          "patine en drive"
+        ],
+        "en": [
+          "harsh shifts",
+          "transmission slipping"
+        ],
+        "pt": [
+          "caixa automática aos solavancos"
+        ],
+        "ar": [
+          "القير يضرب",
+          "نتعة القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gearbox_warning",
+      "system": "transmission",
+      "labels": {
+        "fr": "Voyant ou défaut de boîte de vitesses",
+        "en": "Gearbox warning or fault",
+        "pt": "Luz ou avaria da caixa de velocidades",
+        "ar": "ضوء أو عطل علبة السرعات"
+      },
+      "items": [
+        "automatic_gearbox",
+        "dual_clutch",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "défaut boîte",
+          "voyant boîte",
+          "boîte en sécurité"
+        ],
+        "en": [
+          "transmission fault",
+          "gearbox fault"
+        ],
+        "pt": [
+          "avaria na caixa"
+        ],
+        "ar": [
+          "عطل القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "gearbox_leak",
+      "system": "transmission",
+      "labels": {
+        "fr": "Fuite d'huile de boîte",
+        "en": "Gearbox oil leak",
+        "pt": "Fuga de óleo da caixa",
+        "ar": "تسرب زيت علبة السرعات"
+      },
+      "items": [
+        "gearbox_seal",
+        "driveshaft",
+        "gearbox_oil"
+      ],
+      "synonyms": {
+        "fr": [
+          "fuite sous la boîte"
+        ],
+        "en": [
+          "transmission leak"
+        ],
+        "pt": [
+          "fuga na caixa"
+        ],
+        "ar": [
+          "تنقيط زيت القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "vibration_accelerating",
+      "system": "transmission",
+      "labels": {
+        "fr": "Vibrations à l'accélération",
+        "en": "Vibration when accelerating",
+        "pt": "Vibração ao acelerar",
+        "ar": "اهتزاز عند التسارع"
+      },
+      "items": [
+        "driveshaft",
+        "engine_mount",
+        "gearbox_mount",
+        "transfer_case"
+      ],
+      "synonyms": {
+        "fr": [
+          "vibre en accélérant",
+          "tremblement en accélération"
+        ],
+        "en": [
+          "shudder on acceleration"
+        ],
+        "pt": [
+          "trepidação ao acelerar"
+        ],
+        "ar": [
+          "رجفة عند الدعس"
+        ]
+      }
+    },
+    {
+      "key": "car_bounces",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "La voiture rebondit ou tangue",
+        "en": "Car bounces or wallows",
+        "pt": "O carro balança muito",
+        "ar": "السيارة تتمايل وتقفز"
+      },
+      "items": [
+        "shock_absorbers",
+        "springs",
+        "strut_mount"
+      ],
+      "synonyms": {
+        "fr": [
+          "tangue",
+          "rebondit",
+          "suspension molle"
+        ],
+        "en": [
+          "bouncy ride",
+          "floaty"
+        ],
+        "pt": [
+          "balança"
+        ],
+        "ar": [
+          "السيارة تهز"
+        ]
+      }
+    },
+    {
+      "key": "car_sits_low",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Voiture affaissée d'un côté",
+        "en": "Car sitting low on one side",
+        "pt": "Carro descaído de um lado",
+        "ar": "السيارة منخفضة من جهة"
+      },
+      "items": [
+        "springs",
+        "air_suspension",
+        "shock_absorbers"
+      ],
+      "synonyms": {
+        "fr": [
+          "penche d'un côté",
+          "affaissée",
+          "voiture basse"
+        ],
+        "en": [
+          "sagging",
+          "leaning"
+        ],
+        "pt": [
+          "carro torto"
+        ],
+        "ar": [
+          "السيارة مايلة"
+        ]
+      }
+    },
+    {
+      "key": "suspension_squeak",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Grincement de suspension",
+        "en": "Squeaky suspension",
+        "pt": "Chiadeira da suspensão",
+        "ar": "صرير في التعليق"
+      },
+      "items": [
+        "strut_mount",
+        "anti_roll_bar_link",
+        "suspension_arm",
+        "rear_axle"
+      ],
+      "synonyms": {
+        "fr": [
+          "grince sur les bosses",
+          "couinement suspension"
+        ],
+        "en": [
+          "creaking suspension"
+        ],
+        "pt": [
+          "suspensão a chiar"
+        ],
+        "ar": [
+          "زيق في المساعدات"
+        ]
+      }
+    },
+    {
+      "key": "steering_off_center",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Volant de travers en ligne droite",
+        "en": "Steering wheel off-centre",
+        "pt": "Volante torto em linha reta",
+        "ar": "المقود مائل عند السير المستقيم"
+      },
+      "items": [
+        "wheel_alignment",
+        "ball_joint",
+        "steering_rack"
+      ],
+      "synonyms": {
+        "fr": [
+          "volant pas droit",
+          "volant décalé"
+        ],
+        "en": [
+          "crooked steering wheel"
+        ],
+        "pt": [
+          "volante desalinhado"
+        ],
+        "ar": [
+          "الدركسيون مايل"
+        ]
+      }
+    },
+    {
+      "key": "steering_play",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Jeu dans la direction",
+        "en": "Play in the steering",
+        "pt": "Folga na direção",
+        "ar": "خلوص في التوجيه"
+      },
+      "items": [
+        "ball_joint",
+        "steering_rack",
+        "steering_column",
+        "wheel_bearing"
+      ],
+      "synonyms": {
+        "fr": [
+          "direction floue",
+          "flottement du volant"
+        ],
+        "en": [
+          "loose steering",
+          "vague steering"
+        ],
+        "pt": [
+          "direção com folga"
+        ],
+        "ar": [
+          "الدركسيون فيه لعب"
+        ]
+      }
+    },
+    {
+      "key": "steering_noise",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Bruit en tournant le volant",
+        "en": "Noise when turning the steering wheel",
+        "pt": "Ruído ao virar o volante",
+        "ar": "صوت عند لف المقود"
+      },
+      "items": [
+        "power_steering_pump",
+        "power_steering_fluid",
+        "strut_mount",
+        "steering_rack"
+      ],
+      "synonyms": {
+        "fr": [
+          "direction qui grince",
+          "sifflement en braquant"
+        ],
+        "en": [
+          "steering whine",
+          "groaning steering"
+        ],
+        "pt": [
+          "barulho a virar"
+        ],
+        "ar": [
+          "صوت الدركسيون"
+        ]
+      }
+    },
+    {
+      "key": "flat_tyre",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Pneu crevé ou qui se dégonfle",
+        "en": "Flat or slowly deflating tyre",
+        "pt": "Pneu furado ou a perder ar",
+        "ar": "إطار مثقوب أو ينقص هواؤه"
+      },
+      "items": [
+        "tyre_puncture",
+        "tyres",
+        "tyre_pressure_sensor",
+        "rim_repair"
+      ],
+      "synonyms": {
+        "fr": [
+          "roue à plat",
+          "pneu à plat",
+          "perd de l'air"
+        ],
+        "en": [
+          "slow puncture",
+          "flat tire"
+        ],
+        "pt": [
+          "pneu em baixo"
+        ],
+        "ar": [
+          "العجلة نايمة",
+          "بنشر"
+        ]
+      }
+    },
+    {
+      "key": "tpms_light",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Voyant de pression des pneus allumé",
+        "en": "Tyre pressure warning light",
+        "pt": "Luz de pressão dos pneus acesa",
+        "ar": "ضوء ضغط الإطارات مضاء"
+      },
+      "items": [
+        "tyre_pressure_sensor",
+        "tyre_puncture",
+        "tyres"
+      ],
+      "synonyms": {
+        "fr": [
+          "voyant pneu",
+          "alerte pression"
+        ],
+        "en": [
+          "tpms light",
+          "tire pressure light"
+        ],
+        "pt": [
+          "luz dos pneus"
+        ],
+        "ar": [
+          "لمبة الهواء"
+        ]
+      }
+    },
+    {
+      "key": "tyre_bulge",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Hernie ou coupure sur un pneu",
+        "en": "Tyre bulge or cut",
+        "pt": "Bolha ou corte num pneu",
+        "ar": "انتفاخ أو قطع في الإطار"
+      },
+      "items": [
+        "tyres",
+        "rim_repair",
+        "wheel_alignment"
+      ],
+      "synonyms": {
+        "fr": [
+          "bosse sur le pneu",
+          "pneu abîmé"
+        ],
+        "en": [
+          "sidewall bulge",
+          "damaged tyre"
+        ],
+        "pt": [
+          "pneu com bolha"
+        ],
+        "ar": [
+          "فقاعة في الكاوتش"
+        ]
+      }
+    },
+    {
+      "key": "tyre_season_change",
+      "system": "steering_suspension",
+      "labels": {
+        "fr": "Passer aux pneus hiver ou été",
+        "en": "Switching to winter or summer tyres",
+        "pt": "Mudar para pneus de inverno ou de verão",
+        "ar": "التحول إلى إطارات الشتاء أو الصيف"
+      },
+      "items": [
+        "seasonal_tyres",
+        "tyre_storage",
+        "tyres"
+      ],
+      "synonyms": {
+        "fr": [
+          "monter les pneus neige",
+          "démonter les pneus hiver"
+        ],
+        "en": [
+          "tyre swap"
+        ],
+        "pt": [
+          "troca sazonal"
+        ],
+        "ar": [
+          "تغيير الإطارات الموسمي"
+        ]
+      }
+    },
+    {
+      "key": "exhaust_smell_inside",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Odeur de gaz d'échappement dans l'habitacle",
+        "en": "Exhaust fumes inside the car",
+        "pt": "Cheiro a gases de escape no habitáculo",
+        "ar": "رائحة العادم داخل السيارة"
+      },
+      "items": [
+        "exhaust_manifold",
+        "flexible_pipe",
+        "exhaust_silencer"
+      ],
+      "synonyms": {
+        "fr": [
+          "odeur d'échappement",
+          "sent les gaz"
+        ],
+        "en": [
+          "fumes in cabin"
+        ],
+        "pt": [
+          "cheiro a escape"
+        ],
+        "ar": [
+          "ريحة الشكمان جوا"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "exhaust_rattle",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Bruit de ferraille sous la voiture",
+        "en": "Rattling under the car",
+        "pt": "Barulho de lata debaixo do carro",
+        "ar": "صوت خشخشة تحت السيارة"
+      },
+      "items": [
+        "exhaust_mount",
+        "exhaust_silencer",
+        "catalytic_converter"
+      ],
+      "synonyms": {
+        "fr": [
+          "ça vibre dessous",
+          "pot qui tape",
+          "bruit de casserole"
+        ],
+        "en": [
+          "exhaust rattle",
+          "heat shield rattle"
+        ],
+        "pt": [
+          "escape a bater"
+        ],
+        "ar": [
+          "خشخشة الشكمان"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "rotten_egg_smell",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Odeur d'œuf pourri",
+        "en": "Rotten egg smell",
+        "pt": "Cheiro a ovos podres",
+        "ar": "رائحة بيض فاسد"
+      },
+      "items": [
+        "catalytic_converter",
+        "lambda_sensor"
+      ],
+      "synonyms": {
+        "fr": [
+          "odeur de soufre"
+        ],
+        "en": [
+          "sulphur smell"
+        ],
+        "pt": [
+          "cheiro a enxofre"
+        ],
+        "ar": [
+          "ريحة كبريت"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "emissions_failed",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Contrôle technique refusé pour pollution",
+        "en": "Failed emissions test",
+        "pt": "Chumbo na inspeção por emissões",
+        "ar": "رفض الفحص التقني بسبب التلوث"
+      },
+      "items": [
+        "lambda_sensor",
+        "catalytic_converter",
+        "dpf",
+        "egr_valve",
+        "decarbonization"
+      ],
+      "synonyms": {
+        "fr": [
+          "contre-visite pollution",
+          "opacité",
+          "co2 trop élevé"
+        ],
+        "en": [
+          "emissions fail",
+          "mot emissions"
+        ],
+        "pt": [
+          "emissões"
+        ],
+        "ar": [
+          "رسوب في فحص العادم"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "antipollution_fault",
+      "system": "exhaust",
+      "labels": {
+        "fr": "Défaut système antipollution",
+        "en": "Emissions system fault",
+        "pt": "Avaria do sistema anti-poluição",
+        "ar": "عطل نظام مكافحة التلوث"
+      },
+      "items": [
+        "nox_sensor",
+        "adblue",
+        "adblue_tank_pump",
+        "dpf_pressure_sensor",
+        "dpf"
+      ],
+      "synonyms": {
+        "fr": [
+          "défaut antipollution",
+          "faites réparer le système antipollution",
+          "démarrage impossible dans"
+        ],
+        "en": [
+          "emission control fault"
+        ],
+        "pt": [
+          "anti-poluição"
+        ],
+        "ar": [
+          "عطل البيئة"
+        ]
+      },
+      "energies": "diesel"
+    },
+    {
+      "key": "key_not_detected",
+      "system": "electrical",
+      "labels": {
+        "fr": "Clé non détectée ou télécommande inopérante",
+        "en": "Key not detected or remote not working",
+        "pt": "Chave não detetada ou comando avariado",
+        "ar": "المفتاح غير مكتشف أو الريموت لا يعمل"
+      },
+      "items": [
+        "car_key",
+        "immobiliser",
+        "central_locking",
+        "battery_12v"
+      ],
+      "synonyms": {
+        "fr": [
+          "clé non reconnue",
+          "badge ne marche plus",
+          "télécommande hs"
+        ],
+        "en": [
+          "key fob not working",
+          "key not recognised"
+        ],
+        "pt": [
+          "chave não reconhecida"
+        ],
+        "ar": [
+          "الريموت لا يفتح"
+        ]
+      }
+    },
+    {
+      "key": "doors_wont_lock",
+      "system": "electrical",
+      "labels": {
+        "fr": "Les portes ne se verrouillent plus",
+        "en": "Doors won't lock",
+        "pt": "As portas não trancam",
+        "ar": "الأبواب لا تقفل"
+      },
+      "items": [
+        "central_locking",
+        "door_lock",
+        "car_key"
+      ],
+      "synonyms": {
+        "fr": [
+          "verrouillage ne marche plus",
+          "une porte ne ferme pas à clé"
+        ],
+        "en": [
+          "locking not working"
+        ],
+        "pt": [
+          "fecho não funciona"
+        ],
+        "ar": [
+          "القفل المركزي لا يعمل"
+        ]
+      }
+    },
+    {
+      "key": "dashboard_dead",
+      "system": "electrical",
+      "labels": {
+        "fr": "Compteur ou écran éteint",
+        "en": "Dashboard or screen dead",
+        "pt": "Quadrante ou ecrã apagado",
+        "ar": "العداد أو الشاشة مطفأة"
+      },
+      "items": [
+        "dashboard",
+        "fuses_relays",
+        "wiring",
+        "radio_navigation"
+      ],
+      "synonyms": {
+        "fr": [
+          "compteur ne marche plus",
+          "plus d'affichage",
+          "aiguille bloquée"
+        ],
+        "en": [
+          "dash not working",
+          "speedometer dead"
+        ],
+        "pt": [
+          "painel apagado"
+        ],
+        "ar": [
+          "الطبلون طافي"
+        ]
+      }
+    },
+    {
+      "key": "battery_drains",
+      "system": "electrical",
+      "labels": {
+        "fr": "La batterie se décharge à l'arrêt",
+        "en": "Battery drains when parked",
+        "pt": "A bateria descarrega parada",
+        "ar": "البطارية تفرغ أثناء الوقوف"
+      },
+      "items": [
+        "battery_12v",
+        "wiring",
+        "alternator",
+        "fuses_relays"
+      ],
+      "synonyms": {
+        "fr": [
+          "batterie à plat",
+          "consommation parasite",
+          "décharge batterie"
+        ],
+        "en": [
+          "parasitic drain",
+          "flat battery"
+        ],
+        "pt": [
+          "bateria descarregada"
+        ],
+        "ar": [
+          "البطارية تخلص"
+        ]
+      }
+    },
+    {
+      "key": "horn_not_working",
+      "system": "electrical",
+      "labels": {
+        "fr": "Le klaxon ne fonctionne plus",
+        "en": "Horn not working",
+        "pt": "A buzina não funciona",
+        "ar": "الزمور لا يعمل"
+      },
+      "items": [
+        "horn",
+        "fuses_relays",
+        "airbag"
+      ],
+      "synonyms": {
+        "fr": [
+          "plus de klaxon"
+        ],
+        "en": [
+          "no horn"
+        ],
+        "pt": [
+          "sem buzina"
+        ],
+        "ar": [
+          "الزامور معطل"
+        ]
+      }
+    },
+    {
+      "key": "parking_sensors_fault",
+      "system": "electrical",
+      "labels": {
+        "fr": "Radars ou caméra de recul défectueux",
+        "en": "Parking sensors or camera faulty",
+        "pt": "Sensores ou câmara de estacionamento avariados",
+        "ar": "حساسات أو كاميرا الركن معطلة"
+      },
+      "items": [
+        "parking_sensors",
+        "reversing_camera",
+        "bumper"
+      ],
+      "synonyms": {
+        "fr": [
+          "radar bipe en continu",
+          "caméra noire"
+        ],
+        "en": [
+          "parking sensor beeping",
+          "camera black"
+        ],
+        "pt": [
+          "sensores a apitar"
+        ],
+        "ar": [
+          "الحساس يصفر"
+        ]
+      }
+    },
+    {
+      "key": "airbag_light",
+      "system": "electrical",
+      "labels": {
+        "fr": "Voyant airbag allumé",
+        "en": "Airbag warning light on",
+        "pt": "Luz do airbag acesa",
+        "ar": "ضوء الوسادة الهوائية مضاء"
+      },
+      "items": [
+        "airbag",
+        "electronic_diagnosis",
+        "heated_seats"
+      ],
+      "synonyms": {
+        "fr": [
+          "voyant srs",
+          "témoin airbag"
+        ],
+        "en": [
+          "srs light"
+        ],
+        "pt": [
+          "luz do airbag"
+        ],
+        "ar": [
+          "لمبة الإيرباج"
+        ]
+      }
+    },
+    {
+      "key": "wipers_not_working",
+      "system": "electrical",
+      "labels": {
+        "fr": "Les essuie-glaces ne fonctionnent plus",
+        "en": "Wipers not working",
+        "pt": "Os limpa-para-brisas não funcionam",
+        "ar": "المساحات لا تعمل"
+      },
+      "items": [
+        "wiper_motor",
+        "fuses_relays",
+        "wiper_blades"
+      ],
+      "synonyms": {
+        "fr": [
+          "essuie glace bloqué",
+          "essuie-glace hs"
+        ],
+        "en": [
+          "wipers stopped"
+        ],
+        "pt": [
+          "limpa-vidros parado"
+        ],
+        "ar": [
+          "المساحات واقفة"
+        ]
+      }
+    },
+    {
+      "key": "headlights_dim",
+      "system": "electrical",
+      "labels": {
+        "fr": "Phares faibles ou mal réglés",
+        "en": "Dim or badly aimed headlights",
+        "pt": "Faróis fracos ou mal regulados",
+        "ar": "الأضواء ضعيفة أو غير مضبوطة"
+      },
+      "items": [
+        "headlight_adjustment",
+        "headlight_bulbs",
+        "headlight_renovation",
+        "xenon_led"
+      ],
+      "synonyms": {
+        "fr": [
+          "éclaire mal",
+          "phares éblouissants",
+          "phare qui clignote"
+        ],
+        "en": [
+          "poor headlights",
+          "dazzling"
+        ],
+        "pt": [
+          "faróis fracos"
+        ],
+        "ar": [
+          "الضوء ضعيف"
+        ]
+      }
+    },
+    {
+      "key": "radio_fault",
+      "system": "electrical",
+      "labels": {
+        "fr": "Autoradio ou écran multimédia en panne",
+        "en": "Radio or infotainment not working",
+        "pt": "Rádio ou ecrã multimédia avariado",
+        "ar": "الراديو أو الشاشة معطلة"
+      },
+      "items": [
+        "radio_navigation",
+        "fuses_relays",
+        "wiring"
+      ],
+      "synonyms": {
+        "fr": [
+          "plus de son",
+          "écran figé",
+          "bluetooth ne marche plus"
+        ],
+        "en": [
+          "no sound",
+          "screen frozen"
+        ],
+        "pt": [
+          "sem som"
+        ],
+        "ar": [
+          "المسجل لا يعمل"
+        ]
+      }
+    },
+    {
+      "key": "start_stop_fault",
+      "system": "electrical",
+      "labels": {
+        "fr": "Le Start & Stop ne fonctionne plus",
+        "en": "Start-stop not working",
+        "pt": "O start-stop não funciona",
+        "ar": "نظام الإيقاف التلقائي لا يعمل"
+      },
+      "items": [
+        "start_stop",
+        "battery_12v",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "stop and start indisponible",
+          "start stop hs"
+        ],
+        "en": [
+          "stop start unavailable"
+        ],
+        "pt": [
+          "start stop avariado"
+        ],
+        "ar": [
+          "ستارت ستوب لا يشتغل"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "adas_warning",
+      "system": "electrical",
+      "labels": {
+        "fr": "Aide à la conduite indisponible",
+        "en": "Driver assistance unavailable",
+        "pt": "Assistência à condução indisponível",
+        "ar": "مساعدة السائق غير متاحة"
+      },
+      "items": [
+        "adas_calibration",
+        "windscreen",
+        "electronic_diagnosis"
+      ],
+      "synonyms": {
+        "fr": [
+          "régulateur adaptatif indisponible",
+          "caméra masquée",
+          "freinage d'urgence désactivé"
+        ],
+        "en": [
+          "adaptive cruise unavailable",
+          "camera blocked"
+        ],
+        "pt": [
+          "radar indisponível"
+        ],
+        "ar": [
+          "الرادار غير متاح"
+        ]
+      }
+    },
+    {
+      "key": "mirror_fault",
+      "system": "electrical",
+      "labels": {
+        "fr": "Rétroviseur électrique bloqué",
+        "en": "Electric mirror stuck",
+        "pt": "Retrovisor elétrico bloqueado",
+        "ar": "المرآة الكهربائية عالقة"
+      },
+      "items": [
+        "electric_mirrors",
+        "mirror_glass",
+        "fuses_relays"
+      ],
+      "synonyms": {
+        "fr": [
+          "rétro ne se rabat plus",
+          "rétroviseur ne bouge plus"
+        ],
+        "en": [
+          "mirror won't fold"
+        ],
+        "pt": [
+          "retrovisor não fecha"
+        ],
+        "ar": [
+          "المراية لا تنطوي"
+        ]
+      }
+    },
+    {
+      "key": "electrical_burning_smell",
+      "system": "electrical",
+      "labels": {
+        "fr": "Odeur de brûlé électrique",
+        "en": "Electrical burning smell",
+        "pt": "Cheiro a queimado elétrico",
+        "ar": "رائحة احتراق كهربائي"
+      },
+      "items": [
+        "wiring",
+        "fuses_relays",
+        "blower_resistor"
+      ],
+      "synonyms": {
+        "fr": [
+          "odeur de plastique brûlé",
+          "fumée sous le tableau de bord"
+        ],
+        "en": [
+          "burning plastic smell"
+        ],
+        "pt": [
+          "cheiro a plástico queimado"
+        ],
+        "ar": [
+          "ريحة شياط"
+        ]
+      }
+    },
+    {
+      "key": "no_heat",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Le chauffage ne chauffe pas",
+        "en": "Heater not working",
+        "pt": "O aquecimento não aquece",
+        "ar": "التدفئة لا تعمل"
+      },
+      "items": [
+        "heater_core",
+        "thermostat",
+        "climate_control",
+        "coolant_flush"
+      ],
+      "synonyms": {
+        "fr": [
+          "pas de chauffage",
+          "air froid en hiver"
+        ],
+        "en": [
+          "no heat",
+          "cold heater"
+        ],
+        "pt": [
+          "sofagem fria"
+        ],
+        "ar": [
+          "الدفاية باردة"
+        ]
+      }
+    },
+    {
+      "key": "blower_not_working",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "La ventilation ne souffle plus",
+        "en": "No air from the vents",
+        "pt": "A ventilação não sopra",
+        "ar": "لا يخرج هواء من الفتحات"
+      },
+      "items": [
+        "blower_motor",
+        "blower_resistor",
+        "fuses_relays",
+        "cabin_filter"
+      ],
+      "synonyms": {
+        "fr": [
+          "plus de ventilation",
+          "pulseur ne marche plus"
+        ],
+        "en": [
+          "blower not working",
+          "fan dead"
+        ],
+        "pt": [
+          "ventilação parada"
+        ],
+        "ar": [
+          "المكيف لا ينفخ"
+        ]
+      }
+    },
+    {
+      "key": "blower_some_speeds",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "La ventilation ne marche qu'à certaines vitesses",
+        "en": "Fan works only on some speeds",
+        "pt": "A ventilação só funciona em algumas velocidades",
+        "ar": "المروحة تعمل على بعض السرعات فقط"
+      },
+      "items": [
+        "blower_resistor",
+        "blower_motor",
+        "climate_control"
+      ],
+      "synonyms": {
+        "fr": [
+          "ventilation seulement en 4",
+          "marche qu'à fond"
+        ],
+        "en": [
+          "fan only on max"
+        ],
+        "pt": [
+          "só funciona no máximo"
+        ],
+        "ar": [
+          "المروحة على السرعة القصوى فقط"
+        ]
+      }
+    },
+    {
+      "key": "ac_noise",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Bruit quand la climatisation est en marche",
+        "en": "Noise with the air conditioning on",
+        "pt": "Ruído com o ar condicionado ligado",
+        "ar": "صوت عند تشغيل المكيف"
+      },
+      "items": [
+        "ac_compressor",
+        "accessory_belt",
+        "blower_motor"
+      ],
+      "synonyms": {
+        "fr": [
+          "clim bruyante",
+          "claquement compresseur"
+        ],
+        "en": [
+          "noisy aircon"
+        ],
+        "pt": [
+          "ar condicionado barulhento"
+        ],
+        "ar": [
+          "صوت الكمبروسر"
+        ]
+      }
+    },
+    {
+      "key": "foggy_windows",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Buée persistante sur les vitres",
+        "en": "Windows keep misting up",
+        "pt": "Vidros sempre embaciados",
+        "ar": "ضباب مستمر على الزجاج"
+      },
+      "items": [
+        "cabin_filter",
+        "ac_recharge",
+        "heater_core",
+        "climate_control"
+      ],
+      "synonyms": {
+        "fr": [
+          "buée",
+          "vitres embuées",
+          "désembuage"
+        ],
+        "en": [
+          "condensation",
+          "misty windscreen"
+        ],
+        "pt": [
+          "vidros embaciados"
+        ],
+        "ar": [
+          "بخار على الزجاج"
+        ]
+      }
+    },
+    {
+      "key": "water_on_floor",
+      "system": "air_conditioning",
+      "labels": {
+        "fr": "Eau sur le plancher (côté passager)",
+        "en": "Water on the floor (passenger side)",
+        "pt": "Água no chão (lado do passageiro)",
+        "ar": "ماء على الأرضية (جهة الراكب)"
+      },
+      "items": [
+        "ac_evaporator",
+        "seals_leaks",
+        "heater_core"
+      ],
+      "synonyms": {
+        "fr": [
+          "moquette mouillée",
+          "tapis trempé"
+        ],
+        "en": [
+          "wet carpet"
+        ],
+        "pt": [
+          "tapete molhado"
+        ],
+        "ar": [
+          "موكيت مبلول"
+        ]
+      }
+    },
+    {
+      "key": "water_leak_inside",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Infiltration d'eau dans l'habitacle",
+        "en": "Water getting into the car",
+        "pt": "Entra água no habitáculo",
+        "ar": "تسرب الماء إلى داخل السيارة"
+      },
+      "items": [
+        "seals_leaks",
+        "windscreen",
+        "ac_evaporator",
+        "rear_window"
+      ],
+      "synonyms": {
+        "fr": [
+          "eau dans la voiture",
+          "fuite de toit",
+          "coffre mouillé"
+        ],
+        "en": [
+          "leaking roof",
+          "damp interior"
+        ],
+        "pt": [
+          "entra água"
+        ],
+        "ar": [
+          "دخول ماء المطر"
+        ]
+      }
+    },
+    {
+      "key": "windscreen_impact",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Impact sur le pare-brise",
+        "en": "Chip in the windscreen",
+        "pt": "Impacto no para-brisas",
+        "ar": "ضربة حجر على الزجاج الأمامي"
+      },
+      "items": [
+        "windscreen_chip",
+        "windscreen"
+      ],
+      "synonyms": {
+        "fr": [
+          "caillou pare-brise",
+          "étoile sur le pare-brise"
+        ],
+        "en": [
+          "stone chip",
+          "star chip"
+        ],
+        "pt": [
+          "pedra no vidro"
+        ],
+        "ar": [
+          "حجر على البربريز"
+        ]
+      }
+    },
+    {
+      "key": "door_wont_open",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Une porte ne s'ouvre plus",
+        "en": "A door won't open",
+        "pt": "Uma porta não abre",
+        "ar": "باب لا يفتح"
+      },
+      "items": [
+        "door_lock",
+        "central_locking",
+        "seals_leaks"
+      ],
+      "synonyms": {
+        "fr": [
+          "porte bloquée",
+          "poignée cassée"
+        ],
+        "en": [
+          "stuck door",
+          "door jammed"
+        ],
+        "pt": [
+          "porta presa"
+        ],
+        "ar": [
+          "الباب معلق"
+        ]
+      }
+    },
+    {
+      "key": "boot_wont_stay_open",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Le hayon ou le capot ne tient pas ouvert",
+        "en": "Boot or bonnet won't stay open",
+        "pt": "A mala ou o capô não fica aberto",
+        "ar": "الشنطة أو الكبوت لا يبقى مفتوحا"
+      },
+      "items": [
+        "boot_strut"
+      ],
+      "synonyms": {
+        "fr": [
+          "coffre qui retombe",
+          "hayon qui tombe"
+        ],
+        "en": [
+          "tailgate drops"
+        ],
+        "pt": [
+          "mala cai"
+        ],
+        "ar": [
+          "الشنطة تنزل"
+        ]
+      }
+    },
+    {
+      "key": "scratch_or_dent",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Rayure ou bosse sur la carrosserie",
+        "en": "Scratch or dent on the bodywork",
+        "pt": "Risco ou mossa na carroçaria",
+        "ar": "خدش أو طعجة في الهيكل"
+      },
+      "items": [
+        "scratch_repair",
+        "dent_repair",
+        "paint",
+        "bodywork_repair",
+        "bumper"
+      ],
+      "synonyms": {
+        "fr": [
+          "accroché",
+          "choc parking",
+          "carrosserie abîmée"
+        ],
+        "en": [
+          "parking damage",
+          "bodywork damage"
+        ],
+        "pt": [
+          "toque",
+          "carroçaria danificada"
+        ],
+        "ar": [
+          "ضربة",
+          "خبطة"
+        ]
+      }
+    },
+    {
+      "key": "washer_not_spraying",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Le lave-glace ne gicle plus",
+        "en": "Screenwash not spraying",
+        "pt": "O lava-vidros não esguicha",
+        "ar": "بخاخ الزجاج لا يرش"
+      },
+      "items": [
+        "washer_pump",
+        "fuses_relays"
+      ],
+      "synonyms": {
+        "fr": [
+          "lave glace ne marche pas",
+          "gicleur bouché"
+        ],
+        "en": [
+          "washer not working"
+        ],
+        "pt": [
+          "esguicho entupido"
+        ],
+        "ar": [
+          "رشاش الماء لا يعمل"
+        ]
+      }
+    },
+    {
+      "key": "rust_spots",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Traces de rouille",
+        "en": "Rust spots",
+        "pt": "Pontos de ferrugem",
+        "ar": "بقع صدأ"
+      },
+      "items": [
+        "rust_treatment",
+        "paint",
+        "bodywork_repair"
+      ],
+      "synonyms": {
+        "fr": [
+          "rouille sur la carrosserie",
+          "bulles sous la peinture"
+        ],
+        "en": [
+          "rust bubbles"
+        ],
+        "pt": [
+          "ferrugem na carroçaria"
+        ],
+        "ar": [
+          "صدأ في الهيكل"
+        ]
+      }
+    },
+    {
+      "key": "slow_charging",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Recharge plus lente que d'habitude",
+        "en": "Charging slower than usual",
+        "pt": "Carregamento mais lento do que o habitual",
+        "ar": "الشحن أبطأ من المعتاد"
+      },
+      "items": [
+        "onboard_charger",
+        "charging_cable",
+        "charging_port",
+        "traction_battery_diag"
+      ],
+      "synonyms": {
+        "fr": [
+          "recharge lente",
+          "charge lente"
+        ],
+        "en": [
+          "slow charge"
+        ],
+        "pt": [
+          "carrega devagar"
+        ],
+        "ar": [
+          "الشحن بطيء"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "weak_heating_ev",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Chauffage faible en mode électrique",
+        "en": "Weak heating in electric mode",
+        "pt": "Aquecimento fraco em modo elétrico",
+        "ar": "تدفئة ضعيفة في الوضع الكهربائي"
+      },
+      "items": [
+        "heat_pump",
+        "climate_control"
+      ],
+      "synonyms": {
+        "fr": [
+          "pompe à chaleur en panne",
+          "chauffe pas en électrique"
+        ],
+        "en": [
+          "heat pump fault"
+        ],
+        "pt": [
+          "bomba de calor avariada"
+        ],
+        "ar": [
+          "التدفئة ضعيفة"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "battery_capacity_loss",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Baisse de capacité de la batterie",
+        "en": "Battery capacity loss",
+        "pt": "Perda de capacidade da bateria",
+        "ar": "انخفاض سعة البطارية"
+      },
+      "items": [
+        "traction_battery_diag",
+        "traction_battery",
+        "ev_software_update"
+      ],
+      "synonyms": {
+        "fr": [
+          "batterie fatiguée",
+          "dégradation batterie"
+        ],
+        "en": [
+          "battery degradation"
+        ],
+        "pt": [
+          "bateria degradada"
+        ],
+        "ar": [
+          "البطارية ضعفت"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "ev_whine",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Sifflement en roulant en électrique",
+        "en": "Whining noise when driving electric",
+        "pt": "Assobio ao conduzir em elétrico",
+        "ar": "صفير أثناء القيادة الكهربائية"
+      },
+      "items": [
+        "reduction_gear",
+        "electric_motor",
+        "wheel_bearing"
+      ],
+      "synonyms": {
+        "fr": [
+          "bruit moteur électrique",
+          "sifflement réducteur"
+        ],
+        "en": [
+          "motor whine"
+        ],
+        "pt": [
+          "assobio do motor"
+        ],
+        "ar": [
+          "صفير المحرك الكهربائي"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "ev_12v_drain",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Batterie 12 V déchargée sur un véhicule électrique",
+        "en": "12 V battery flat on an electric car",
+        "pt": "Bateria de 12 V descarregada num elétrico",
+        "ar": "بطارية 12 فولت فارغة في سيارة كهربائية"
+      },
+      "items": [
+        "dc_dc_converter",
+        "battery_12v",
+        "ev_software_update"
+      ],
+      "synonyms": {
+        "fr": [
+          "petite batterie à plat",
+          "batterie auxiliaire"
+        ],
+        "en": [
+          "aux battery flat"
+        ],
+        "pt": [
+          "bateria auxiliar"
+        ],
+        "ar": [
+          "البطارية الصغيرة فارغة"
+        ]
+      },
+      "energies": "electrified"
+    },
+    {
+      "key": "ev_not_ready",
+      "system": "ev_hybrid",
+      "labels": {
+        "fr": "Le véhicule ne passe pas en mode prêt (READY)",
+        "en": "Car won't go into READY mode",
+        "pt": "O carro não entra em modo READY",
+        "ar": "السيارة لا تدخل وضع الجاهزية (READY)"
+      },
+      "items": [
+        "battery_12v",
+        "traction_battery",
+        "dc_dc_converter",
+        "ev_software_update"
+      ],
+      "synonyms": {
+        "fr": [
+          "ready ne s'allume pas",
+          "ne démarre pas électrique"
+        ],
+        "en": [
+          "won't power on"
+        ],
+        "pt": [
+          "não liga"
+        ],
+        "ar": [
+          "لا تشتغل الكهربائية"
         ]
       },
       "energies": "electrified"

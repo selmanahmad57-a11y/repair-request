@@ -54,6 +54,20 @@ export const settingSchemas = {
   "search.miss_limit_per_ip": positiveInteger,
   /** F2 — anti-abus : durée de la fenêtre de la limite d'enregistrement des recherches sans résultat. */
   "search.miss_limit_window_minutes": positiveInteger,
+  /** F9 — durée d'une session d'administration. */
+  "admin.session_hours": positiveInteger,
+  /** F9 — anti-abus : tentatives de connexion à l'administration par adresse IP dans la fenêtre ci-dessous. */
+  "admin.login_limit_per_ip": positiveInteger,
+  /** F9 — anti-abus : durée de la fenêtre de la limite de connexion. */
+  "admin.login_limit_window_minutes": positiveInteger,
+  /** F9 — longueur minimale du mot de passe d'un administrateur. */
+  "admin.password_min_length": positiveInteger,
+  /** F9 — nombre maximal de pièces probables proposées pour un symptôme dans le formulaire. */
+  "admin.max_probable_items": positiveInteger,
+  /** F9 — longueur maximale (caractères) d'un libellé ou d'un synonyme du catalogue. */
+  "admin.label_max_length": positiveInteger,
+  /** F9 — nombre maximal de recherches sans résultat (regroupées) affichées. */
+  "admin.misses_max_rows": positiveInteger,
   /** Pays de la plateforme (format de plaque, monnaie…) tant qu'un seul pays est ouvert. */
   "platform.default_country": z.string().regex(/^[A-Z]{2}$/, "code pays ISO 3166-1 alpha-2"),
   /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */

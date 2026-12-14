@@ -86,7 +86,14 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - `catalog:import` reconstruit aussi l'index `catalog_search_entries` (libellés + synonymes, normalisés par [lib/text/normalize.ts](lib/text/normalize.ts)).
 - [lib/catalog/search.ts](lib/catalog/search.ts) : similarité `pg_trgm` dans les deux sens, filtrage par énergie, seuil relatif au meilleur score. Réglages : `search.catalog_min_similarity`, `search.catalog_relative_cutoff`, `search.catalog_reverse_weight`, `search.catalog_reverse_min_length`, `search.catalog_max_results`, `search.min_query_length`, `search.max_query_length`.
 - `GET /api/catalog/search?q=…&locale=…&energy=…` : suggestions pendant la frappe. Une recherche validée sans résultat est enregistrée dans `search_misses` (limite par IP : `search.miss_limit_per_ip`, `search.miss_limit_window_minutes`), après masquage de ce qui ressemble à un e-mail, un téléphone (8 chiffres ou plus) ou une plaque au format du pays par défaut ([lib/text/redact.ts](lib/text/redact.ts)) : `[email]`, `[phone]`, `[plate]`.
-- Pour améliorer un résultat : ajouter un synonyme dans `catalog.json`, puis `pnpm catalog:import` ; les cas de référence sont dans [tests/e2e/catalog-search.spec.ts](tests/e2e/catalog-search.spec.ts).
+- Pour améliorer un résultat : ajouter un synonyme dans `catalog.json`, puis `pnpm catalog:import`, ou passer par l'administration ; les cas de référence sont dans [tests/e2e/catalog-search.spec.ts](tests/e2e/catalog-search.spec.ts).
+
+## Administration (F9)
+
+- Créer un compte (aucune inscription en ligne) : `pnpm admin:create admin@exemple.fr`. Le mot de passe est demandé sans être affiché ; relancer la commande le réinitialise.
+- Pages : `/<langue>/admin` (catalogue), `/<langue>/admin/misses` (recherches sans résultat). Réglages : `admin.session_hours`, `admin.login_limit_per_ip`, `admin.login_limit_window_minutes`, `admin.password_min_length`, `admin.max_probable_items`, `admin.label_max_length`, `admin.misses_max_rows`.
+- **Fichier ou base ?** Une entrée créée ou modifiée dans l'administration est marquée `admin_edited_at` : `pnpm catalog:import` la laisse telle quelle (et l'indique), même si sa clé figure dans `catalog.json`. Les autres entrées restent gérées par le fichier.
+- Code : [lib/admin](lib/admin) (mots de passe, sessions), [lib/catalog/admin-repository.ts](lib/catalog/admin-repository.ts), [app/[locale]/admin](app/[locale]/admin).
 
 ## Configuration
 

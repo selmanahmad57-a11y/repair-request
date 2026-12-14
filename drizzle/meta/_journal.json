@@ -50,6 +50,13 @@
       "when": 1797204306167,
       "tag": "0006_catalog_search",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797207144552,
+      "tag": "0007_catalog_admin",
+      "breakpoints": true
     }
   ]
 }
