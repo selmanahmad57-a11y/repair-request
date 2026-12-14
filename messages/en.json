@@ -223,5 +223,103 @@
       "back": "Back to searches with no results",
       "entryOption": "{label} ({type})"
     }
+  },
+  "Garage": {
+    "metaTitle": "Garage area",
+    "signup": {
+      "title": "Register my garage",
+      "intro": "Free. Your SIRET number is enough to fill in the essentials.",
+      "siret": "Establishment SIRET number",
+      "siretHint": "14 digits, on your Kbis extract or on annuaire-entreprises.data.gouv.fr.",
+      "submit": "Continue",
+      "haveAccount": "Already registered?",
+      "loginLink": "Get a sign-in link",
+      "errors": {
+        "invalidSiret": "This SIRET number is not valid (14 digits).",
+        "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+        "registryUnavailable": "The company register is not responding. Try again in a few minutes."
+      }
+    },
+    "details": {
+      "title": "Check your details",
+      "registryTitle": "Your establishment",
+      "registrySource": "Details published by the French company register (API Recherche d'entreprises).",
+      "siret": "SIRET",
+      "legalName": "Company",
+      "address": "Address",
+      "activity": "Activity code (NAF)",
+      "notFound": "This SIRET is not in the public register (non-public company or unknown number). Enter your details: our team will check them.",
+      "pendingNotice": "Our team will check your registration before it becomes visible:",
+      "reasons": {
+        "establishment_inactive": "the establishment is listed as closed;",
+        "legal_unit_inactive": "the company is listed as ceased;",
+        "activity_not_allowed": "its activity code is not that of a car garage;",
+        "not_in_registry": "this SIRET is not in the public register;",
+        "partial_diffusion": "some details are hidden by the register."
+      },
+      "accountLegend": "Your account",
+      "name": "Garage name",
+      "nameHint": "As drivers will see it.",
+      "email": "Email address",
+      "emailHint": "You will receive quote requests and sign-in links there.",
+      "manualLegend": "Establishment address",
+      "street": "Address",
+      "postalCode": "Postcode",
+      "city": "City",
+      "terms": "I accept the terms of use. I understand that a quote sent is binding on the garage.",
+      "submit": "Create my account",
+      "changeSiret": "Change the SIRET",
+      "alreadyRegistered": "This garage is already registered. Get a sign-in link at the email address used to register.",
+      "errors": {
+        "summary": "The form contains errors.",
+        "required": "Required field.",
+        "tooLong": "Text too long.",
+        "invalid": "Invalid email address.",
+        "termsRequired": "You must accept the terms to continue.",
+        "lookupExpired": "The register details are no longer available. Enter your SIRET again.",
+        "alreadyRegistered": "This garage is already registered.",
+        "emailTaken": "This email address is already used by a garage.",
+        "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
+      }
+    },
+    "sent": {
+      "title": "Check your inbox",
+      "text": "We have sent you a sign-in link. It is valid for {minutes, plural, one {# minute} other {# minutes}} and can only be used once.",
+      "validated": "Your establishment passed the automatic checks: your registration is approved.",
+      "pending": "Our team will check your registration. You can already sign in."
+    },
+    "login": {
+      "title": "Sign in to the garage area",
+      "intro": "No password: get a sign-in link by email.",
+      "email": "Email address",
+      "submit": "Get a link",
+      "sent": "If this address belongs to a registered garage, a sign-in link has just been sent to it. It is valid for {minutes, plural, one {# minute} other {# minutes}}.",
+      "invalidEmail": "Invalid email address.",
+      "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "signupLink": "Not registered yet? Register my garage"
+    },
+    "auth": {
+      "title": "Sign in to the garage area",
+      "text": "Click the button to open your garage area.",
+      "submit": "Sign me in",
+      "invalid": "This link is no longer valid (already used or expired).",
+      "newLink": "Get a new link"
+    },
+    "dashboard": {
+      "siret": "SIRET: {siret}",
+      "address": "Address: {address}",
+      "statusTitle": "Registration status",
+      "status": {
+        "validated": "Approved",
+        "pending_review": "Being checked by our team"
+      },
+      "reasonsIntro": "Reasons for the check:",
+      "next": "Coming soon: opening hours, services, languages spoken, service area and public page.",
+      "logout": "Sign out"
+    }
+  },
+  "GarageEmail": {
+    "loginSubject": "Your sign-in link to the garage area",
+    "loginText": "Hello,\n\nTo sign in to your garage area, open this link:\n{url}\n\nIt is valid for {minutes, plural, one {# minute} other {# minutes}} and can only be used once.\nIf you did not ask for it, ignore this message."
   }
 }

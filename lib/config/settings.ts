@@ -70,6 +70,27 @@ export const settingSchemas = {
   "admin.misses_max_rows": positiveInteger,
   /** Pays de la plateforme (format de plaque, monnaie…) tant qu'un seul pays est ouvert. */
   "platform.default_country": z.string().regex(/^[A-Z]{2}$/, "code pays ISO 3166-1 alpha-2"),
+  /** F8 — durée de validité d'une réponse du registre des entreprises en cache. */
+  "garage.registry_cache_hours": positiveInteger,
+  /** F8 — délai maximal d'une requête au registre des entreprises, en millisecondes. */
+  "garage.registry_timeout_ms": positiveInteger,
+  /** F8 — anti-abus : recherches de SIRET par adresse IP dans la fenêtre ci-dessous. */
+  "garage.lookup_limit_per_ip": positiveInteger,
+  "garage.lookup_limit_window_minutes": positiveInteger,
+  /** F8 — anti-abus : inscriptions par adresse IP dans la fenêtre ci-dessous. */
+  "garage.signup_limit_per_ip": positiveInteger,
+  "garage.signup_limit_window_minutes": positiveInteger,
+  /** F8 — anti-abus : demandes de lien de connexion par adresse IP dans la fenêtre ci-dessous. */
+  "garage.login_limit_per_ip": positiveInteger,
+  "garage.login_limit_window_minutes": positiveInteger,
+  /** F8 — durée de validité d'un lien de connexion envoyé par e-mail. */
+  "garage.login_link_minutes": positiveInteger,
+  /** F8 — durée d'une session de garage. */
+  "garage.session_days": positiveInteger,
+  /** F8 — longueur maximale (caractères) d'un champ saisi à l'inscription (nom, adresse, ville). */
+  "garage.text_max_length": positiveInteger,
+  /** F8 — version des conditions d'utilisation acceptées à l'inscription (enregistrée avec le garage). */
+  "garage.terms_version": z.string().min(1),
   /** F8 — codes d'activité autorisés pour la validation automatique (par pays). */
   "garage.allowed_activity_codes": z.array(z.string().min(1)).min(1),
 } as const;

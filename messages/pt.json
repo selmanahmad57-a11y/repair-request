@@ -223,5 +223,103 @@
       "back": "Voltar às pesquisas sem resultados",
       "entryOption": "{label} ({type})"
     }
+  },
+  "Garage": {
+    "metaTitle": "Área da oficina",
+    "signup": {
+      "title": "Registar a minha oficina",
+      "intro": "Gratuito. O seu número SIRET basta para preencher o essencial.",
+      "siret": "Número SIRET do estabelecimento",
+      "siretHint": "14 algarismos, no seu extrato Kbis ou em annuaire-entreprises.data.gouv.fr.",
+      "submit": "Continuar",
+      "haveAccount": "Já está registado?",
+      "loginLink": "Receber uma ligação de acesso",
+      "errors": {
+        "invalidSiret": "Este número SIRET não é válido (14 algarismos).",
+        "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+        "registryUnavailable": "O registo das empresas não responde. Tente novamente dentro de alguns minutos."
+      }
+    },
+    "details": {
+      "title": "Verifique os seus dados",
+      "registryTitle": "O seu estabelecimento",
+      "registrySource": "Dados publicados pelo registo francês das empresas (API Recherche d'entreprises).",
+      "siret": "SIRET",
+      "legalName": "Empresa",
+      "address": "Morada",
+      "activity": "Código de atividade (NAF)",
+      "notFound": "Este SIRET não consta do registo público (empresa não divulgável ou número desconhecido). Introduza os seus dados: a nossa equipa irá verificá-los.",
+      "pendingNotice": "A nossa equipa irá verificar o seu registo antes de ficar visível:",
+      "reasons": {
+        "establishment_inactive": "o estabelecimento consta como encerrado;",
+        "legal_unit_inactive": "a empresa consta como cessada;",
+        "activity_not_allowed": "o seu código de atividade não é o de uma oficina automóvel;",
+        "not_in_registry": "este SIRET não consta do registo público;",
+        "partial_diffusion": "alguns dados estão ocultos pelo registo."
+      },
+      "accountLegend": "A sua conta",
+      "name": "Nome da oficina",
+      "nameHint": "Tal como os condutores o verão.",
+      "email": "Endereço de e-mail",
+      "emailHint": "Receberá aí os pedidos de orçamento e as ligações de acesso.",
+      "manualLegend": "Morada do estabelecimento",
+      "street": "Morada",
+      "postalCode": "Código postal",
+      "city": "Localidade",
+      "terms": "Aceito as condições de utilização. Compreendo que o orçamento enviado vincula a oficina.",
+      "submit": "Criar a minha conta",
+      "changeSiret": "Alterar o SIRET",
+      "alreadyRegistered": "Esta oficina já está registada. Receba uma ligação de acesso no endereço de e-mail usado no registo.",
+      "errors": {
+        "summary": "O formulário contém erros.",
+        "required": "Campo obrigatório.",
+        "tooLong": "Texto demasiado longo.",
+        "invalid": "Endereço de e-mail inválido.",
+        "termsRequired": "Tem de aceitar as condições para continuar.",
+        "lookupExpired": "Os dados do registo já não estão disponíveis. Introduza novamente o seu SIRET.",
+        "alreadyRegistered": "Esta oficina já está registada.",
+        "emailTaken": "Este endereço de e-mail já é usado por uma oficina.",
+        "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
+      }
+    },
+    "sent": {
+      "title": "Consulte o seu e-mail",
+      "text": "Enviámos-lhe uma ligação de acesso. É válida durante {minutes, plural, one {# minuto} other {# minutos}} e só pode ser usada uma vez.",
+      "validated": "O seu estabelecimento passou os controlos automáticos: o seu registo está validado.",
+      "pending": "A nossa equipa irá verificar o seu registo. Já pode iniciar sessão."
+    },
+    "login": {
+      "title": "Acesso à área da oficina",
+      "intro": "Sem palavra-passe: receba uma ligação de acesso por e-mail.",
+      "email": "Endereço de e-mail",
+      "submit": "Receber uma ligação",
+      "sent": "Se este endereço corresponder a uma oficina registada, acabou de lhe ser enviada uma ligação de acesso. É válida durante {minutes, plural, one {# minuto} other {# minutos}}.",
+      "invalidEmail": "Endereço de e-mail inválido.",
+      "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+      "signupLink": "Ainda não está registado? Registar a minha oficina"
+    },
+    "auth": {
+      "title": "Acesso à área da oficina",
+      "text": "Clique no botão para abrir a área da sua oficina.",
+      "submit": "Entrar",
+      "invalid": "Esta ligação já não é válida (já usada ou expirada).",
+      "newLink": "Receber uma nova ligação"
+    },
+    "dashboard": {
+      "siret": "SIRET: {siret}",
+      "address": "Morada: {address}",
+      "statusTitle": "Estado do registo",
+      "status": {
+        "validated": "Validado",
+        "pending_review": "Em verificação pela nossa equipa"
+      },
+      "reasonsIntro": "Motivos da verificação:",
+      "next": "Em breve: horários, serviços, línguas faladas, zona de intervenção e página pública.",
+      "logout": "Terminar sessão"
+    }
+  },
+  "GarageEmail": {
+    "loginSubject": "A sua ligação de acesso à área da oficina",
+    "loginText": "Olá,\n\nPara entrar na área da sua oficina, abra esta ligação:\n{url}\n\nÉ válida durante {minutes, plural, one {# minuto} other {# minutos}} e só pode ser usada uma vez.\nSe não fez este pedido, ignore esta mensagem."
   }
 }

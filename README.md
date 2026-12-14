@@ -101,6 +101,15 @@ La validation (clés uniques, références, langues, énergies) est testée par 
   - à faire après une série de modifications dans l'administration, au moins avant chaque fusion sur `main`.
 - Code : [lib/admin](lib/admin) (mots de passe, sessions), [lib/catalog/admin-repository.ts](lib/catalog/admin-repository.ts), [app/[locale]/admin](app/[locale]/admin).
 
+## Espace garage (F8)
+
+- Inscription : `/<langue>/garage/signup` (SIRET → informations du registre → compte) ; connexion par lien e-mail : `/<langue>/garage/login` ; espace : `/<langue>/garage`.
+- Registre des entreprises : [lib/company-registry](lib/company-registry) (France : API Recherche d'entreprises, sans clé, 7 requêtes/s par IP ; réponses en cache dans `company_lookups`). Contrôles automatiques : [lib/garages/eligibility.ts](lib/garages/eligibility.ts), codes autorisés dans `garage.allowed_activity_codes` (par pays).
+- E-mails : [lib/notify](lib/notify). Adaptateur `console` (seul disponible avant S10) : le message, avec le lien de connexion, s'affiche dans la console de `pnpm dev`, destinataire masqué. `NOTIFY_OUTBOX_DIR` (facultatif) écrit aussi chaque message en JSON dans un dossier (utilisé par les tests e2e).
+- Variables d'environnement à ajouter à `.env.local` (voir `.env.example`) : `APP_BASE_URL`, `COMPANY_REGISTRY_FR_URL`, `COMPANY_REGISTRY_USER_AGENT`, `NOTIFY_EMAIL_ADAPTER`, `NOTIFY_OUTBOX_DIR`. Elles sont vérifiées au démarrage du serveur.
+- Tests e2e : Playwright lance un registre factice ([tests/e2e/mocks/company-registry.mjs](tests/e2e/mocks/company-registry.mjs), port 3999) ; le scénario dépend du 4e chiffre du SIRET de test (préfixe `999`). Pour lancer les e2e en local, faire pointer `COMPANY_REGISTRY_FR_URL` vers `http://localhost:3999` et renseigner `NOTIFY_OUTBOX_DIR`.
+- Réglages : `garage.registry_cache_hours`, `garage.registry_timeout_ms`, `garage.{lookup,signup,login}_limit_per_ip` et `_window_minutes`, `garage.login_link_minutes`, `garage.session_days`, `garage.text_max_length`, `garage.terms_version`.
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.
@@ -125,7 +134,7 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 | `NEON_CI_PARENT_BRANCH` | Variable | branche Neon parente des branches de CI (`preproduction`, jamais `production`) |
 | `NEON_API_KEY` | Secret | clé API Neon **limitée au projet** (voir ci-dessous) |
 
-Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer).
+Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer). Ils utilisent le registre des entreprises factice et l'adaptateur e-mail `console` : aucun appel externe.
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
 

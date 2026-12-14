@@ -49,13 +49,13 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 | **S14** | 5 avril | **F4** Parcours complet automobiliste : véhicule → panne → ville ou géolocalisation → choix de 1 à 3 garages → contact → lien de suivi. Statuts et expiration. | Une demande complète envoyée à un garage test |
 | **S15** | 12 avril | **F5** Réponse garage : prix ferme, pièces (disponibles, à commander, délai), 1 à 3 créneaux, refus avec motif. Règle anti-annulation. | Le garage répond, l'automobiliste voit la réponse traduite |
 | **S16** | 19 avril | **F6** Confirmation du rendez-vous, annulations, rappel la veille. **F7** Notifications e-mail et SMS dans la langue de chacun. | Parcours de bout en bout avec notifications |
-| **S17** | 26 avril | **F9** Administration : validation des garages, recherches sans résultat, tableau des indicateurs. | Tableau de bord avec les indicateurs du §10 |
+| **S17** | 26 avril | **F9** Administration : validation des garages, recherches sans résultat, tableau des indicateurs. Option `pnpm catalog:export --release` : rendre la main au fichier pour les entrées exportées (sans urgence). | Tableau de bord avec les indicateurs du §10 |
 
 ## Phase 5 — Qualité, conformité, bêta (semaines 18-21)
 
 | Semaine | Dates | Objectifs | Livrable vérifiable |
 |---|---|---|---|
-| **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité) ; tâche planifiée de suppression des plaques, des brouillons abandonnés (7 jours) et des recherches sans résultat (90 jours), durées en paramètres. Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants, double authentification (TOTP) pour les comptes administrateurs). | Audit accessibilité et RGPD passé |
+| **S18** | 3 mai | RGPD (durées de conservation, suppression automatique, registre, politique de confidentialité) ; tâche planifiée de suppression des plaques, des brouillons abandonnés (7 jours) et des recherches sans résultat (90 jours), durées en paramètres ; purge du cache du registre des entreprises (`company_lookups`), des liens de connexion et des sessions garage expirés. Accessibilité WCAG AA. Sécurité (limites de demandes, liens expirants, double authentification (TOTP) pour les comptes administrateurs). | Audit accessibilité et RGPD passé |
 | **S19** | 10 mai | Tests e2e complets, performance sur mobile 4G. Conditions d'utilisation envoyées au juriste. Relecture des traductions portugaises et arabes (interface et catalogue) par des locuteurs natifs. **📣 Début des réseaux sociaux** : vidéo de démonstration. | CI e2e verte ; première vidéo publiée |
 | **S20** | 17 mai | **Bêta privée** : 5 garages et 10 à 20 automobilistes. Corrections. 📣 Publications + lien « Prévenez-moi au lancement ». | 20 vraies demandes traitées en bêta |
 | **S21** | 24 mai | Corrections de la bêta, catalogue enrichi avec les recherches sans résultat. Inscription sur place de garages, objectif 10. 📣 Publications. | 10 garages inscrits ; CGU validées |

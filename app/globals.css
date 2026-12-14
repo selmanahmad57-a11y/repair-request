@@ -670,3 +670,14 @@ input[aria-invalid="true"] {
 .admin-section {
   margin-block-start: var(--space-4);
 }
+
+/* Encadré d'information (F8 : vérification manuelle annoncée) */
+.notice {
+  padding: var(--space-2);
+  border-inline-start: 4px solid var(--color-focus);
+  background: var(--color-surface);
+}
+
+.notice ul {
+  margin-block: var(--space-1) 0;
+}
