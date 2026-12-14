@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { isE164 } from "../mask";
 import { NotifyError, type SmsMessage, type SmsSender } from "../types";
-import { isRetryableStatus } from "./resend";
+import { isRetryableStatus } from "./http";
 
 /**
  * SMS — Twilio Programmable Messaging. Vérifié le 14/12/2026 (cahier des charges, §6) :

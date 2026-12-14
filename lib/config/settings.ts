@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CHANNELS, NOTIFICATION_TYPES } from "@/lib/notify/channels";
 
 /**
  * Registre des paramètres métier : uniquement les clés et la forme attendue.
@@ -107,6 +108,20 @@ export const settingSchemas = {
   "geocoder.min_score": z.number().gt(0).lte(1),
   /** F7 — délai maximal d'une requête au fournisseur d'e-mail ou de SMS, en millisecondes. */
   "notify.timeout_ms": positiveInteger,
+  /** F7 — canaux par type de notification, par ordre de préférence (le premier joignable ; les suivants en secours). */
+  "notify.channels": z.record(
+    z.enum(NOTIFICATION_TYPES),
+    z
+      .array(z.enum(CHANNELS))
+      .min(1)
+      .refine((list) => new Set(list).size === list.length, "canal en double"),
+  ),
+  /** F7 — nombre maximal de segments par SMS (coût) : un SMS plus long est refusé, le canal suivant prend le relais. */
+  "notify.sms_max_segments": positiveInteger,
+  /** F7 — modèles WhatsApp (catégorie « utility ») approuvés par Meta, par type de notification. */
+  "notify.whatsapp_templates": z.partialRecord(z.enum(NOTIFICATION_TYPES), z.string().regex(/^[a-z0-9_]+$/, "nom de modèle WhatsApp")),
+  /** F7 — code de langue des modèles WhatsApp pour chaque langue de l'interface (ex. pt → pt_PT). */
+  "notify.whatsapp_languages": z.record(z.string(), z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/, "code de langue WhatsApp")),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

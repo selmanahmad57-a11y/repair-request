@@ -161,7 +161,12 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Annulation possible des deux côtés avec motif ; les annulations sont comptées par garage (indicateur de fiabilité, non public en V1).
 
 ### F7 — Notifications
-- E-mail et SMS, dans la langue de chaque destinataire.
+- E-mail, SMS et WhatsApp, dans la langue de chaque destinataire.
+- **Canal par type de notification** : le paramètre `notify.channels` donne, pour chaque type (ex. `customer.new_quote`, `garage.new_request`), les canaux par ordre de préférence.
+  - Le premier canal que le destinataire peut recevoir est utilisé ; les suivants servent de secours en cas d'échec.
+  - WhatsApp suppose un numéro, l'accord explicite du destinataire et un modèle approuvé (`notify.whatsapp_templates`, langues dans `notify.whatsapp_languages`).
+  - Le lien de connexion des garages part toujours par e-mail.
+- **SMS** : nombre de segments calculé avant l'envoi (alphabet GSM : 160 puis 153 caractères ; Unicode, dont l'arabe : 70 puis 67), et plafonné par `notify.sms_max_segments`.
 - Modèles de messages en fichiers de traduction, jamais dans le code.
 - Événements : nouvelle demande, nouvelle réponse, rendez-vous confirmé, rappel, annulation, expiration.
 
@@ -230,7 +235,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | Traductions | next-intl |
 | Fichiers (photos, audio) | Stockage objet compatible S3 hébergé en UE, derrière une interface interne (`/lib/storage`) — choix en annexe A |
 | Authentification garages | Lien magique par e-mail (pas de mot de passe en V1) |
-| E-mail / SMS | **Resend** (e-mail, envoi depuis l'Irlande) et **Twilio** (SMS, région Irlande IE1), derrière une interface interne (`/lib/notify`) ; adaptateur « console » en développement et en test |
+| E-mail / SMS / WhatsApp | **Resend** (e-mail, envoi depuis l'Irlande), **WhatsApp Cloud de Meta** (modèles « utility ») et **OVHcloud SMS** (Twilio conservé en secours), derrière une interface interne (`/lib/notify`) ; adaptateur « console » en développement et en test |
 | IA | Fournisseur derrière une interface interne (`/lib/ai` : transcription, traduction, vision, structuration) — remplaçable ; choix en annexe A |
 | Hébergement | Région UE |
 
@@ -260,7 +265,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - le nom du sous-domaine de retour est fixé à la création et ne peut plus changer. La vérification prend souvent 15 minutes ; la propagation DNS, jusqu'à 72 h ;
   - **DMARC** : TXT `_dmarc.exemple.fr`, d'abord `v=DMARC1; p=none; rua=mailto:<adresse de rapports>;`, puis `p=quarantine`, puis `p=reject` quand les rapports sont propres. SPF et DKIM doivent passer avant (c'est le cas d'un domaine vérifié).
 
-**SMS — Twilio** (vérifié le 14 décembre 2026 sur twilio.com : règles pour la France, tarifs, DPA, région IE1)
+**SMS — Twilio** (vérifié le 14 décembre 2026 sur twilio.com : règles pour la France, tarifs, DPA, région IE1). **Jugé trop cher** : son adaptateur est conservé, mais OVHcloud est retenu (comparatif ci-dessous). Les règles d'envoi en France ci-dessous viennent des opérateurs et valent pour tous les fournisseurs.
 - **Prix France** : **0,0798 $ par SMS** sortant, quel que soit l'opérateur (Orange, SFR, Bouygues, Free…), par segment de 160 caractères (70 en Unicode : arabe, emoji).
   - Les messages en échec sont facturés 0,001 $. L'expéditeur alphanumérique est gratuit, sans abonnement mensuel.
   - Des frais d'opérateur peuvent s'ajouter.
@@ -279,10 +284,49 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - le support (« follow-the-sun ») peut y accéder depuis l'extérieur de l'UE, et les opérateurs peuvent traiter les données hors UE ;
   - clés d'API propres à la région ; API `https://api.dublin.ie1.twilio.com`.
 - **DPA** : il fait partie du contrat et contient les clauses contractuelles types de l'UE. Twilio dispose de règles d'entreprise contraignantes (BCR).
-- **Ordre de grandeur** : 2 SMS par demande et 500 demandes par mois donnent 1 000 SMS, soit environ 80 $ par mois. **Le SMS est de loin le premier coût variable** : le réserver aux événements utiles (réponse reçue, rappel de rendez-vous), avec des nombres en paramètres (F7).
+- **Ordre de grandeur** : 2 SMS par demande et 500 demandes par mois donnent 1 000 SMS, soit environ 80 $ par mois chez Twilio. **Le SMS est le premier coût variable**, d'où le comparatif suivant.
+
+**SMS et WhatsApp — comparatif pour environ 1 000 messages par mois** (pages officielles lues le 14 décembre 2026 ; prix hors taxes)
+
+| Option | Prix unitaire en France | 1 000 messages / mois | Frais fixes | Hébergement des données | DPA |
+|---|---|---|---|---|---|
+| **WhatsApp Cloud (Meta), modèle « utility »** | **≈ 0,0248 €** par message remis, quelle que soit sa longueur (grille Meta en euros au 1er octobre 2026, relevée chez plusieurs revendeurs ; le fichier de Meta n'a pas pu être lu) | **≈ 25 €** | Aucun (Meta en direct, sans intermédiaire) | Meta (société américaine). Stockage local UE possible (Allemagne) ; traitement « en cours » possiblement hors UE (60 min au plus) ; carnet de contacts chez Meta | Conditions de traitement WhatsApp Business : Meta sous-traitant ; transferts par avenant (WhatsApp Ireland) |
+| **OVHcloud SMS** | **0,058 €** (pack de 1 000 SMS à 58 €, 100 SMS à 6 €, 10 000 à 540 €) ; 1 crédit = 1 SMS de 160 caractères en France métropolitaine | **58 €** | Aucun (packs prépayés, sans abonnement ; 20 crédits offerts) | OVHcloud, société française, cloud européen (centre de données de la plateforme SMS non indiqué sur les pages lues) | Inclus dans le contrat OVHcloud (version française non lue : à confirmer à la commande) |
+| Octopush | 0,061 € (pack de 1 000 à 61 €) ; abonnement 9 € par mois + 0,045 € par SMS, engagement de 12 mois | 61 € (pack) ou 54 € (abonnement) | Abonnement : oui, **écarté** (forfait et engagement) | « Vos données restent en France » | Annexe aux CGS (art. 12.2) ; modèle incomplet sur la page |
+| SMSFactor | 0,066 € (pack de 1 000 à 66 €, crédits valables 1 an) | 66 € | Aucun | Non indiqué | Non trouvé |
+| Twilio | 0,0798 $ | ≈ 80 $ | Aucun | Irlande (IE1) | CCT + BCR |
+
+- **Arabe et longueur** : un SMS en arabe passe en Unicode (70 caractères pour un segment, puis 67 par segment). Un message de 120 caractères en arabe coûte donc 2 SMS (0,116 € chez OVHcloud), contre un seul message WhatsApp (≈ 0,025 €). Le nombre de segments est calculé avant l'envoi (`countSmsSegments`) et plafonné par le paramètre `notify.sms_max_segments` : au-delà, le canal suivant prend le relais.
+- **OVHcloud SMS — API** (vérifiée sur la description officielle `eu.api.ovh.com/1.0/sms.json` et le client officiel) :
+  - `POST /sms/{service}/jobs` avec `message`, `receivers`, `sender`, `noStopClause` (permis pour un message non publicitaire) ;
+  - signature SHA-1 des clés d'application et de consommateur ;
+  - l'expéditeur alphanumérique est déclaré par `POST /sms/{service}/senders` puis validé par un modérateur d'OVHcloud.
+- **Octopush et SMSFactor** :
+  - API simples (clé en en-tête), mode simulation, expéditeur de 3 à 11 caractères ;
+  - SMSFactor exige en France l'enregistrement de l'expéditeur, des liens et du contenu, et ajoute la mention STOP ;
+  - plus chers qu'OVHcloud à ce volume.
+- **WhatsApp — conditions** (developers.facebook.com, lu le 14 décembre 2026) :
+  - facturation par message remis, depuis juillet 2025 ; monnaie (EUR) choisie à la création du compte, non modifiable ;
+  - **depuis le 1er octobre 2026**, un modèle « utility » envoyé dans une conversation ouverte par le client est facturé, alors qu'il était gratuit auparavant. Les 1 000 premiers messages de service par mois restent gratuits ;
+  - **accord explicite du destinataire obligatoire** pour recevoir des messages WhatsApp : une case à cocher à l'étape contact (F4), enregistrée avec la demande ;
+  - hors conversation ouverte par le client, seuls des **modèles approuvés** peuvent être envoyés ;
+  - validation automatique à la création, jusqu'à 24 h. Un modèle « utility » doit être non promotionnel, et propre à la demande ou indispensable au client ;
+  - Meta peut reclasser un modèle en « marketing » (prévenu un jour avant), donc plus cher ; un abus répété peut suspendre les modèles ;
+  - **un modèle par langue** : 9 types × 4 langues = 36 modèles, sous la limite de 250 d'un compte non vérifié ;
+  - nouveau compte limité à **250 destinataires distincts par 24 h** (hors conversations ouvertes), puis 2 000 après la vérification de l'entreprise ;
+  - le destinataire doit avoir WhatsApp : SMS ou e-mail en secours.
+- **Recommandation** :
+  - **WhatsApp en premier** pour les automobilistes qui l'acceptent : c'est 2,3 fois moins cher qu'un SMS d'OVHcloud, 4,7 fois pour un message arabe de 2 segments ;
+  - **OVHcloud SMS en secours** : c'est le SMS le moins cher sans forfait, d'une société française ;
+  - l'e-mail, gratuit, pour le reste.
+  - Exemple pour 1 000 messages par mois, dont 70 % par WhatsApp : 700 × 0,0248 € + 300 × 0,058 € ≈ **35 € HT par mois**, contre environ 80 $ en tout-Twilio.
+  - À confirmer à l'ouverture des comptes : la grille de prix de Meta en euros, le DPA français d'OVHcloud et le délai de validation de l'expéditeur.
 
 **Interfaces (S10)** :
-- `/lib/notify` : `sendEmail` et `sendSms`. Adaptateurs `console` (développement et tests), `resend` et `twilio`, choisis par les variables `NOTIFY_EMAIL_ADAPTER` et `NOTIFY_SMS_ADAPTER`. Aucun destinataire en clair dans les journaux ni dans les erreurs.
+- `/lib/notify` : `sendEmail`, `sendSms` et `sendWhatsApp`.
+  - Adaptateurs : `console` (développement et tests), `resend` (e-mail), `ovh` et `twilio` (SMS), `meta` (WhatsApp).
+  - Ils sont choisis par les variables `NOTIFY_EMAIL_ADAPTER`, `NOTIFY_SMS_ADAPTER` et `NOTIFY_WHATSAPP_ADAPTER`.
+  - Aucun destinataire en clair dans les journaux ni dans les erreurs.
 - `/lib/ai` : transcription, traduction, sortie structurée (validée par un schéma Zod, sinon mode dégradé), coût et traçabilité de chaque appel. Le texte envoyé à l'IA passe obligatoirement par le masquage des données personnelles.
 - `/lib/storage` : écriture, lecture, suppression, lien temporaire ; vérification du type réel des fichiers. Clés sans donnée personnelle.
 - `/prompts` : un fichier par version.
@@ -406,7 +450,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 
 ## 12. Points à valider avant le développement
 - Fournisseur IA : **recommandation en annexe A, à valider** (Gemini Flash-Lite sur Vertex AI, région UE).
-- ~~Fournisseur SMS et coût par message.~~ **Décidé (décembre 2026)** : Twilio, 0,0798 $ par SMS en France (§6). E-mail : Resend (§6).
+- ~~Fournisseur SMS et coût par message.~~ **Recommandé (décembre 2026)** : WhatsApp Cloud de Meta (≈ 0,025 € par message « utility ») en premier, OVHcloud SMS (0,058 € HT) en secours ; Twilio (0,0798 $) conservé mais jugé trop cher (§6). E-mail : Resend (§6).
 - Stockage objet UE pour les photos et l'audio : **recommandation en annexe A, à valider** (stockage objet de Neon, Francfort).
 - Photos et plaques : une photo de voiture peut montrer la plaque, qui ne doit pas être envoyée à l'IA (§8). À décider avant S12 : flouter la plaque avant l'envoi, ou demander à l'automobiliste de cadrer sans la plaque et l'avertir.
 - Région UE du projet Neon et extensions disponibles.
@@ -462,5 +506,5 @@ Volume : environ 1,25 Mo par demande, soit 0,63 Go par mois. Avec une conservati
   - **Alternative** : Mistral, point d'accès UE, environ 2,6 $ par mois. C'est une société européenne, mais il faut deux appels et vérifier quels modèles sont servis en UE.
 - **Stockage : le stockage objet de Neon**, à Francfort. Il coûte **0 $** tant que l'on reste sous 5 Go, n'ajoute aucun fournisseur et suit les branches de la base.
   - **Alternative** : Cloudflare R2 en juridiction `eu`, également 0 $. À préférer si le projet Neon reste en offre gratuite et que le transfert mensuel de 5 Go devient juste.
-- **Total IA et stockage : environ 2 $ par mois** pour 500 demandes. Par comparaison, les SMS coûtent environ 80 $ et Resend Pro 20 $ (§6).
+- **Total IA et stockage : environ 2 $ par mois** pour 500 demandes. Par comparaison, les messages WhatsApp et SMS coûtent environ 35 € HT (80 $ en tout-Twilio) et Resend Pro 20 $ (§6).
 - Ces deux recommandations restent conformes au RGPD avec un DPA et une région UE. Les fournisseurs américains restent soumis au droit américain (CLOUD Act) ; seul Mistral y échappe.

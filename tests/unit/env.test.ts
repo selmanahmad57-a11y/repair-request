@@ -61,6 +61,7 @@ describe("integrationEnvSchema", () => {
     GEOCODER_USER_AGENT: "service (contact@exemple.fr)",
     NOTIFY_EMAIL_ADAPTER: "console",
     NOTIFY_SMS_ADAPTER: "console",
+    NOTIFY_WHATSAPP_ADAPTER: "console",
   };
   it("accepte une configuration complète, sans « / » final", () => {
     expect(integrationEnvSchema.parse(env).APP_BASE_URL).toBe("https://exemple.fr");
@@ -97,13 +98,40 @@ describe("integrationEnvSchema", () => {
       TWILIO_ACCOUNT_SID: `AC${"0".repeat(32)}`,
       TWILIO_API_KEY_SID: `SK${"0".repeat(32)}`,
       TWILIO_API_KEY_SECRET: "secret",
-      TWILIO_SMS_SENDER: "RepairReq",
+      NOTIFY_SMS_SENDER: "RepairReq",
     };
     expect(integrationEnvSchema.safeParse(twilio).success).toBe(true);
-    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "Repair-Req" }).success).toBe(false);
-    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "RepairRequest" }).success).toBe(false);
-    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "12345" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, NOTIFY_SMS_SENDER: "Repair-Req" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, NOTIFY_SMS_SENDER: "RepairRequest" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, NOTIFY_SMS_SENDER: "12345" }).success).toBe(false);
     expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_ACCOUNT_SID: "AC123" }).success).toBe(false);
     expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_API_KEY_SECRET: "" }).success).toBe(false);
+  });
+  it("OVHcloud : clés, nom du service et expéditeur obligatoires", () => {
+    const ovh = {
+      ...env,
+      NOTIFY_SMS_ADAPTER: "ovh",
+      OVH_API_URL: "https://eu.api.ovh.com/1.0",
+      OVH_APPLICATION_KEY: "ak",
+      OVH_APPLICATION_SECRET: "as",
+      OVH_CONSUMER_KEY: "ck",
+      OVH_SMS_SERVICE_NAME: "sms-ab12345-1",
+      NOTIFY_SMS_SENDER: "RepairReq",
+    };
+    expect(integrationEnvSchema.safeParse(ovh).success).toBe(true);
+    expect(integrationEnvSchema.safeParse({ ...ovh, NOTIFY_SMS_SENDER: "" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...ovh, OVH_SMS_SERVICE_NAME: "mon-service" }).success).toBe(false);
+  });
+  it("WhatsApp (Meta) : adresse de l'API, numéro et jeton obligatoires", () => {
+    const meta = {
+      ...env,
+      NOTIFY_WHATSAPP_ADAPTER: "meta",
+      WHATSAPP_API_URL: "https://graph.facebook.com/v23.0",
+      WHATSAPP_PHONE_NUMBER_ID: "106540352242922",
+      WHATSAPP_ACCESS_TOKEN: "EAAG",
+    };
+    expect(integrationEnvSchema.safeParse(meta).success).toBe(true);
+    expect(integrationEnvSchema.safeParse({ ...meta, WHATSAPP_ACCESS_TOKEN: undefined }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...env, NOTIFY_WHATSAPP_ADAPTER: undefined }).success).toBe(false);
   });
 });

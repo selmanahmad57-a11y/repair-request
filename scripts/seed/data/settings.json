@@ -275,5 +275,86 @@
     "key": "notify.timeout_ms",
     "countryCode": null,
     "value": 10000
+  },
+  {
+    "key": "notify.channels",
+    "countryCode": null,
+    "value": {
+      "garage.login_link": [
+        "email"
+      ],
+      "garage.new_request": [
+        "email",
+        "whatsapp",
+        "sms"
+      ],
+      "garage.appointment_confirmed": [
+        "email",
+        "whatsapp"
+      ],
+      "garage.appointment_reminder": [
+        "email",
+        "whatsapp"
+      ],
+      "garage.appointment_cancelled": [
+        "email",
+        "whatsapp",
+        "sms"
+      ],
+      "customer.new_quote": [
+        "whatsapp",
+        "sms",
+        "email"
+      ],
+      "customer.appointment_confirmed": [
+        "whatsapp",
+        "email",
+        "sms"
+      ],
+      "customer.appointment_reminder": [
+        "whatsapp",
+        "sms",
+        "email"
+      ],
+      "customer.appointment_cancelled": [
+        "whatsapp",
+        "sms",
+        "email"
+      ],
+      "customer.request_expired": [
+        "email",
+        "whatsapp"
+      ]
+    }
+  },
+  {
+    "key": "notify.sms_max_segments",
+    "countryCode": null,
+    "value": 2
+  },
+  {
+    "key": "notify.whatsapp_templates",
+    "countryCode": null,
+    "value": {
+      "garage.new_request": "garage_new_request",
+      "garage.appointment_confirmed": "garage_appointment_confirmed",
+      "garage.appointment_reminder": "garage_appointment_reminder",
+      "garage.appointment_cancelled": "garage_appointment_cancelled",
+      "customer.new_quote": "customer_new_quote",
+      "customer.appointment_confirmed": "customer_appointment_confirmed",
+      "customer.appointment_reminder": "customer_appointment_reminder",
+      "customer.appointment_cancelled": "customer_appointment_cancelled",
+      "customer.request_expired": "customer_request_expired"
+    }
+  },
+  {
+    "key": "notify.whatsapp_languages",
+    "countryCode": null,
+    "value": {
+      "fr": "fr",
+      "en": "en",
+      "ar": "ar",
+      "pt": "pt_PT"
+    }
   }
 ]

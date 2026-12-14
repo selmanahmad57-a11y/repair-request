@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { NotifyError, type EmailMessage, type EmailSender } from "../types";
+import { isRetryableStatus } from "./http";
 
 /**
  * E-mail — Resend (https://resend.com). Vérifié le 14/12/2026 (cahier des charges, §6) :
@@ -12,15 +13,6 @@ import { NotifyError, type EmailMessage, type EmailSender } from "../types";
  */
 const responseSchema = z.object({ id: z.string().min(1) });
 const errorSchema = z.object({ name: z.string() }).partial();
-
-// hardcode-ok: code HTTP « trop de requêtes »
-const HTTP_TOO_MANY_REQUESTS = 429;
-// hardcode-ok: code HTTP, début des erreurs serveur
-const HTTP_SERVER_ERROR = 500;
-
-export function isRetryableStatus(status: number): boolean {
-  return status === HTTP_TOO_MANY_REQUESTS || status >= HTTP_SERVER_ERROR;
-}
 
 export function createResendEmailSender(options: {
   apiUrl: string;
