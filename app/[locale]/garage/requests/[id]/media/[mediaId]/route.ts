@@ -1,3 +1,4 @@
+import { CSP_HEADER, FILE_CONTENT_SECURITY_POLICY } from "@/lib/security/headers";
 import { getRequestMedia } from "@/lib/description/repository";
 import { currentGarageId } from "@/lib/garages/auth";
 import { isRecipient } from "@/lib/garages/received-requests";
@@ -26,6 +27,7 @@ export async function GET(_: Request, { params }: RouteContext<"/[locale]/garage
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": "inline",
       "Referrer-Policy": "no-referrer",
+      [CSP_HEADER]: FILE_CONTENT_SECURITY_POLICY,
     },
   });
 }

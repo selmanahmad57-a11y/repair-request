@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
 import { getServerEnv } from "@/lib/env";
+import { isAuthorizedJob } from "./secret";
 
 // hardcode-ok: code HTTP « introuvable »
 const NOT_FOUND = 404;
@@ -13,7 +13,5 @@ const UNAUTHORIZED = 401;
 export function rejectUnauthorizedJob(request: Request): Response | null {
   const secret = getServerEnv().CRON_SECRET;
   if (!secret) return new Response(null, { status: NOT_FOUND });
-  const given = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  const ok = given.length === secret.length && timingSafeEqual(Buffer.from(given), Buffer.from(secret));
-  return ok ? null : new Response(null, { status: UNAUTHORIZED });
+  return isAuthorizedJob(request.headers.get("authorization"), secret) ? null : new Response(null, { status: UNAUTHORIZED });
 }

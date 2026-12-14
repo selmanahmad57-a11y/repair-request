@@ -483,6 +483,8 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Secrets uniquement en variables d'environnement.
 - Limitation du nombre de demandes par contact et par adresse IP.
 - Liens de suivi non devinables et expirants.
+- **En-têtes HTTP** : Content-Security-Policy stricte sur toutes les pages (nonce propre à chaque requête, aucun script ni style en ligne sans nonce, aucune origine externe, `frame-ancestors 'none'`) ; fichiers reçus (photos, messages vocaux, justificatifs) servis dans un bac à sable (`sandbox`) ; API sans contenu exécutable ; HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (aucun Referer depuis les pages à jeton), `Permissions-Policy` (micro et position pour ce site seulement).
+- Tâches planifiées protégées par un secret (`CRON_SECRET`) comparé en temps constant (empreintes SHA-256 comparées par `timingSafeEqual`).
 
 **Juridique**
 - Conditions d'utilisation et politique de confidentialité relues par un juriste avant lancement.

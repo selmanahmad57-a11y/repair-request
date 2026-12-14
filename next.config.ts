@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { SERVER_ACTION_BODY_LIMIT } from "./lib/media/transport";
+import { API_CONTENT_SECURITY_POLICY, CSP_HEADER, SECURITY_HEADERS } from "./lib/security/headers";
 
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
@@ -12,6 +13,9 @@ const nextConfig: NextConfig = {
   // jamais mises en cache partagé.
   async headers() {
     return [
+      // §9 — durcissement de toutes les réponses ; la CSP des pages (avec nonce) est posée par proxy.ts.
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/api/:path*", headers: [{ key: CSP_HEADER, value: API_CONTENT_SECURITY_POLICY }] },
       {
         source: "/:locale/request/:token*",
         headers: [
