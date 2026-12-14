@@ -1,9 +1,13 @@
-// Registre des entreprises factice pour les tests e2e (remplace l'API Recherche d'entreprises : aucun appel réseau
-// réel en test). Même forme de réponse que GET /search?q=<SIRET>. Le scénario dépend du 4e chiffre du SIRET
-// (préfixe « 999 », absent du répertoire SIRENE) :
+// Services externes factices pour les tests e2e : aucun appel réseau réel en test.
+//
+// 1. Registre des entreprises (API Recherche d'entreprises), GET /search?q=<SIRET>, même forme de réponse.
+//    Le scénario dépend du 4e chiffre du SIRET (préfixe « 999 », absent du répertoire SIRENE) :
 //   9991… établissement actif, code NAF autorisé       9992… établissement fermé
 //   9993… code NAF non autorisé                        9994… inconnu du registre
 //   9995… limite de requêtes atteinte (HTTP 429)
+//
+// 2. Géocodage (Géoplateforme / Base Adresse Nationale), GET /geocodage/search?q=…, GeoJSON. Une adresse contenant
+//    « introuvable » n'est pas trouvée ; « indisponible » renvoie HTTP 429 ; toute autre est placée à Angers.
 import { createServer } from "node:http";
 
 const port = Number(process.env.COMPANY_REGISTRY_MOCK_PORT ?? "3999");
@@ -55,6 +59,22 @@ createServer((request, response) => {
     response.end(JSON.stringify(payload));
   };
   if (url.pathname === "/health") return send(200, { ok: true });
+  if (url.pathname === "/geocodage/search") {
+    const q = (url.searchParams.get("q") ?? "").toLowerCase();
+    if (q.includes("indisponible")) return send(429, { erreur: "Trop de requêtes" }, { "retry-after": "5" });
+    if (q.includes("introuvable")) return send(200, { type: "FeatureCollection", features: [], query: q });
+    return send(200, {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [-0.5545, 47.4739] },
+          properties: { label: "12 Rue des Essais 49000 Angers", score: 0.93, type: "housenumber", postcode: "49000", city: "Angers" },
+        },
+      ],
+      query: q,
+    });
+  }
   if (url.pathname !== "/search") return send(404, { erreur: "introuvable" });
   const siret = url.searchParams.get("q") ?? "";
   switch (siret.slice(0, 4)) {

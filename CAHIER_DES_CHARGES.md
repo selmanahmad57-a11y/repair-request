@@ -187,7 +187,12 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - Limites par adresse IP : recherche de SIRET, inscription et demande de lien (`garage.<action>_limit_per_ip` / `_window_minutes`).
   - E-mails via `/lib/notify` ; en S8, adaptateur de développement `console` (message affiché dans la console du serveur, destinataire masqué). Fournisseur réel choisi en S10.
   - Version des conditions acceptées (`garage.terms_version`) et date d'acceptation enregistrées.
-  - Profil (horaires, prestations, langues, rayon) et page publique : semaines suivantes.
+- **Profil et page publique (S9)** :
+  - Profil (`/garage/profile`) : horaires par jour en une ou deux plages (pause de midi), jour vide = fermé ; prestations cochées dans le catalogue F2, par système ; langues parlées parmi `garage.spoken_languages` (codes ISO 639-1, noms affichés dans la langue du visiteur) ; rayon d'intervention entre `garage.radius_min_km` et `garage.radius_max_km`, `garage.radius_default_km` par défaut.
+  - Géocodage de l'adresse à l'inscription (puis à l'enregistrement du profil tant qu'elle n'est pas localisée) : service de géocodage de la Géoplateforme, qui intègre l'API Adresse de la Base Adresse Nationale. Conditions vérifiées le 14/12/2026 : gratuit, sans clé ; 50 requêtes/s par IP, puis HTTP 429 pendant 5 s ; données BAN sous Licence Ouverte 2.0 (stockage autorisé, source citée sur la page publique) ; l'ancienne adresse api-adresse.data.gouv.fr est dépréciée. Réponses en cache (`geocode_lookups`, `geocoder.cache_days`) ; résultat retenu au-dessus de `geocoder.min_score`. Adresse introuvable : coordonnées du registre conservées s'il y en a.
+  - Page publique `/<langue>/garages/<adresse>` : adresse lisible « nom-ville » fixée à l'inscription (les liens et QR codes restent valables), visible **uniquement pour un garage `validated`** (sinon 404). Contenu : adresse, horaires, prestations, langues parlées, zone d'intervention, données structurées schema.org `AutoRepair`, versions linguistiques déclarées (hreflang). Indexable.
+  - Partage : lien sans langue (`/garages/<adresse>`), chaque visiteur arrive dans sa langue ; QR code SVG téléchargeable, généré sur le serveur. Copie du lien et partage natif du téléphone si disponible.
+  - « Demander un devis » : le garage est retenu (cookie de session, sans donnée personnelle) pendant le parcours F1, affiché avec la possibilité de le retirer, puis enregistré avec la demande (`requests.preferred_garage_id`). Son usage dans l'envoi des demandes est défini en F4.
 
 **Page publique**
 - URL publique : nom, adresse, horaires, prestations, langues parlées.
@@ -253,13 +258,14 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
 | `catalog_synonyms` | Synonymes par langue |
 | `item_vehicle_rules`, `symptom_vehicle_rules` | Règles de filtrage : énergies auxquelles la pièce ou le symptôme s'applique (aucune règle = toutes ; ex. pas de vidange pour électrique) |
-| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS, **rayon d'intervention (km)**, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
+| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS et leur origine (géocodage ou registre), adresse de la page publique, **rayon d'intervention (km)**, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
 | `garage_login_tokens`, `garage_sessions` | Liens de connexion (empreinte du jeton, expiration, date d'utilisation) et sessions des garages (empreinte du jeton, expiration) |
 | `company_lookups` | Cache des réponses du registre des entreprises (pays, SIRET, établissement ou « inconnu », date) |
-| `garage_languages` | Langues parlées dans le garage |
-| `garage_hours`, `garage_services` | Horaires et prestations proposées |
+| `garage_languages` | Langues parlées dans le garage (codes ISO 639-1) |
+| `garage_hours`, `garage_services` | Horaires (jour ISO, une ou deux plages) et prestations proposées (pièces / prestations du catalogue) |
+| `geocode_lookups` | Cache du géocodage des adresses (adresse normalisée, coordonnées et score ou « introuvable », date) |
 | `customers` | Automobiliste : contact, langue (minimum de données) |
-| `requests` | Demande : véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès |
+| `requests` | Demande : véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès, garage choisi depuis sa page publique |
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
 | `request_items` | Pannes du catalogue sélectionnées |
 | `request_media` | Photos et audio (références au stockage objet) |

@@ -14,9 +14,10 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
-    // Registre des entreprises factice (COMPANY_REGISTRY_FR_URL doit pointer dessus) : aucun appel à l'API réelle.
+    // Services externes factices (registre des entreprises, géocodage) : COMPANY_REGISTRY_FR_URL et GEOCODER_FR_URL
+    // doivent pointer dessus. Aucun appel aux API réelles.
     {
-      command: "node tests/e2e/mocks/company-registry.mjs",
+      command: "node tests/e2e/mocks/external-services.mjs",
       url: `${registryMockUrl}/health`,
       reuseExistingServer: !process.env.CI,
     },

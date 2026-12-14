@@ -103,12 +103,14 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 
 ## Espace garage (F8)
 
-- Inscription : `/<langue>/garage/signup` (SIRET → informations du registre → compte) ; connexion par lien e-mail : `/<langue>/garage/login` ; espace : `/<langue>/garage`.
+- Inscription : `/<langue>/garage/signup` (SIRET → informations du registre → compte) ; connexion par lien e-mail : `/<langue>/garage/login` ; espace : `/<langue>/garage` ; profil : `/<langue>/garage/profile`.
+- Page publique : `/<langue>/garages/<adresse>` (garages validés seulement). Lien à partager sans langue (`/garages/<adresse>`) et QR code dans l'espace garage.
 - Registre des entreprises : [lib/company-registry](lib/company-registry) (France : API Recherche d'entreprises, sans clé, 7 requêtes/s par IP ; réponses en cache dans `company_lookups`). Contrôles automatiques : [lib/garages/eligibility.ts](lib/garages/eligibility.ts), codes autorisés dans `garage.allowed_activity_codes` (par pays).
+- Géocodage : [lib/geocoding](lib/geocoding) (France : Géoplateforme / Base Adresse Nationale, sans clé, 50 requêtes/s par IP, Licence Ouverte 2.0 ; réponses en cache dans `geocode_lookups`).
 - E-mails : [lib/notify](lib/notify). Adaptateur `console` (seul disponible avant S10) : le message, avec le lien de connexion, s'affiche dans la console de `pnpm dev`, destinataire masqué. `NOTIFY_OUTBOX_DIR` (facultatif) écrit aussi chaque message en JSON dans un dossier (utilisé par les tests e2e).
-- Variables d'environnement à ajouter à `.env.local` (voir `.env.example`) : `APP_BASE_URL`, `COMPANY_REGISTRY_FR_URL`, `COMPANY_REGISTRY_USER_AGENT`, `NOTIFY_EMAIL_ADAPTER`, `NOTIFY_OUTBOX_DIR`. Elles sont vérifiées au démarrage du serveur.
-- Tests e2e : Playwright lance un registre factice ([tests/e2e/mocks/company-registry.mjs](tests/e2e/mocks/company-registry.mjs), port 3999) ; le scénario dépend du 4e chiffre du SIRET de test (préfixe `999`). Pour lancer les e2e en local, faire pointer `COMPANY_REGISTRY_FR_URL` vers `http://localhost:3999` et renseigner `NOTIFY_OUTBOX_DIR`.
-- Réglages : `garage.registry_cache_hours`, `garage.registry_timeout_ms`, `garage.{lookup,signup,login}_limit_per_ip` et `_window_minutes`, `garage.login_link_minutes`, `garage.session_days`, `garage.text_max_length`, `garage.terms_version`.
+- Variables d'environnement à ajouter à `.env.local` (voir `.env.example`) : `APP_BASE_URL`, `COMPANY_REGISTRY_FR_URL`, `COMPANY_REGISTRY_USER_AGENT`, `GEOCODER_FR_URL`, `GEOCODER_USER_AGENT`, `NOTIFY_EMAIL_ADAPTER`, `NOTIFY_OUTBOX_DIR`. Elles sont vérifiées au démarrage du serveur.
+- Tests e2e : Playwright lance des services externes factices ([tests/e2e/mocks/external-services.mjs](tests/e2e/mocks/external-services.mjs), port 3999) : registre (scénario selon le 4e chiffre du SIRET de test, préfixe `999`) et géocodage (`/geocodage`). Pour lancer les e2e en local : `COMPANY_REGISTRY_FR_URL=http://localhost:3999`, `GEOCODER_FR_URL=http://localhost:3999/geocodage`, et `NOTIFY_OUTBOX_DIR` renseigné.
+- Réglages : `garage.registry_cache_hours`, `garage.registry_timeout_ms`, `garage.{lookup,signup,login}_limit_per_ip` et `_window_minutes`, `garage.login_link_minutes`, `garage.session_days`, `garage.text_max_length`, `garage.terms_version`, `garage.radius_{default,min,max}_km`, `garage.spoken_languages`, `geocoder.cache_days`, `geocoder.timeout_ms`, `geocoder.min_score`.
 
 ## Configuration
 
@@ -134,7 +136,7 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 | `NEON_CI_PARENT_BRANCH` | Variable | branche Neon parente des branches de CI (`preproduction`, jamais `production`) |
 | `NEON_API_KEY` | Secret | clé API Neon **limitée au projet** (voir ci-dessous) |
 
-Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer). Ils utilisent le registre des entreprises factice et l'adaptateur e-mail `console` : aucun appel externe.
+Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, propres à chaque exécution (aucun secret à configurer). Ils utilisent le registre des entreprises et le géocodage factices, et l'adaptateur e-mail `console` : aucun appel externe.
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
 

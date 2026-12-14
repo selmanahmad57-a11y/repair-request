@@ -67,11 +67,13 @@ jobs:
             echo "RATE_LIMIT_IP_SECRET=$ip_secret"
             # Les tests e2e simulent l'adresse du client par cet en-tête.
             echo "CLIENT_IP_HEADER=x-forwarded-for"
-            # Intégrations (F8) : registre des entreprises factice (tests/e2e/mocks, lancé par Playwright),
+            # Intégrations (F8) : registre des entreprises et géocodage factices (tests/e2e/mocks, lancés par Playwright),
             # e-mails écrits par l'adaptateur console dans un dossier lu par les tests. Aucun appel externe.
             echo "APP_BASE_URL=http://localhost:3000"
             echo "COMPANY_REGISTRY_FR_URL=http://localhost:3999"
             echo "COMPANY_REGISTRY_USER_AGENT=repair-request-ci"
+            echo "GEOCODER_FR_URL=http://localhost:3999/geocodage"
+            echo "GEOCODER_USER_AGENT=repair-request-ci"
             echo "NOTIFY_EMAIL_ADAPTER=console"
             echo "NOTIFY_OUTBOX_DIR=$RUNNER_TEMP/outbox"
           } >> "$GITHUB_ENV"

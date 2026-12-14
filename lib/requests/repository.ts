@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { requests, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } from "@/lib/db/schema";
+import { garages, requests, vehicleGenerations, vehicleMakes, vehicleModels, vehicleVariants } from "@/lib/db/schema";
 import type { ResolvedVehicle } from "@/lib/vehicles/resolve";
 import { generateAccessToken, hashAccessToken } from "./token";
 
@@ -10,6 +10,8 @@ export interface NewDraftRequest {
   vehicle: ResolvedVehicle;
   /** Plaque déjà chiffrée (lib/plate), ou null. */
   plateEncrypted: string | null;
+  /** Garage choisi depuis sa page publique, ou null. */
+  preferredGarageId?: number | null;
 }
 
 /** Crée une demande en brouillon (fin de F1) et renvoie son jeton d'accès (jamais stocké en clair). */
@@ -30,6 +32,7 @@ export async function createDraftRequest(input: NewDraftRequest): Promise<string
       displacementCc: vehicle.displacementCc,
       powerHp: vehicle.powerHp,
       plateEncrypted: input.plateEncrypted,
+      preferredGarageId: input.preferredGarageId ?? null,
     })
     .returning({ id: requests.id });
   if (!row) throw new Error("Création de la demande impossible");
@@ -54,6 +57,8 @@ export async function getRequestSummaryByToken(token: string) {
       powerHp: requests.powerHp,
       powerKw: vehicleVariants.powerKw,
       hasPlate: sql<boolean>`${requests.plateEncrypted} is not null`,
+      preferredGarageName: garages.name,
+      preferredGarageSlug: garages.slug,
       createdAt: requests.createdAt,
     })
     .from(requests)
@@ -61,6 +66,7 @@ export async function getRequestSummaryByToken(token: string) {
     .innerJoin(vehicleModels, eq(vehicleModels.id, requests.modelId))
     .leftJoin(vehicleGenerations, eq(vehicleGenerations.id, requests.generationId))
     .leftJoin(vehicleVariants, eq(vehicleVariants.id, requests.variantId))
+    .leftJoin(garages, eq(garages.id, requests.preferredGarageId))
     .where(eq(requests.accessTokenHash, hashAccessToken(token)));
   return row ?? null;
 }

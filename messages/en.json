@@ -75,7 +75,9 @@
     "plateInvalid": "This number does not match the expected format ({example}). Correct it or leave the field empty.",
     "vehicleInvalid": "This vehicle is no longer available. Please choose it again.",
     "createRequest": "Continue my request",
-    "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}."
+    "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "preferredGarage": "Quote request for the garage {name}.",
+    "forgetPreferredGarage": "Don't choose this garage"
   },
   "Request": {
     "metaTitle": "Your request",
@@ -90,7 +92,8 @@
     "powerHpValue": "{value, number} hp",
     "nextStepTitle": "Next step",
     "nextStep": "Choose a symptom or a part from the catalogue adapted to your vehicle.",
-    "chooseRepair": "Choose the problem"
+    "chooseRepair": "Choose the problem",
+    "preferredGarage": "Chosen garage"
   },
   "Repair": {
     "metaTitle": "Your problem",
@@ -314,12 +317,90 @@
         "pending_review": "Being checked by our team"
       },
       "reasonsIntro": "Reasons for the check:",
-      "next": "Coming soon: opening hours, services, languages spoken, service area and public page.",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "profileTitle": "Your profile",
+      "profileText": "Opening hours, services, languages spoken and service area: they appear on your public page.",
+      "location": {
+        "geocoder": "Address located on the map (Base Adresse Nationale).",
+        "registry": "Address located from the business register.",
+        "none": "Address not located on the map yet."
+      },
+      "editProfile": "Edit my profile",
+      "publicTitle": "Your public page",
+      "publicText": "Free. Share it with your customers: they can request a quote from you directly.",
+      "viewPublic": "View my public page",
+      "publicPending": "Your public page will be visible as soon as our team has approved your registration."
+    },
+    "profile": {
+      "back": "Back to my area",
+      "title": "My profile",
+      "intro": "This information appears on your public page, in each visitor's language.",
+      "saved": "Profile saved.",
+      "submit": "Save",
+      "hours": {
+        "legend": "Opening hours",
+        "hint": "Leave a day empty if you are closed. One time range for a full day; two for a lunch break.",
+        "slot0": "Morning",
+        "slot1": "Afternoon",
+        "openShort": "from",
+        "closeShort": "to",
+        "openLabel": "{day}, {slot, select, 0 {morning} other {afternoon}}: opening time",
+        "closeLabel": "{day}, {slot, select, 0 {morning} other {afternoon}}: closing time"
+      },
+      "services": {
+        "legend": "Services offered",
+        "hint": "Tick what you do, system by system.",
+        "system": "{system} ({checked, plural, =0 {none ticked} other {# ticked}})"
+      },
+      "languages": {
+        "legend": "Languages spoken at the garage"
+      },
+      "radius": {
+        "label": "Service radius (km)",
+        "hint": "Maximum distance around the garage for receiving requests: between {min} and {max} km."
+      },
+      "errors": {
+        "summary": "The form contains errors.",
+        "hours": {
+          "invalid": "Invalid time.",
+          "incomplete": "Enter both the opening and the closing time.",
+          "order": "The closing time must be after the opening time.",
+          "overlap": "The afternoon must start after the morning ends."
+        },
+        "radius": {
+          "invalid": "Enter a whole number of kilometres.",
+          "range": "The radius must be between {min} and {max} km."
+        }
+      }
     }
   },
   "GarageEmail": {
     "loginSubject": "Your sign-in link to the garage area",
     "loginText": "Hello,\n\nTo sign in to your garage area, open this link:\n{url}\n\nIt is valid for {minutes, plural, one {# minute} other {# minutes}} and can only be used once.\nIf you did not ask for it, ignore this message."
+  },
+  "GaragePage": {
+    "metaTitleCity": "{name}, garage in {city}",
+    "metaDescription": "{name}: opening hours, services, languages spoken and online quote requests.",
+    "requestQuote": "Request a quote",
+    "hoursTitle": "Opening hours",
+    "hoursUnknown": "Opening hours not provided.",
+    "closed": "Closed",
+    "interval": "{opens} – {closes}",
+    "servicesTitle": "Services",
+    "languagesTitle": "Languages spoken",
+    "zoneTitle": "Service area",
+    "zoneCity": "Up to {km} km around {city}.",
+    "zone": "Up to {km} km around the garage.",
+    "sourceGeocoder": "Location: Base Adresse Nationale (Licence Ouverte 2.0).",
+    "share": {
+      "title": "Share this page",
+      "linkLabel": "Page link",
+      "copy": "Copy link",
+      "share": "Share",
+      "copied": "Link copied.",
+      "copyFailed": "Could not copy: select the link to copy it.",
+      "qrAlt": "QR code for the page of {name}",
+      "downloadQr": "Download the QR code (SVG)"
+    }
   }
 }

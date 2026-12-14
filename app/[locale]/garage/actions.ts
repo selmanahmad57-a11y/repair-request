@@ -10,7 +10,12 @@ import { getConfig } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { closeGarageSession, consumeLoginToken, CAN_SIGN_IN, openGarageSession, sendLoginLink } from "@/lib/garages/auth";
 import { evaluateEligibility } from "@/lib/garages/eligibility";
-import { createGarage, findGarageByEmail, garageExists } from "@/lib/garages/repository";
+import { locateGarage } from "@/lib/garages/location";
+import { parseProfileForm, type ProfileErrors } from "@/lib/garages/profile";
+import { saveGarageProfile } from "@/lib/garages/profile-repository";
+import { createGarage, findGarageByEmail, garageExists, getGarage } from "@/lib/garages/repository";
+import { loadCatalog } from "@/lib/catalog/repository";
+import { requireGarage } from "@/lib/garages/auth";
 import { clientIp } from "@/lib/http/client-ip";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { normalizeEmail } from "@/lib/text/email";
@@ -124,10 +129,14 @@ export async function signupAction(_previous: SignupState, form: FormData): Prom
         : { address: values.address!, postalCode: values.postalCode!, city: values.city! },
       eligibility,
     });
-  } catch {
-    // Inscription simultanée (contraintes d'unicité SIRET ou e-mail).
-    return { error: (await garageExists(country, siret)) ? "alreadyRegistered" : "emailTaken", values };
+  } catch (error) {
+    // Inscription simultanée (contraintes d'unicité SIRET ou e-mail) ; toute autre erreur remonte.
+    if (await garageExists(country, siret)) return { error: "alreadyRegistered", values };
+    if (await findGarageByEmail(email)) return { error: "emailTaken", values };
+    throw error;
   }
+  // Coordonnées GPS (géocodage de l'adresse) : un échec n'empêche pas l'inscription, on réessaiera (profil).
+  await locateGarage(garageId).catch(() => "unavailable");
   await sendLoginLink(garageId, email, locale);
   return redirect({ href: { pathname: "/garage/signup/sent", query: { status: eligibility.status } }, locale });
 }
@@ -166,4 +175,48 @@ export async function logoutGarageAction(): Promise<void> {
   const locale = await getLocale();
   await closeGarageSession();
   redirect({ href: "/garage/login", locale });
+}
+
+export interface ProfileState {
+  errors?: ProfileErrors;
+  /** Saisie renvoyée après une erreur. */
+  values?: { fields: Record<string, string>; services: string[]; languages: string[] };
+}
+
+/** F8 — enregistrement du profil (horaires, prestations, langues parlées, rayon d'intervention). */
+export async function saveProfileAction(_previous: ProfileState, form: FormData): Promise<ProfileState> {
+  const locale = await getLocale();
+  const garageId = await requireGarage(locale);
+  const config = getConfig();
+  const [catalog, spokenLanguages, radiusMin, radiusMax] = await Promise.all([
+    loadCatalog(locale),
+    config.getSetting("garage.spoken_languages"),
+    config.getSetting("garage.radius_min_km"),
+    config.getSetting("garage.radius_max_km"),
+  ]);
+  const parsed = parseProfileForm(form, {
+    itemIds: new Set(catalog.items.map((item) => item.id)),
+    spokenLanguages,
+    radiusMin,
+    radiusMax,
+  });
+  if (!parsed.ok) {
+    const fields = Object.fromEntries(
+      [...form.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string" && !entry[0].startsWith("$")),
+    );
+    return {
+      errors: parsed.errors,
+      values: {
+        fields,
+        services: form.getAll("services").filter((v): v is string => typeof v === "string"),
+        languages: form.getAll("languages").filter((v): v is string => typeof v === "string"),
+      },
+    };
+  }
+  await saveGarageProfile(garageId, parsed.value);
+  // Adresse pas encore localisée (service indisponible à l'inscription, ou introuvable) : nouvel essai, sans appel
+  // inutile au service tant que la réponse « introuvable » est en cache (geocoder.cache_days).
+  const garage = await getGarage(garageId);
+  if (garage && (!garage.geocodedAt || garage.locationSource === null)) await locateGarage(garageId).catch(() => "unavailable");
+  return redirect({ href: { pathname: "/garage/profile", query: { saved: "1" } }, locale });
 }

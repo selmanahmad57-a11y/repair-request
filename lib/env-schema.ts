@@ -85,6 +85,11 @@ export const integrationEnvSchema = z.object({
   COMPANY_REGISTRY_FR_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
   // User-Agent explicite, recommandé par l'API (nom du service et moyen de contact).
   COMPANY_REGISTRY_USER_AGENT: z.string().trim().min(1),
+  // Géocodage des adresses, France : service de géocodage de la Géoplateforme (Base Adresse Nationale),
+  // https://data.geopf.fr/geocodage (l'ancienne adresse api-adresse.data.gouv.fr est dépréciée).
+  GEOCODER_FR_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
+  // User-Agent des requêtes de géocodage (nom du service et moyen de contact).
+  GEOCODER_USER_AGENT: z.string().trim().min(1),
   // Envoi des e-mails (lib/notify). « console » : développement, le message est affiché dans la console du serveur.
   // Le vrai fournisseur sera ajouté en S10.
   NOTIFY_EMAIL_ADAPTER: z.enum(["console"]),

@@ -8,11 +8,14 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  smallint,
   text,
+  time,
   timestamp,
   unique,
   varchar,
 } from "drizzle-orm/pg-core";
+import { repairItems } from "./catalog";
 import { countries } from "./countries";
 import { languages } from "./languages";
 
@@ -34,6 +37,9 @@ export const garageReviewReason = pgEnum("garage_review_reason", [
   "partial_diffusion",
 ]);
 
+/** Origine des coordonnées GPS : géocodage de l'adresse (France : Base Adresse Nationale) ou registre des entreprises. */
+export const garageLocationSource = pgEnum("garage_location_source", ["geocoder", "registry"]);
+
 /** Garage inscrit (F8). Une adresse e-mail par garage : elle sert à la connexion par lien. */
 export const garages = pgTable(
   "garages",
@@ -53,6 +59,13 @@ export const garages = pgTable(
     city: text("city"),
     latitude: doublePrecision("latitude"),
     longitude: doublePrecision("longitude"),
+    locationSource: garageLocationSource("location_source"),
+    /** Date du dernier géocodage tenté (null : jamais tenté). */
+    geocodedAt: timestamp("geocoded_at", { withTimezone: true }),
+    /** Adresse de la page publique (/garages/<slug>), fixée à l'inscription : les liens et QR codes restent valables. */
+    slug: varchar("slug", { length: 80 }).notNull().unique(),
+    /** Rayon d'intervention en km (null : valeur par défaut garage.radius_default_km). */
+    radiusKm: smallint("radius_km"),
     /** Codes d'activité publiés par le registre (NAF rév. 2 et NAF 2025 en France). */
     activityCodes: text("activity_codes").array().notNull().default([]),
     /** Vrai si nom et adresse viennent du registre (faux : saisis par le garage, à vérifier). */
@@ -124,4 +137,65 @@ export const companyLookups = pgTable(
     fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.countryCode, table.registryId] })],
+);
+
+/**
+ * Horaires d'ouverture (F8) : jusqu'à deux plages par jour (matin et après-midi, pour la pause de midi). Jour ISO
+ * (1 = lundi … 7 = dimanche), plage 0 ou 1. Aucun enregistrement pour un jour : fermé.
+ */
+export const garageHours = pgTable(
+  "garage_hours",
+  {
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    weekday: smallint("weekday").notNull(),
+    slot: smallint("slot").notNull(),
+    opensAt: time("opens_at").notNull(),
+    closesAt: time("closes_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.garageId, table.weekday, table.slot] })],
+);
+
+/** Prestations proposées (F8) : pièces / prestations du catalogue (F2) cochées par le garage. */
+export const garageServices = pgTable(
+  "garage_services",
+  {
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    itemId: integer("item_id")
+      .notNull()
+      .references(() => repairItems.id),
+  },
+  (table) => [primaryKey({ columns: [table.garageId, table.itemId] }), index("garage_services_item_idx").on(table.itemId)],
+);
+
+/** Langues parlées dans le garage (F8), codes ISO 639-1 de la liste garage.spoken_languages. */
+export const garageLanguages = pgTable(
+  "garage_languages",
+  {
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    language: varchar("language", { length: 16 }).notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.garageId, table.language] })],
+);
+
+/**
+ * Cache du géocodage des adresses (France : Base Adresse Nationale, Licence Ouverte 2.0 : stockage autorisé, source
+ * citée). Clé : adresse normalisée. `result` est nul quand l'adresse n'a pas été trouvée. Durée : geocoder.cache_days.
+ */
+export const geocodeLookups = pgTable(
+  "geocode_lookups",
+  {
+    countryCode: char("country_code", { length: 2 })
+      .notNull()
+      .references(() => countries.code),
+    queryKey: text("query_key").notNull(),
+    result: jsonb("result"),
+    fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.countryCode, table.queryKey] })],
 );

@@ -57,14 +57,18 @@ describe("integrationEnvSchema", () => {
     APP_BASE_URL: "https://exemple.fr/",
     COMPANY_REGISTRY_FR_URL: "https://recherche-entreprises.api.gouv.fr",
     COMPANY_REGISTRY_USER_AGENT: "service (contact@exemple.fr)",
+    GEOCODER_FR_URL: "https://data.geopf.fr/geocodage/",
+    GEOCODER_USER_AGENT: "service (contact@exemple.fr)",
     NOTIFY_EMAIL_ADAPTER: "console",
   };
   it("accepte une configuration complète, sans « / » final", () => {
     expect(integrationEnvSchema.parse(env).APP_BASE_URL).toBe("https://exemple.fr");
+    expect(integrationEnvSchema.parse(env).GEOCODER_FR_URL).toBe("https://data.geopf.fr/geocodage");
   });
   it("refuse un adaptateur d'e-mail inconnu ou une URL invalide", () => {
     expect(integrationEnvSchema.safeParse({ ...env, NOTIFY_EMAIL_ADAPTER: "smtp" }).success).toBe(false);
     expect(integrationEnvSchema.safeParse({ ...env, APP_BASE_URL: "exemple.fr" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...env, GEOCODER_FR_URL: undefined }).success).toBe(false);
   });
   it("NOTIFY_OUTBOX_DIR vide (comme dans .env.example) : considéré comme absent", () => {
     expect(integrationEnvSchema.parse({ ...env, NOTIFY_OUTBOX_DIR: "" }).NOTIFY_OUTBOX_DIR).toBeUndefined();
