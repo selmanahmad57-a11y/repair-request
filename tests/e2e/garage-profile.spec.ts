@@ -51,6 +51,19 @@ async function fillProfile(page: Page): Promise<string[]> {
   return labels;
 }
 
+/** Spécialiste injection et turbo, essence et diesel, voitures et utilitaires, marque Renault (sans horaires). */
+async function fillSpecialist(page: Page) {
+  await page.getByRole("radio", { name: "Spécialiste" }).check();
+  await page.locator("#specialties-injection").check();
+  await page.locator("#specialties-turbo").check();
+  for (const energy of ["petrol", "diesel"]) await page.locator(`#energies-${energy}`).check();
+  for (const type of ["car", "van"]) await page.locator(`#vehicleTypes-${type}`).check();
+  await page.locator("details.checklist", { hasText: "Marques" }).locator("summary").click();
+  await page.getByRole("checkbox", { name: "Renault", exact: true }).check();
+  await page.locator("form button[type=submit]").click();
+  await expect(page.getByTestId("profile-saved")).toBeVisible();
+}
+
 test.describe("Profil et page publique du garage (F8)", () => {
   test("profil jamais enregistré : incomplet, ce qui manque est indiqué, jamais visible des automobilistes", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
@@ -72,17 +85,17 @@ test.describe("Profil et page publique du garage (F8)", () => {
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   });
 
-  test("profil enregistré, géocodage BAN, page publique dans chaque langue, partage", async ({ page }) => {
-    // Parcours long (inscription, profil, trois langues, contrôles d'accessibilité) : limite de temps triplée.
-    test.slow();
+  test("inscription : adresse géocodée (Base Adresse Nationale), adresse de la page publique", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
     const garage = await garageBySiret(siret);
     // Géocodage de l'adresse à l'inscription (service factice : Angers).
     expect(garage).toMatchObject({ location_source: "geocoder", latitude: 47.4739, longitude: -0.5545 });
     expect(garage.slug).toMatch(/^garage-des-essais-angers(-[0-9a-f]{8})?$/);
     await expect(page.getByTestId("garage-location")).toContainText("Base Adresse Nationale");
+  });
 
-    // Profil : erreur conservant la saisie, puis enregistrement.
+  test("profil : erreurs conservant la saisie, puis enregistrement ; lien et QR code de la page publique", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
     await page.goto("/fr/garage/profile");
     await fillHours(page, 2, 0, "12:00", "08:00");
     await page.locator("#radiusKm").fill("500");
@@ -94,14 +107,14 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await expect(page.locator("#radiusKm")).toHaveValue("500");
     await expect(page.locator("#kind-error")).toBeVisible();
     await expect(page.locator("#energies-error")).toBeVisible();
-    await fillHours(page, 2, 0, "", "");
 
-    const services = await fillProfile(page);
+    await fillProfile(page);
     await expect(page.locator("#hours-1-1-close")).toHaveValue("18:30");
     await expect(page.locator("#kind-general")).toBeChecked();
     await expect(page.locator("#language-ar")).toBeChecked();
     await expect(page.locator("#radiusKm")).toHaveValue("25");
-    expect((await garageBySiret(siret)).radius_km).toBe(25);
+    const garage = await garageBySiret(siret);
+    expect(garage.radius_km).toBe(25);
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
     // Profil complet : plus de message, lien et QR code de la page publique.
@@ -109,9 +122,13 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await expect(page.getByTestId("profile-incomplete")).toHaveCount(0);
     await expect(page.getByTestId("garage-qr")).toBeVisible();
     await expect(page.locator("#share-url")).toHaveValue(new RegExp(`/garages/${garage.slug}$`));
+  });
 
-    // Page publique (français).
-    const response = await page.goto(`/fr/garages/${garage.slug}`);
+  test("page publique en français : horaires, prestations, langues, zone, données structurées", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    const services = await fillProfile(page);
+    const { slug } = await garageBySiret(siret);
+    const response = await page.goto(`/fr/garages/${slug}`);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toBeUndefined();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("GARAGE DES ESSAIS");
@@ -128,22 +145,25 @@ test.describe("Profil et page publique du garage (F8)", () => {
     expect(structured).toMatchObject({ "@type": "AutoRepair", name: "GARAGE DES ESSAIS", geo: { latitude: 47.4739 } });
     expect(structured.openingHoursSpecification[0]).toMatchObject({ dayOfWeek: "https://schema.org/Monday", opens: "08:00" });
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
 
-    // Anglais et arabe (RTL) : libellés traduits, même contenu.
-    await page.goto(`/en/garages/${garage.slug}`);
+  test("page publique en anglais et en arabe (RTL) ; lien partagé sans langue", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    await fillProfile(page);
+    const { slug } = await garageBySiret(siret);
+    await page.goto(`/en/garages/${slug}`);
     await expect(page.getByTestId("garage-hours").locator("tr").first()).toContainText("Monday");
     await expect(page.getByTestId("garage-languages")).toContainText("English");
-    await page.goto(`/ar/garages/${garage.slug}`);
+    await page.goto(`/ar/garages/${slug}`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByTestId("garage-zone")).toContainText("25");
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
-
     // Lien partagé sans langue : le visiteur arrive dans une langue du site.
-    await page.goto(`/garages/${garage.slug}`);
-    await expect(page).toHaveURL(new RegExp(`/(fr|en|pt|ar)/garages/${garage.slug}$`));
+    await page.goto(`/garages/${slug}`);
+    await expect(page).toHaveURL(new RegExp(`/(fr|en|pt|ar)/garages/${slug}$`));
   });
 
-  test("spécialiste : domaines, énergies et véhicules acceptés, marques, certifications « déclarées par le garage »", async ({ page }) => {
+  test("spécialiste : rien de présélectionné, erreurs, enregistrement des capacités", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
     await page.goto("/fr/garage/profile");
     // Profil jamais renseigné : rien n'est présélectionné (aucune valeur « tout accepter »).
@@ -153,7 +173,6 @@ test.describe("Profil et page publique du garage (F8)", () => {
 
     // Erreurs : spécialiste sans domaine, aucune énergie, aucun type de véhicule ; la saisie est conservée.
     await page.getByRole("radio", { name: "Spécialiste" }).check();
-    for (const box of await page.locator("input[name=energies], input[name=vehicleTypes]").all()) await box.uncheck();
     await page.locator("#certifications-electrical_qualification").check();
     await page.locator("form button[type=submit]").click();
     await expect(page.locator("#specialties-error")).toBeVisible();
@@ -162,18 +181,10 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await expect(page.getByRole("radio", { name: "Spécialiste" })).toBeChecked();
     await expect(page.locator("#certifications-electrical_qualification")).toBeChecked();
 
-    await page.locator("#specialties-injection").check();
-    await page.locator("#specialties-turbo").check();
-    for (const energy of ["petrol", "diesel"]) await page.locator(`#energies-${energy}`).check();
-    for (const type of ["car", "van"]) await page.locator(`#vehicleTypes-${type}`).check();
-    await page.locator("details.checklist", { hasText: "Marques" }).locator("summary").click();
-    await page.getByRole("checkbox", { name: "Renault", exact: true }).check();
-    await page.locator("form button[type=submit]").click();
-    await expect(page.getByTestId("profile-saved")).toBeVisible();
+    await fillSpecialist(page);
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
-
     const [row] = await sql().query(
-      `select g.slug, g.kind::text as kind, g.specialties, g.accepted_energies::text[] as energies, g.accepted_vehicle_types,
+      `select g.kind::text as kind, g.specialties, g.accepted_energies::text[] as energies, g.accepted_vehicle_types,
               g.certifications, (select count(*)::int from garage_brands b where b.garage_id = g.id) as brands
          from garages g where g.registry_id = $1`,
       [siret],
@@ -186,26 +197,33 @@ test.describe("Profil et page publique du garage (F8)", () => {
       certifications: ["electrical_qualification"],
       brands: 1,
     });
+  });
+
+  test("spécialiste sans horaires : incomplet ; avec horaires : page publique, certifications « déclarées par le garage »", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    await page.goto("/fr/garage/profile");
+    await page.locator("#certifications-electrical_qualification").check();
+    await fillSpecialist(page);
+    const { slug } = await garageBySiret(siret);
 
     // Enregistré sans horaires : toujours incomplet, seul ce qui manque est indiqué ; page publique masquée.
     await page.goto("/fr/garage");
     await expect(page.getByTestId("profile-missing").locator("li")).toHaveText(["les horaires d'ouverture"]);
-    expect((await page.goto(`/fr/garages/${row!.slug}`))?.status()).toBe(404);
+    expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
     await page.goto("/fr/garage/profile");
     await fillHours(page, 3, 0, "08:30", "17:30");
     await page.locator("form button[type=submit]").click();
     await expect(page.getByTestId("profile-saved")).toBeVisible();
 
-    // Page publique : la certification est affichée comme déclarée par le garage, dans chaque langue.
-    await page.goto(`/fr/garages/${row!.slug}`);
+    await page.goto(`/fr/garages/${slug}`);
     await expect(page.getByTestId("garage-kind")).toHaveText("Spécialiste : Injection et Turbo");
     await expect(page.getByTestId("garage-energies")).toHaveText("Essence et Diesel");
     await expect(page.getByTestId("garage-vehicle-types")).toHaveText("Voiture et Utilitaire");
     await expect(page.getByTestId("garage-brands")).toHaveText("Renault");
     await expect(page.getByTestId("garage-certifications")).toContainText("(déclarée par le garage)");
-    await page.goto(`/en/garages/${row!.slug}`);
+    await page.goto(`/en/garages/${slug}`);
     await expect(page.getByTestId("garage-certifications")).toContainText("(declared by the garage)");
-    await page.goto(`/ar/garages/${row!.slug}`);
+    await page.goto(`/ar/garages/${slug}`);
     await expect(page.getByTestId("garage-certifications")).toContainText("مصرّح بها من الورشة");
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
   });

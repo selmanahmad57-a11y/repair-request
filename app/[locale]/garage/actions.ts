@@ -6,7 +6,7 @@ import { z } from "zod";
 import { redirect } from "@/i18n/navigation";
 import { cachedLookup, lookupCompany } from "@/lib/company-registry";
 import { isValidSiret, normalizeSiret } from "@/lib/company-registry/siret";
-import { getConfig } from "@/lib/config";
+import { getConfig, type Config } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { closeGarageSession, consumeLoginToken, CAN_SIGN_IN, openGarageSession, sendLoginLink } from "@/lib/garages/auth";
 import { evaluateEligibility } from "@/lib/garages/eligibility";
@@ -28,8 +28,7 @@ const field = (form: FormData, name: string) => {
 type LimitedAction = "lookup" | "signup" | "login";
 
 /** Limite par adresse IP (paramètres garage.<action>_limit_*) ; renvoie la fenêtre en minutes si elle est atteinte. */
-async function rateLimited(action: LimitedAction): Promise<number | null> {
-  const config = getConfig();
+async function rateLimited(action: LimitedAction, config: Config): Promise<number | null> {
   const [limit, windowMinutes] = await Promise.all([
     config.getSetting(`garage.${action}_limit_per_ip`),
     config.getSetting(`garage.${action}_limit_window_minutes`),
@@ -41,7 +40,7 @@ async function rateLimited(action: LimitedAction): Promise<number | null> {
   return allowed ? null : windowMinutes;
 }
 
-const defaultCountry = () => getConfig().getSetting("platform.default_country");
+const defaultCountry = (config: Config) => config.getSetting("platform.default_country");
 
 export interface LookupState {
   error?: "invalidSiret" | "rateLimited" | "registryUnavailable";
@@ -55,12 +54,13 @@ export async function lookupSiretAction(_previous: LookupState, form: FormData):
   const raw = field(form, "siret");
   const siret = normalizeSiret(raw);
   if (!isValidSiret(siret)) return { error: "invalidSiret", siret: raw };
-  const retryMinutes = await rateLimited("lookup");
+  // Une seule instance de configuration pour toute l'action (paramètres lus une fois).
+  const config = getConfig();
+  const [retryMinutes, country] = await Promise.all([rateLimited("lookup", config), defaultCountry(config)]);
   if (retryMinutes !== null) return { error: "rateLimited", retryMinutes, siret: raw };
 
-  const country = await defaultCountry();
   if (!(await garageExists(country, siret))) {
-    const result = await lookupCompany(country, siret);
+    const result = await lookupCompany(country, siret, config);
     if (result.status === "unavailable") return { error: "registryUnavailable", siret: raw };
   }
   return redirect({ href: { pathname: "/garage/signup/details", query: { siret } }, locale });
@@ -84,13 +84,12 @@ export async function signupAction(_previous: SignupState, form: FormData): Prom
   const values = Object.fromEntries(
     ["siret", "name", "email", "address", "postalCode", "city"].map((name) => [name, field(form, name)]),
   );
-  const retryMinutes = await rateLimited("signup");
+  const config = getConfig();
+  const [retryMinutes, country] = await Promise.all([rateLimited("signup", config), defaultCountry(config)]);
   if (retryMinutes !== null) return { error: "rateLimited", retryMinutes, values };
 
-  const config = getConfig();
-  const country = await defaultCountry();
   const siret = normalizeSiret(values.siret ?? "");
-  const lookup = isValidSiret(siret) ? await cachedLookup(country, siret) : null;
+  const lookup = isValidSiret(siret) ? await cachedLookup(country, siret, config) : null;
   if (!lookup || lookup.status === "unavailable") return { error: "lookupExpired", values };
   if (await garageExists(country, siret)) return { error: "alreadyRegistered", values };
 
@@ -152,7 +151,7 @@ export async function requestLoginLinkAction(_previous: LoginLinkState, form: Fo
   const locale = await getLocale();
   const email = normalizeEmail(field(form, "email"));
   if (!z.email().safeParse(email).success) return { error: "invalidEmail", email };
-  const retryMinutes = await rateLimited("login");
+  const retryMinutes = await rateLimited("login", getConfig());
   if (retryMinutes !== null) return { error: "rateLimited", retryMinutes, email };
 
   const garage = await findGarageByEmail(email);

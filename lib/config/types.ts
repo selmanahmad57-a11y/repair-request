@@ -18,6 +18,7 @@ export interface Country {
 }
 
 export interface SettingRow {
+  key: string;
   countryCode: string | null;
   value: unknown;
 }
@@ -26,5 +27,6 @@ export interface SettingRow {
 export interface ConfigSource {
   listLanguages(): Promise<Language[]>;
   findCountry(code: string): Promise<Country | null>;
-  listSettingRows(key: string): Promise<SettingRow[]>;
+  /** Tous les paramètres (table courte) : une seule lecture par instance de configuration. */
+  listSettingRows(): Promise<SettingRow[]>;
 }

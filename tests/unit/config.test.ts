@@ -19,24 +19,43 @@ const FRANCE: Country = {
   active: true,
 };
 
-function fakeSource(settings: Record<string, SettingRow[]>): ConfigSource & { languageCalls: number } {
+function fakeSource(
+  settings: Record<string, Omit<SettingRow, "key">[]>,
+): ConfigSource & { languageCalls: number; settingCalls: number; countryCalls: number } {
   const source = {
     languageCalls: 0,
+    settingCalls: 0,
+    countryCalls: 0,
     async listLanguages() {
       source.languageCalls++;
       return LANGUAGES;
     },
     async findCountry(code: string) {
+      source.countryCalls++;
       return code === FRANCE.code ? FRANCE : null;
     },
-    async listSettingRows(key: string) {
-      return settings[key] ?? [];
+    async listSettingRows() {
+      source.settingCalls++;
+      return Object.entries(settings).flatMap(([key, rows]) => rows.map((row) => ({ key, ...row })));
     },
   };
   return source;
 }
 
 describe("createConfig", () => {
+  it("une seule lecture des paramètres et de chaque pays par instance (une instance par requête)", async () => {
+    const source = fakeSource({
+      "request.max_garages": [{ countryCode: null, value: 3 }],
+      "search.min_query_length": [{ countryCode: null, value: 2 }],
+    });
+    const config = createConfig(source);
+    await Promise.all([config.getSetting("request.max_garages"), config.getSetting("search.min_query_length")]);
+    await config.getSetting("request.max_garages", "FR");
+    await Promise.all([config.getCountry("FR"), config.getCountry("FR")]);
+    expect(source.settingCalls).toBe(1);
+    expect(source.countryCalls).toBe(1);
+  });
+
   it("liste les langues actives dans l'ordre d'affichage", async () => {
     const config = createConfig(fakeSource({}));
     const codes = (await config.getActiveLanguages()).map((l) => l.code);
