@@ -416,7 +416,7 @@
     "formTitle": "Votre description",
     "again": "Préciser ou reformuler",
     "label": "Que se passe-t-il ?",
-    "hint": "De {min} à {max} caractères : depuis quand, à froid ou à chaud, bruit, voyant allumé… Le texte est facultatif si vous joignez un message vocal ou une photo.",
+    "hint": "De {min} à {max} caractères : depuis quand, à froid ou à chaud, bruit, voyant allumé… Le texte est facultatif si vous joignez un message vocal.",
     "privacyHint": "Les adresses e-mail, numéros de téléphone et plaques d'immatriculation sont retirés automatiquement avant l'analyse, et les informations cachées des photos (lieu, date, appareil) sont supprimées.",
     "submit": "Analyser ma description",
     "pending": "Analyse en cours…",
@@ -470,7 +470,7 @@
     },
     "photos": {
       "label": "Photos (facultatif)",
-      "hint": "Jusqu'à {photos, plural, one {# photo} other {# photos}} : pièce abîmée, fuite, voyant allumé, pneu…",
+      "hint": "Jusqu'à {photos, plural, one {# photo} other {# photos}} : pièce abîmée, fuite, voyant allumé, pneu… Elles sont transmises au garage seulement, jamais à l'analyse automatique.",
       "framing": "Cadrage : photographiez la panne de près. La plaque d'immatriculation et les personnes ne doivent pas apparaître sur la photo.",
       "preview": "Aperçu de la photo {n}",
       "processing": "Préparation des photos…"

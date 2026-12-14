@@ -36,8 +36,9 @@ function filesOf(formData: FormData, name: string): File[] {
 }
 
 /**
- * F3 — description libre (texte, message vocal, photos) : contrôles, plafonds, nettoyage des photos, analyse IA (ou
- * mode dégradé), puis retour à la page. Le texte est facultatif si un message vocal ou une photo est joint.
+ * F3 — description libre (texte, message vocal, photos) : contrôles, plafonds, nettoyage des photos, analyse IA du
+ * texte et de la transcription (ou mode dégradé), puis retour à la page. Le texte est facultatif si un message vocal est
+ * joint ; des photos seules ne suffisent pas (elles ne sont jamais envoyées à l'IA, seulement au garage).
  */
 export async function describeIssueAction(previous: DescribeState, formData: FormData): Promise<DescribeState> {
   const state = await checkAndDescribe(formData);
@@ -64,9 +65,8 @@ async function checkAndDescribe(formData: FormData): Promise<DescribeState> {
   if (photoFiles.some((file) => file.size > limits.photoMaxBytes)) return { error: "photoTooLarge", description };
   if (voiceFile && voiceFile.size > limits.voiceMaxBytes) return { error: "voiceTooLarge", description };
   const length = description.trim().length;
-  const hasMedia = photoFiles.length > 0 || voiceFile !== undefined;
   if (length > maxLength) return { error: "tooLong", description };
-  if (!hasMedia && length < minLength) return { error: "tooShort", description };
+  if (voiceFile === undefined && length < minLength) return { error: "tooShort", description };
   if ((await countDescriptionAnalyses(found.request.id)) >= maxAnalyses) return { error: "limitReached", description };
   const allowed = await consumeRateLimit(
     { action: "ai.analysis", limit, windowMinutes },

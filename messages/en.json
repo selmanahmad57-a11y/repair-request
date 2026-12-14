@@ -416,7 +416,7 @@
     "formTitle": "Your description",
     "again": "Add details or rephrase",
     "label": "What is happening?",
-    "hint": "{min} to {max} characters: since when, cold or warm engine, noise, warning light… Text is optional if you add a voice message or a photo.",
+    "hint": "{min} to {max} characters: since when, cold or warm engine, noise, warning light… Text is optional if you add a voice message.",
     "privacyHint": "Email addresses, phone numbers and number plates are removed automatically before the analysis, and hidden photo information (location, date, device) is deleted.",
     "submit": "Analyse my description",
     "pending": "Analysing…",
@@ -470,7 +470,7 @@
     },
     "photos": {
       "label": "Photos (optional)",
-      "hint": "Up to {photos, plural, one {# photo} other {# photos}}: damaged part, leak, warning light, tyre…",
+      "hint": "Up to {photos, plural, one {# photo} other {# photos}}: damaged part, leak, warning light, tyre… They are sent to the garage only, never to the automatic analysis.",
       "framing": "Framing: take a close-up of the problem. The number plate and people must not appear in the photo.",
       "preview": "Preview of photo {n}",
       "processing": "Preparing photos…"

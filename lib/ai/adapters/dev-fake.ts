@@ -8,7 +8,6 @@ import type { AiCall, AiProvider, Prompt } from "../types";
  *   description ; confiance croissante avec le nombre de mots communs. Aucun mot commun → aucune proposition.
  * - Traduction : « [langue] texte ». Langue détectée : « ar » si le texte contient de l'arabe, sinon « fr ».
  * - Transcription : texte fixe (avec un numéro de téléphone, pour vérifier le nettoyage de la transcription).
- * - Photos : comptées dans le contexte de la fiche garage.
  * - Scénarios des tests : « [ia-indisponible] » → indisponible ; « [ia-invalide] » → réponse hors schéma ; un fichier
  *   audio qui contient « [ia-indisponible] » → transcription indisponible.
  */
@@ -59,7 +58,7 @@ export function createDevFakeAiProvider(): AiProvider {
       if (text.includes(UNAVAILABLE)) return { ok: false, reason: "unavailable", call: null };
       return { ok: true, value: { text: `[${targetLanguage}] ${text}`, sourceLanguage: detectLanguage(text) }, call: call() };
     },
-    async generateStructured({ prompt, text = "", images = [] }) {
+    async generateStructured({ prompt, text = "" }) {
       if (text.includes(UNAVAILABLE)) return { ok: false, reason: "unavailable", call: null };
       if (text.includes("[ia-invalide]")) return { ok: true, value: { proposals: "invalide" }, call: call(prompt) };
       const described = words(text);
@@ -77,7 +76,7 @@ export function createDevFakeAiProvider(): AiProvider {
           proposals: proposals.map(({ key, confidence }) => ({ key, confidence })),
           garageSheet: {
             symptoms: [text],
-            context: images.length > 0 ? [`Photos : ${images.length}`] : [],
+            context: [],
             probableParts: proposals.slice(0, 1).map((p) => p.label),
             urgency: "medium",
           },

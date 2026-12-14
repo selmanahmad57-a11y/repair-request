@@ -128,11 +128,12 @@ describe("F3 — catalogue dans le prompt et adaptateur factice de développemen
 
 describe("prompts versionnés de l'IA", () => {
   it("chaque prompt (toutes versions) attend exactement les variables fournies par le code", async () => {
-    for (const version of [1, 2]) {
+    for (const version of [1, 2, 3]) {
       const analysis = await loadPrompt("issue-analysis", version);
       expect(() =>
         renderPrompt(analysis, { vehicle: "v", garage_language: "fr", customer_language: "ar", currency: "EUR", max_proposals: "3", catalog: "- x" }),
       ).not.toThrow();
+      if (version > 2) continue;
       const transcription = await loadPrompt("transcription", version);
       expect(() => renderPrompt(transcription, { language_hint: "ar" })).not.toThrow();
     }
@@ -140,26 +141,25 @@ describe("prompts versionnés de l'IA", () => {
     expect(() => renderPrompt(translation, { target_language: "fr" })).not.toThrow();
   });
 
-  it("v2 : message vocal et photos annoncés ; jamais lire une plaque ou une personne sur une photo", async () => {
-    const analysis = await loadPrompt("issue-analysis", 2);
+  it("v3 (en service) : transcription annoncée, aucune photo (§12) ; transcription v2 sans donnée personnelle", async () => {
+    const analysis = await loadPrompt("issue-analysis", 3);
     expect(analysis.text).toContain(`"${VOICE_MARKER}"`);
-    expect(analysis.text).toMatch(/Never read, transcribe or mention a licence plate, a person/);
+    expect(analysis.text.toLowerCase()).not.toContain("photo");
     expect((await loadPrompt("transcription", 2)).text).toMatch(/\[phone\].*\[email\].*\[plate\].*\[name\]/s);
   });
 });
 
 describe("F3 — message vocal et photos (S12)", () => {
   const voice = { contentType: "audio/webm", data: new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3]) };
-  const photo = { contentType: "image/jpeg", data: new Uint8Array([0xff, 0xd8, 0xff, 0xe0]) };
 
-  it("transcription nettoyée (téléphone, plaque) avant l'analyse ; photos transmises ; texte et transcription séparés", async () => {
+  it("transcription nettoyée (téléphone, plaque) avant l'analyse ; ni photo ni audio dans l'analyse ; texte et transcription séparés", async () => {
     const ai = createFakeAiProvider({
       transcript: { text: "Ça grince au freinage, ma plaque AB-123-CD, rappelez-moi au 06 12 34 56 78", language: "fr" },
       structured: output([{ key: "symptom:brake_noise", confidence: 0.9 }]),
     });
-    const prompt = await loadPrompt("issue-analysis", 2);
+    const prompt = await loadPrompt("issue-analysis", 3);
     const result = await analyzeDescription(
-      { ...input, text: "Depuis lundi.", voice, photos: [photo, photo] },
+      { ...input, text: "Depuis lundi.", voice },
       { provider: ai, prompt, entries, maxProposals: 2, minConfidence: 0.5 },
     );
     expect(ai.calls.map((c) => c.kind)).toEqual(["transcribe", "structured"]);
@@ -167,27 +167,23 @@ describe("F3 — message vocal et photos (S12)", () => {
     expect(sent?.kind === "structured" && sent.text).toBe(
       `Depuis lundi.\n\n${VOICE_MARKER}\nÇa grince au freinage, ma plaque ${REDACTED.plate}, rappelez-moi au ${REDACTED.phone}`,
     );
-    expect(sent?.kind === "structured" && sent.images).toBe(2);
+    expect(sent?.kind === "structured" && sent.images).toBe(0);
     expect(sent?.kind === "structured" && sent.audio).toBe(false);
     expect(result).toMatchObject({ status: "analyzed", description: "Depuis lundi.", transcriptFailure: null });
     expect(result.transcript).toBe(`Ça grince au freinage, ma plaque ${REDACTED.plate}, rappelez-moi au ${REDACTED.phone}`);
     expect(result.calls).toHaveLength(2);
   });
 
-  it("photos seules : analyse sans texte ; IA indisponible → dégradé sans traduction (rien à traduire)", async () => {
-    const prompt = await loadPrompt("issue-analysis", 2);
-    const ok = createFakeAiProvider({ structured: output([]) });
-    const alone = await analyzeDescription({ ...input, text: "  ", photos: [photo] }, { provider: ok, prompt, entries, maxProposals: 2, minConfidence: 0.5 });
-    expect(ok.calls[0]).toMatchObject({ kind: "structured", text: undefined, images: 1 });
-    expect(alone).toMatchObject({ status: "to_clarify", description: "", transcript: null });
+  it("rien à analyser (transcription en échec, sans texte) : aucun appel d'analyse ; message vocal joint au garage", async () => {
+    const prompt = await loadPrompt("issue-analysis", 3);
     const down = createFakeAiProvider({ fail: "unavailable" });
-    const degraded = await analyzeDescription({ ...input, text: "", photos: [photo] }, { provider: down, prompt, entries, maxProposals: 2, minConfidence: 0.5 });
-    expect(degraded).toMatchObject({ status: "degraded", garageTranslation: null, failure: "unavailable" });
-    expect(down.calls.map((c) => c.kind)).toEqual(["structured"]);
+    const result = await analyzeDescription({ ...input, text: "  ", voice }, { provider: down, prompt, entries, maxProposals: 2, minConfidence: 0.5 });
+    expect(down.calls.map((c) => c.kind)).toEqual(["transcribe"]);
+    expect(result).toMatchObject({ status: "degraded", description: "", transcript: null, transcriptFailure: "unavailable", failure: "unavailable" });
   });
 
   it("transcription indisponible : le message reste joint, l'analyse se fait sur le texte saisi", async () => {
-    const prompt = await loadPrompt("issue-analysis", 2);
+    const prompt = await loadPrompt("issue-analysis", 3);
     const unavailable = { contentType: "audio/webm", data: new Uint8Array(Buffer.from("....[ia-indisponible]....")) };
     const result = await analyzeDescription(
       { ...input, text: "Les plaquettes de frein avant font du bruit", voice: unavailable },
@@ -197,7 +193,7 @@ describe("F3 — message vocal et photos (S12)", () => {
   });
 
   it("adaptateur factice : transcription fixe, nettoyée ; texte combiné vide → undefined", async () => {
-    const prompt = await loadPrompt("issue-analysis", 2);
+    const prompt = await loadPrompt("issue-analysis", 3);
     const result = await analyzeDescription(
       { ...input, text: "", voice },
       { provider: createDevFakeAiProvider(), prompt, entries, maxProposals: 3, minConfidence: 0.5 },

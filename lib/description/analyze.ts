@@ -4,11 +4,13 @@ import { catalogPromptLines, type CatalogEntry } from "./catalog-context";
 import { issueAnalysisSchema, type CustomerEstimate, type GarageSheet } from "./schema";
 
 /**
- * F3 — Analyse d'une description libre : texte, message vocal et photos (combinables).
+ * F3 — Analyse d'une description libre : texte et message vocal (combinables).
  * 1. Le texte est TOUJOURS nettoyé (e-mails, téléphones, plaques) avant l'envoi à l'IA ; c'est ce texte nettoyé qui
  *    est conservé et transmis au garage (la plaque n'est jamais stockée en clair, §3 des règles).
  *    Le message vocal est d'abord transcrit (le prompt de transcription remplace aussi les données personnelles), puis
- *    la transcription est nettoyée de la même façon avant l'analyse ; les photos arrivent déjà sans métadonnées.
+ *    la transcription est nettoyée de la même façon avant l'analyse.
+ *    Les photos ne passent JAMAIS par ici : elles ne sont jamais envoyées à l'IA (une plaque pourrait y figurer,
+ *    cahier des charges §12), seulement stockées pour le garage. Cette fonction n'a donc aucun paramètre photo.
  * 2. L'IA propose des entrées du catalogue avec un score de confiance, une fiche garage dans la langue du garage et une
  *    estimation indicative pour l'automobiliste. La réponse est validée par Zod.
  * 3. Statuts :
@@ -43,8 +45,6 @@ export interface DescriptionInput {
   /** Texte saisi (éventuellement vide si un message vocal ou des photos sont joints). */
   text: string;
   voice?: MediaInput | null;
-  /** Photos déjà nettoyées (cleanPhoto : réencodées, sans métadonnées). */
-  photos?: MediaInput[];
   vehicle: string;
   customerLanguage: string;
   garageLanguage: string;
@@ -93,7 +93,10 @@ export async function analyzeDescription(input: DescriptionInput, deps: Descript
     else transcriptFailure = result.reason;
   }
   const text = combinedText(description, transcript);
-  const photos = input.photos ?? [];
+  const common = { description, transcript, transcriptFailure, garageLanguage: input.garageLanguage };
+  const empty = { detectedLanguage: null, garageTranslation: null, proposals: [], garageSheet: null, customerEstimate: null };
+  // Rien à analyser (transcription en échec, sans texte) : aucun appel à l'IA ; le message vocal part au garage.
+  if (!text) return { status: transcriptFailure ? "degraded" : "to_clarify", ...common, ...empty, failure: transcriptFailure, calls };
   const prompt = renderPrompt(deps.prompt, {
     vehicle: input.vehicle,
     garage_language: input.garageLanguage,
@@ -102,14 +105,9 @@ export async function analyzeDescription(input: DescriptionInput, deps: Descript
     max_proposals: String(deps.maxProposals),
     catalog: catalogPromptLines(deps.entries),
   });
-  const result = await analyze(deps.provider, {
-    prompt,
-    schema: issueAnalysisSchema,
-    text,
-    images: photos.length > 0 ? photos : undefined,
-  });
+  // Jamais de photo ni de fichier audio ici : texte nettoyé seulement.
+  const result = await analyze(deps.provider, { prompt, schema: issueAnalysisSchema, text });
   if (result.call) calls.push(result.call);
-  const common = { description, transcript, transcriptFailure, garageLanguage: input.garageLanguage };
 
   if (result.ok) {
     const known = new Set(deps.entries.map((entry) => entry.key));
@@ -128,13 +126,13 @@ export async function analyzeDescription(input: DescriptionInput, deps: Descript
   }
 
   // Mode dégradé : description originale (nettoyée) + traduction simple si l'IA la fournit.
-  const translation = text ? await deps.provider.translate({ text, targetLanguage: input.garageLanguage }) : null;
-  if (translation?.call) calls.push(translation.call);
+  const translation = await deps.provider.translate({ text, targetLanguage: input.garageLanguage });
+  if (translation.call) calls.push(translation.call);
   return {
     status: "degraded",
     ...common,
-    detectedLanguage: translation?.ok ? translation.value.sourceLanguage : null,
-    garageTranslation: translation?.ok ? translation.value.text : null,
+    detectedLanguage: translation.ok ? translation.value.sourceLanguage : null,
+    garageTranslation: translation.ok ? translation.value.text : null,
     proposals: [],
     garageSheet: null,
     customerEstimate: null,

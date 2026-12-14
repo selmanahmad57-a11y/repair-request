@@ -416,7 +416,7 @@
     "formTitle": "A sua descrição",
     "again": "Precisar ou reformular",
     "label": "O que se passa?",
-    "hint": "De {min} a {max} caracteres: desde quando, motor frio ou quente, ruído, luz de aviso acesa… O texto é opcional se juntar uma mensagem de voz ou uma fotografia.",
+    "hint": "De {min} a {max} caracteres: desde quando, motor frio ou quente, ruído, luz de aviso acesa… O texto é opcional se juntar uma mensagem de voz.",
     "privacyHint": "Os endereços de e-mail, números de telefone e matrículas são removidos automaticamente antes da análise, e as informações ocultas das fotografias (local, data, aparelho) são apagadas.",
     "submit": "Analisar a minha descrição",
     "pending": "A analisar…",
@@ -470,7 +470,7 @@
     },
     "photos": {
       "label": "Fotografias (opcional)",
-      "hint": "Até {photos, plural, one {# fotografia} other {# fotografias}}: peça danificada, fuga, luz de aviso, pneu…",
+      "hint": "Até {photos, plural, one {# fotografia} other {# fotografias}}: peça danificada, fuga, luz de aviso, pneu… São enviadas apenas à oficina, nunca à análise automática.",
       "framing": "Enquadramento: fotografe a avaria de perto. A matrícula e as pessoas não devem aparecer na fotografia.",
       "preview": "Pré-visualização da fotografia {n}",
       "processing": "A preparar as fotografias…"
