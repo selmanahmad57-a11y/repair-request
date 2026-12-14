@@ -29,6 +29,7 @@ pas pour le système (macOS 12, par exemple), ajouter `PLAYWRIGHT_CHANNEL=chrome
 installé sur le poste. La CI ne définit pas cette variable.
 
 Tests e2e en local, comme en CI et **quelle que soit la configuration de `.env.local`** :
+- données de départ préparées en base par des fixtures ([tests/e2e/fixtures.ts](tests/e2e/fixtures.ts) : garage au profil complet ou vide, à vérifier, sessions garage et administrateur, demande envoyée, devis, limite par IP) ; l'inscription, le profil, la demande et le devis à l'écran ne sont parcourus que par les tests qui les vérifient. Délais par défaut de Playwright, sans `test.slow()` : un test trop long est découpé ;
 - registre des entreprises et géocodage factices (`tests/e2e/mocks`), e-mails, SMS et WhatsApp écrits par l'adaptateur console, IA factice, stockage en mémoire. Ces valeurs sont imposées par [playwright.config.ts](playwright.config.ts) au serveur lancé et aux tests. Seules la base (`DATABASE_URL`, branche Neon dev) et les clés de `.env.local` sont utilisées ;
 - Playwright compile l'application, puis la lance sur un port dédié (`E2E_PORT`, 3100 par défaut). Il ne réutilise jamais le serveur de développement du port 3000 ;
 - avec `PLAYWRIGHT_BASE_URL`, Playwright teste un serveur déjà lancé. Il faut alors l'avoir démarré soi-même avec ces mêmes variables.

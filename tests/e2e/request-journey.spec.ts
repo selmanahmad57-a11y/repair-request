@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { garageRun, inbox } from "./garage-support";
+import { seedGarage, seedSentRequest } from "./fixtures";
 import { readyGarage } from "./journey-support";
 import { sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 
@@ -30,40 +31,56 @@ async function startRequest(page: Page): Promise<string> {
   return token;
 }
 
+/** Étape 1 : la prestation du garage, dans la section repliée de son système (ouverte comme le ferait le client). */
+async function chooseIssue(page: Page, token: string, item: string) {
+  const box = page.locator(`[id="issue-item:${item}"]`);
+  await page.locator("details", { has: box }).last().locator("summary").first().click();
+  await box.check();
+  await page.getByTestId("issues-submit").click();
+  await expect(page).toHaveURL(new RegExp(`/fr/request/${token}/location$`));
+}
+
+/** Étape 2 : Angers (géocodage factice). */
+async function chooseAngers(page: Page, token: string) {
+  await page.locator("#city").fill("Angers");
+  await page.locator("form button[type=submit]").first().click();
+  await expect(page).toHaveURL(new RegExp(`/fr/request/${token}/garages$`));
+}
+
 test.describe("Parcours de la demande (F4, F7)", () => {
-  test("pannes, lieu, garages, coordonnées : envoi, e-mails, demande reçue par le garage, suivi", async ({ page, browser }) => {
-    test.slow();
+  test("étapes 1 et 2 : pannes et lieu, erreurs, position arrondie", async ({ page }) => {
+    const garage = await seedGarage(run);
+    const token = await startRequest(page);
+    await page.goto(`/fr/request/${token}/location`);
+    await expect(page).toHaveURL(new RegExp(`/fr/request/${token}$`));
+
+    // Étape 1 : rien de coché → erreur ; puis la prestation du garage.
+    await page.goto(`/fr/request/${token}/repair`);
+    await page.getByTestId("issues-submit").click();
+    await expect(page.getByTestId("issues-error")).toBeVisible();
+    await chooseIssue(page, token, garage.item);
+    await axe(page);
+
+    // Étape 2 : ville introuvable, puis Angers (géocodage factice), position arrondie.
+    await page.locator("#city").fill("Ville introuvable");
+    await page.locator("form button[type=submit]").first().click();
+    await expect(page.locator("#city-error")).toBeVisible();
+    await expect(page.locator("#city")).toHaveValue("Ville introuvable");
+    await chooseAngers(page, token);
+    const [located] = await sql().query("select latitude, longitude from requests where access_token_hash = $1", [sha256(token)]);
+    expect(located).toMatchObject({ latitude: 47.47, longitude: -0.55 });
+  });
+
+  test("étapes 3 et 4 : garages et coordonnées, envoi, e-mails au client et au garage", async ({ page, browser }) => {
     const garage = await readyGarage(page, run);
 
     // Le client, dans un autre navigateur (sans la session du garage).
     const client = await (await browser.newContext()).newPage();
     await useOwnIp(client);
     const token = await startRequest(client);
-    await client.goto(`/fr/request/${token}/location`);
-    await expect(client).toHaveURL(new RegExp(`/fr/request/${token}$`));
-
-    // Étape 1 : rien de coché → erreur ; puis la prestation du garage.
     await client.goto(`/fr/request/${token}/repair`);
-    await client.getByTestId("issues-submit").click();
-    await expect(client.getByTestId("issues-error")).toBeVisible();
-    const box = client.locator(`[id="issue-item:${garage.item}"]`);
-    // La prestation est dans la section repliée de son système : on l'ouvre comme le ferait le client.
-    await client.locator("details", { has: box }).last().locator("summary").first().click();
-    await box.check();
-    await client.getByTestId("issues-submit").click();
-    await expect(client).toHaveURL(new RegExp(`/fr/request/${token}/location$`));
-    await axe(client);
-
-    // Étape 2 : ville introuvable, puis Angers (géocodage factice), position arrondie.
-    await client.locator("#city").fill("Ville introuvable");
-    await client.locator("form button[type=submit]").first().click();
-    await expect(client.locator("#city-error")).toBeVisible();
-    await expect(client.locator("#city")).toHaveValue("Ville introuvable");
-    await client.locator("#city").fill("Angers");
-    await client.locator("form button[type=submit]").first().click();
-    await expect(client).toHaveURL(new RegExp(`/fr/request/${token}/garages$`));
-    const [located] = await sql().query("select latitude, longitude from requests where access_token_hash = $1", [sha256(token)]);
-    expect(located).toMatchObject({ latitude: 47.47, longitude: -0.55 });
+    await chooseIssue(client, token, garage.item);
+    await chooseAngers(client, token);
 
     // Étape 3 : le garage est proposé ; rien de coché → erreur ; puis ce garage seul.
     const choice = client.locator(`[data-garage="${garage.slug}"]`);
@@ -114,14 +131,19 @@ test.describe("Parcours de la demande (F4, F7)", () => {
     const garageMail = (await inbox(garage.email)).find((m) => m.subject.startsWith("Nouvelle demande"))!;
     expect(garageMail.text).not.toContain("Ana");
     const link = /https?:\/\/\S+\/garage\/requests\/[0-9a-f-]{36}/.exec(garageMail.text)?.[0];
-    expect(link).toBeTruthy();
+    expect(link).toMatch(new RegExp(`/fr/garage/requests/${sent!.id}$`));
 
-    // Côté garage : liste, puis détail avec les coordonnées du client.
+    await client.context().close();
+  });
+
+  test("demande reçue côté garage : liste, détail avec les coordonnées du client, arabe (RTL)", async ({ page }) => {
+    const garage = await readyGarage(page, run);
+    const { requestId } = await seedSentRequest(garage, requests, "fr", { phone: "+33612345678", availability: "Le samedi matin" });
     await page.goto("/fr/garage");
     await page.getByTestId("received-requests-link").click();
     await expect(page.getByTestId("received-requests").locator("li")).toHaveCount(1);
     await axe(page);
-    await page.goto(new URL(link!).pathname);
+    await page.goto(`/fr/garage/requests/${requestId}`);
     await expect(page.getByTestId("received-status")).toHaveText("En attente de réponse");
     await expect(page.getByTestId("received-contact")).toContainText("Ana");
     await expect(page.getByTestId("received-contact")).toContainText("+33612345678");
@@ -130,19 +152,22 @@ test.describe("Parcours de la demande (F4, F7)", () => {
     await page.goto("/ar/garage/requests");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await axe(page);
+  });
 
-    // Une demande envoyée ne se modifie plus.
-    await client.goto(`/fr/request/${token}/garages`);
-    await expect(client).toHaveURL(new RegExp(`/fr/request/${token}$`));
+  test("demande envoyée : plus modifiable ; expiration : statut et e-mail au client", async ({ page }) => {
+    const garage = await seedGarage(run);
+    const { token, email, requestId } = await seedSentRequest(garage, requests, "fr");
+    await page.goto(`/fr/request/${token}/garages`);
+    await expect(page).toHaveURL(new RegExp(`/fr/request/${token}$`));
+    await expect(page.getByTestId("request-status")).toHaveText("Envoyée, en attente de réponses");
 
-    // Expiration (au plus tard à l'ouverture de la demande) : statut, e-mail au client.
-    await sql().query("update requests set expires_at = now() - interval '1 minute' where id = $1", [sent!.id]);
-    await client.goto(`/fr/request/${token}`);
-    await expect(client.getByTestId("request-status")).toHaveText("Expirée");
-    await expect(client.getByTestId("recipients")).toContainText("Pas de réponse");
-    await expect.poll(async () => (await inbox(customerEmail)).length).toBe(2);
-    expect((await inbox(customerEmail))[1]!.subject).toBe("Votre demande de devis a expiré");
-    await client.context().close();
+    // Expiration (au plus tard à l'ouverture de la demande) : statut, e-mail au client avec son lien de suivi.
+    await sql().query("update requests set expires_at = now() - interval '1 minute' where id = $1", [requestId]);
+    await page.goto(`/fr/request/${token}`);
+    await expect(page.getByTestId("request-status")).toHaveText("Expirée");
+    await expect(page.getByTestId("recipients")).toContainText("Pas de réponse");
+    await expect.poll(async () => (await inbox(email)).map((m) => m.subject)).toEqual(["Votre demande de devis a expiré"]);
+    expect((await inbox(email))[0]!.text).toContain(`/fr/request/${token}`);
   });
 
   test("aucun garage possible : message et lien pour changer de lieu", async ({ page }) => {

@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { garageRun, inbox } from "./garage-support";
-import { answerWithQuote, parisDay, readyGarage, sendRequest } from "./journey-support";
-import { sql, trackRequests, useOwnIp, WCAG } from "./support";
+import { parisSlot, seedQuote, seedSentRequest } from "./fixtures";
+import { readyGarage } from "./journey-support";
+import { sql, trackRequests, useOwnIp as ownIp, WCAG } from "./support";
 
 /**
  * F6, F7 (S16) — rendez-vous : le client choisit un devis et un créneau ; confirmation, rappel (tâche planifiée) et
@@ -11,21 +12,27 @@ import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 const run = garageRun();
 const requests = trackRequests();
 
-test.beforeEach(async ({ page }) => useOwnIp(page));
+test.beforeEach(async ({ page }) => ownIp(page));
 test.afterAll(async () => {
   await requests.cleanup();
   await run.cleanup();
 });
 
 const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+/** Navigateur du client (sans la session du garage). */
+const clientPage = async (browser: Browser) => {
+  const client = await (await browser.newContext()).newPage();
+  await ownIp(client);
+  return client;
+};
 const subjects = async (email: string) => (await inbox(email)).map((message) => message.subject);
 
 test.describe("Rendez-vous (F6)", () => {
   test("choix du créneau, confirmation, rappel, annulation par le client", async ({ page, browser }) => {
-    test.slow();
     const garage = await readyGarage(page, run);
-    const { client, token, email, requestId } = await sendRequest(browser, { garage, requests, locale: "fr" });
-    await answerWithQuote(page, requestId, "120", [parisDay(3, "09:00"), parisDay(4, "15:30")]);
+    const { token, email, requestId } = await seedSentRequest(garage, requests, "fr");
+    await seedQuote(garage, requestId, 120, [parisSlot(3, 9), parisSlot(4, 15, 30)]);
+    const client = await clientPage(browser);
 
     // Choix sans créneau : erreur ; puis le second créneau.
     await client.goto(`/fr/request/${token}`);
@@ -79,10 +86,10 @@ test.describe("Rendez-vous (F6)", () => {
   });
 
   test("annulation par le garage : le client est prévenu et ne peut plus choisir ce devis", async ({ page, browser }) => {
-    test.slow();
     const garage = await readyGarage(page, run);
-    const { client, token, email, requestId } = await sendRequest(browser, { garage, requests, locale: "en" });
-    await answerWithQuote(page, requestId, "80", [parisDay(5, "10:00")]);
+    const { token, email, requestId } = await seedSentRequest(garage, requests, "en");
+    await seedQuote(garage, requestId, 80, [parisSlot(5, 10)]);
+    const client = await clientPage(browser);
     await client.goto(`/en/request/${token}`);
     await client.getByTestId("choose-form").locator("input[name=slot]").first().check();
     await client.getByTestId("choose-submit").click();

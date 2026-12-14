@@ -21,17 +21,23 @@ export const sha256 = (value: string) => createHash("sha256").update(value).dige
  * (CLIENT_IP_HEADER), suivie d'un proxy (RFC 5737) : la limite par IP ne dépend pas des autres tests.
  * 64 bits aléatoires : aucune collision avec les exécutions précédentes encore dans la fenêtre de limite.
  */
-export async function useOwnIp(page: Page) {
+export async function useOwnIp(page: Page): Promise<string> {
   const header = process.env.CLIENT_IP_HEADER;
   if (!header) throw new Error("CLIENT_IP_HEADER manquante pour les tests e2e");
   const groups = Array.from({ length: 4 }, () => randomInt(0, 0x10000).toString(16));
-  await page.setExtraHTTPHeaders({ [header]: `2001:db8:${groups.join(":")}::1, 203.0.113.${randomInt(1, 255)}` });
+  const ip = `2001:db8:${groups.join(":")}::1`;
+  await page.setExtraHTTPHeaders({ [header]: `${ip}, 203.0.113.${randomInt(1, 255)}` });
+  return ip;
 }
 
 /** Demandes créées par les tests d'un fichier, supprimées à la fin (cleanupRequests). */
 export function trackRequests() {
   const hashes: string[] = [];
   return {
+    /** Jeton d'une demande créée par une fixture (tests/e2e/fixtures.ts), à nettoyer à la fin. */
+    track(token: string) {
+      hashes.push(sha256(token));
+    },
     /** Jeton lu dans l'URL de la page de la demande ; son empreinte est retenue pour le nettoyage. */
     async tokenFrom(page: Page): Promise<string> {
       await expect(page).toHaveURL(REQUEST_URL);

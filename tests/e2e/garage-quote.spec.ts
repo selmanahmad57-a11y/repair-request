@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "@playwright/test";
 import { garageRun, inbox } from "./garage-support";
+import { seedSentRequest } from "./fixtures";
 import { parisDay, readyGarage, sendRequest } from "./journey-support";
-import { sql, trackRequests, useOwnIp, WCAG } from "./support";
+import { sql, trackRequests, useOwnIp as ownIp, WCAG } from "./support";
 
 /**
  * F5 (S15) — réponse du garage : devis (prix ferme, pièces, créneaux, règle anti-annulation, commentaire traduit par
@@ -11,30 +12,42 @@ import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 const run = garageRun();
 const requests = trackRequests();
 
-test.beforeEach(async ({ page }) => useOwnIp(page));
+test.beforeEach(async ({ page }) => ownIp(page));
 test.afterAll(async () => {
   await requests.cleanup();
   await run.cleanup();
 });
 
+/** Navigateur du client (sans la session du garage). */
+const clientPage = async (browser: Browser) => {
+  const client = await (await browser.newContext()).newPage();
+  await ownIp(client);
+  return client;
+};
 const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
 
 test.describe("Réponse du garage (F5)", () => {
-  test("devis : erreurs, règle anti-annulation, envoi ; le client anglophone voit le devis traduit", async ({ page, browser }) => {
-    test.slow();
+  test("fiche IA de la demande (description libre du client) vue par le garage", async ({ page, browser }) => {
+    // Demande saisie à l'écran par le client : la description libre produit la fiche IA (IA factice) vue par le garage.
     const garage = await readyGarage(page, run);
-    const { client, token, email, requestId } = await sendRequest(browser, {
+    const { client, requestId } = await sendRequest(browser, {
       garage,
       requests,
       locale: "en",
       description: "My brakes make a squealing noise when I stop",
     });
-
-    // Côté garage : fiche IA de la demande et formulaire de réponse.
     await page.goto(`/fr/garage/requests/${requestId}`);
     await expect(page.getByTestId("garage-sheet")).toContainText("squealing");
     await expect(page.getByTestId("quote-form")).toBeVisible();
     await axe(page);
+    await client.context().close();
+  });
+
+  test("devis : erreurs, règle anti-annulation, envoi ; le client anglophone voit le devis traduit", async ({ page, browser }) => {
+    const garage = await readyGarage(page, run);
+    const { token, email, requestId } = await seedSentRequest(garage, requests, "en");
+    const client = await clientPage(browser);
+    await page.goto(`/fr/garage/requests/${requestId}`);
 
     // Formulaire vide : erreurs.
     await page.getByTestId("quote-submit").click();
@@ -107,10 +120,9 @@ test.describe("Réponse du garage (F5)", () => {
   });
 
   test("refus avec motif ; le client voit le motif", async ({ page, browser }) => {
-    // Inscription du garage et parcours complet du client avant le test lui-même.
-    test.slow();
     const garage = await readyGarage(page, run);
-    const { client, token, requestId } = await sendRequest(browser, { garage, requests, locale: "fr" });
+    const { token, requestId } = await seedSentRequest(garage, requests, "fr");
+    const client = await clientPage(browser);
     await page.goto(`/fr/garage/requests/${requestId}`);
     // Pas de défilement horizontal sur mobile (adresse e-mail longue du client dans les détails).
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -131,10 +143,9 @@ test.describe("Réponse du garage (F5)", () => {
   });
 
   test("demande expirée : plus de réponse possible", async ({ page, browser }) => {
-    // Inscription du garage et parcours complet du client avant le test lui-même.
-    test.slow();
     const garage = await readyGarage(page, run);
-    const { client, requestId } = await sendRequest(browser, { garage, requests, locale: "fr" });
+    const { requestId } = await seedSentRequest(garage, requests, "fr");
+    const client = await clientPage(browser);
     await sql().query("update requests set expires_at = now() - interval '1 minute' where id = $1", [requestId]);
     await page.goto(`/fr/garage/requests/${requestId}`);
     await expect(page.getByTestId("quote-form")).toHaveCount(0);
