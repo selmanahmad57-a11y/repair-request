@@ -57,6 +57,13 @@
       "when": 1797207144552,
       "tag": "0007_catalog_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797213939956,
+      "tag": "0008_garages",
+      "breakpoints": true
     }
   ]
 }

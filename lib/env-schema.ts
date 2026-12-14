@@ -74,6 +74,26 @@ export const serverEnvSchema = z
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
+/**
+ * Intégrations (inscription des garages, F8) : validées au démarrage du serveur (instrumentation.ts), mais pas par
+ * les scripts de données, qui n'en ont pas besoin.
+ */
+export const integrationEnvSchema = z.object({
+  // Adresse publique du site, pour les liens envoyés par e-mail (ex. https://exemple.fr, http://localhost:3000).
+  APP_BASE_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
+  // Registre des entreprises, France : API Recherche d'entreprises (https://recherche-entreprises.api.gouv.fr).
+  COMPANY_REGISTRY_FR_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
+  // User-Agent explicite, recommandé par l'API (nom du service et moyen de contact).
+  COMPANY_REGISTRY_USER_AGENT: z.string().trim().min(1),
+  // Envoi des e-mails (lib/notify). « console » : développement, le message est affiché dans la console du serveur.
+  // Le vrai fournisseur sera ajouté en S10.
+  NOTIFY_EMAIL_ADAPTER: z.enum(["console"]),
+  // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
+  NOTIFY_OUTBOX_DIR: z.preprocess((value) => (value === "" ? undefined : value), z.string().trim().min(1).optional()),
+});
+
+export type IntegrationEnv = z.infer<typeof integrationEnvSchema>;
+
 export function formatIssues(error: z.ZodError): string {
   return error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("; ");
 }

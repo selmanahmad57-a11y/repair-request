@@ -171,12 +171,23 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Saisie du **SIRET** → appel à l'API publique Recherche d'entreprises → remplissage automatique du nom, de l'adresse et du code d'activité (NAF).
 - Contrôles automatiques :
   - établissement **actif** ;
-  - code NAF dans la liste autorisée (paramètre par pays ; en France : `45.20A` entretien et réparation de véhicules automobiles légers, `45.20B` autres véhicules).
+  - code NAF dans la liste autorisée (paramètre par pays ; en France : `45.20A` entretien et réparation de véhicules automobiles légers, `45.20B` autres véhicules, et leurs équivalents NAF 2025 `95.31G` et `95.31H`, déjà publiés par le registre).
 - Si les deux contrôles passent → garage **validé automatiquement**. Sinon → statut `à_vérifier`, validation manuelle dans l'administration (F9).
 - Connexion par lien envoyé par e-mail (pas de mot de passe).
 - Profil : horaires, prestations (cases à cocher tirées du catalogue F2), langues parlées, **rayon d'intervention en km** (valeur par défaut et maximum en paramètres).
 - Acceptation des conditions, dont : « le devis envoyé engage le garage ».
 - Vérifier avant développement les conditions d'utilisation de l'API (limites de requêtes, données renvoyées).
+- **Mise en œuvre (S8)** :
+  - API Recherche d'entreprises (DINUM), conditions vérifiées le 14/12/2026 : accès libre sans clé ; au plus 7 requêtes/s par adresse IP et 30/s par réseau (ASN), HTTP 429 au-delà ; User-Agent explicite recommandé (`COMPANY_REGISTRY_USER_AGENT`) ; entreprises non diffusibles absentes. Recherche directe par SIRET (`/search?q=<14 chiffres>`).
+  - Réponses mises en cache en base (`company_lookups`, durée `garage.registry_cache_hours`), y compris « inconnu » ; jamais une erreur du registre (429, délai `garage.registry_timeout_ms` dépassé). L'étape 2 lit uniquement le cache.
+  - SIRET vérifié avant tout appel (14 chiffres, clé de Luhn, exception La Poste).
+  - Contrôles automatiques : établissement actif, entreprise active, code d'activité autorisé (l'une ou l'autre nomenclature). Diffusion partielle ou SIRET absent du registre (l'adresse est alors saisie par le garage) → `à_vérifier`. Les motifs sont enregistrés (`review_reasons`) et affichés au garage.
+  - Statuts en base : `validated` (validé), `pending_review` (à vérifier), `rejected` (refusé), `suspended` (suspendu). Un garage à vérifier peut se connecter ; il n'est pas visible des automobilistes avant validation (F9).
+  - Lien de connexion : jeton aléatoire, empreinte seule en base, usage unique, durée `garage.login_link_minutes` ; un nouveau lien annule le précédent. Ouvrir le lien ne le consomme pas (antivirus de messagerie) : un bouton le confirme. Réponse identique que l'adresse soit connue ou non. Session par cookie `httpOnly`, `Secure`, `SameSite=Lax` (l'arrivée depuis un e-mail est une navigation externe), durée `garage.session_days`.
+  - Limites par adresse IP : recherche de SIRET, inscription et demande de lien (`garage.<action>_limit_per_ip` / `_window_minutes`).
+  - E-mails via `/lib/notify` ; en S8, adaptateur de développement `console` (message affiché dans la console du serveur, destinataire masqué). Fournisseur réel choisi en S10.
+  - Version des conditions acceptées (`garage.terms_version`) et date d'acceptation enregistrées.
+  - Profil (horaires, prestations, langues, rayon) et page publique : semaines suivantes.
 
 **Page publique**
 - URL publique : nom, adresse, horaires, prestations, langues parlées.
@@ -242,7 +253,9 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
 | `catalog_synonyms` | Synonymes par langue |
 | `item_vehicle_rules`, `symptom_vehicle_rules` | Règles de filtrage : énergies auxquelles la pièce ou le symptôme s'applique (aucune règle = toutes ; ex. pas de vidange pour électrique) |
-| `garages` | Garage : SIRET, code NAF, date de vérification, adresse, coordonnées GPS, **rayon d'intervention (km)**, langue, pays, statut (`validé`, `à_vérifier`, `refusé`, `suspendu`) |
+| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS, **rayon d'intervention (km)**, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
+| `garage_login_tokens`, `garage_sessions` | Liens de connexion (empreinte du jeton, expiration, date d'utilisation) et sessions des garages (empreinte du jeton, expiration) |
+| `company_lookups` | Cache des réponses du registre des entreprises (pays, SIRET, établissement ou « inconnu », date) |
 | `garage_languages` | Langues parlées dans le garage |
 | `garage_hours`, `garage_services` | Horaires et prestations proposées |
 | `customers` | Automobiliste : contact, langue (minimum de données) |

@@ -1,4 +1,11 @@
-import { formatIssues, publicEnvSchema, serverEnvSchema, type ServerEnv } from "./env-schema";
+import {
+  formatIssues,
+  integrationEnvSchema,
+  publicEnvSchema,
+  serverEnvSchema,
+  type IntegrationEnv,
+  type ServerEnv,
+} from "./env-schema";
 
 /**
  * Variables d'environnement validées par Zod (schémas dans env-schema.ts).
@@ -26,4 +33,18 @@ export function getServerEnv(): ServerEnv {
     serverEnv = result.data;
   }
   return serverEnv;
+}
+
+let integrationEnv: IntegrationEnv | undefined;
+
+/** Variables des intégrations (registre des entreprises, e-mails), validées au démarrage et au premier accès. */
+export function getIntegrationEnv(): IntegrationEnv {
+  if (!integrationEnv) {
+    const result = integrationEnvSchema.safeParse(process.env);
+    if (!result.success) {
+      throw new Error(`Variables d'environnement des intégrations invalides — ${formatIssues(result.error)}`);
+    }
+    integrationEnv = result.data;
+  }
+  return integrationEnv;
 }

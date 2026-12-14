@@ -223,5 +223,103 @@
       "back": "Retour aux recherches sans résultat",
       "entryOption": "{label} ({type})"
     }
+  },
+  "Garage": {
+    "metaTitle": "Espace garage",
+    "signup": {
+      "title": "Inscrire mon garage",
+      "intro": "Gratuit. Votre numéro SIRET suffit pour remplir l'essentiel.",
+      "siret": "Numéro SIRET de l'établissement",
+      "siretHint": "14 chiffres, sur votre extrait Kbis ou sur annuaire-entreprises.data.gouv.fr.",
+      "submit": "Continuer",
+      "haveAccount": "Déjà inscrit ?",
+      "loginLink": "Recevoir un lien de connexion",
+      "errors": {
+        "invalidSiret": "Ce numéro SIRET n'est pas valide (14 chiffres).",
+        "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+        "registryUnavailable": "Le registre des entreprises ne répond pas. Réessayez dans quelques minutes."
+      }
+    },
+    "details": {
+      "title": "Vérifiez vos informations",
+      "registryTitle": "Votre établissement",
+      "registrySource": "Informations publiées par le registre des entreprises (API Recherche d'entreprises).",
+      "siret": "SIRET",
+      "legalName": "Entreprise",
+      "address": "Adresse",
+      "activity": "Code d'activité (NAF)",
+      "notFound": "Ce SIRET ne figure pas dans le registre public (entreprise non diffusible ou numéro inconnu). Saisissez vos informations : elles seront vérifiées par notre équipe.",
+      "pendingNotice": "Votre inscription sera vérifiée par notre équipe avant d'être visible :",
+      "reasons": {
+        "establishment_inactive": "l'établissement est indiqué comme fermé ;",
+        "legal_unit_inactive": "l'entreprise est indiquée comme cessée ;",
+        "activity_not_allowed": "son code d'activité n'est pas celui d'un garage automobile ;",
+        "not_in_registry": "ce SIRET ne figure pas dans le registre public ;",
+        "partial_diffusion": "certaines informations sont masquées par le registre."
+      },
+      "accountLegend": "Votre compte",
+      "name": "Nom du garage",
+      "nameHint": "Tel qu'il apparaîtra aux automobilistes.",
+      "email": "Adresse e-mail",
+      "emailHint": "Vous y recevrez les demandes de devis et vos liens de connexion.",
+      "manualLegend": "Adresse de l'établissement",
+      "street": "Adresse",
+      "postalCode": "Code postal",
+      "city": "Ville",
+      "terms": "J'accepte les conditions d'utilisation. Je comprends que le devis envoyé engage le garage.",
+      "submit": "Créer mon compte",
+      "changeSiret": "Modifier le SIRET",
+      "alreadyRegistered": "Ce garage est déjà inscrit. Recevez un lien de connexion à l'adresse e-mail utilisée lors de l'inscription.",
+      "errors": {
+        "summary": "Le formulaire contient des erreurs.",
+        "required": "Champ obligatoire.",
+        "tooLong": "Texte trop long.",
+        "invalid": "Adresse e-mail invalide.",
+        "termsRequired": "Vous devez accepter les conditions pour continuer.",
+        "lookupExpired": "Les informations du registre ne sont plus disponibles. Saisissez à nouveau votre SIRET.",
+        "alreadyRegistered": "Ce garage est déjà inscrit.",
+        "emailTaken": "Cette adresse e-mail est déjà utilisée par un garage.",
+        "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
+      }
+    },
+    "sent": {
+      "title": "Vérifiez votre boîte e-mail",
+      "text": "Nous vous avons envoyé un lien de connexion. Il est valable {minutes, plural, one {# minute} other {# minutes}} et ne peut servir qu'une fois.",
+      "validated": "Votre établissement a passé les contrôles automatiques : votre inscription est validée.",
+      "pending": "Votre inscription sera vérifiée par notre équipe. Vous pouvez déjà vous connecter."
+    },
+    "login": {
+      "title": "Connexion à l'espace garage",
+      "intro": "Pas de mot de passe : recevez un lien de connexion par e-mail.",
+      "email": "Adresse e-mail",
+      "submit": "Recevoir un lien",
+      "sent": "Si cette adresse correspond à un garage inscrit, un lien de connexion vient de lui être envoyé. Il est valable {minutes, plural, one {# minute} other {# minutes}}.",
+      "invalidEmail": "Adresse e-mail invalide.",
+      "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "signupLink": "Pas encore inscrit ? Inscrire mon garage"
+    },
+    "auth": {
+      "title": "Connexion à l'espace garage",
+      "text": "Cliquez sur le bouton pour ouvrir votre espace garage.",
+      "submit": "Me connecter",
+      "invalid": "Ce lien n'est plus valable (déjà utilisé ou expiré).",
+      "newLink": "Recevoir un nouveau lien"
+    },
+    "dashboard": {
+      "siret": "SIRET : {siret}",
+      "address": "Adresse : {address}",
+      "statusTitle": "Statut de l'inscription",
+      "status": {
+        "validated": "Validée",
+        "pending_review": "En cours de vérification par notre équipe"
+      },
+      "reasonsIntro": "Motifs de la vérification :",
+      "next": "Bientôt ici : horaires, prestations, langues parlées, zone d'intervention et page publique.",
+      "logout": "Se déconnecter"
+    }
+  },
+  "GarageEmail": {
+    "loginSubject": "Votre lien de connexion à l'espace garage",
+    "loginText": "Bonjour,\n\nPour vous connecter à votre espace garage, ouvrez ce lien :\n{url}\n\nIl est valable {minutes, plural, one {# minute} other {# minutes}} et ne peut servir qu'une fois.\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message."
   }
 }

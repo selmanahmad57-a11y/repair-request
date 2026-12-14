@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { publicEnvSchema, serverEnvSchema } from "@/lib/env-schema";
+import { integrationEnvSchema, publicEnvSchema, serverEnvSchema } from "@/lib/env-schema";
 
 const SECRETS = {
   PLATE_ENCRYPTION_KEY: randomBytes(32).toString("base64"),
@@ -49,5 +49,24 @@ describe("publicEnvSchema", () => {
   it("n'accepte comme langue par défaut qu'une langue ayant un fichier de traduction", () => {
     expect(publicEnvSchema.safeParse({ NEXT_PUBLIC_DEFAULT_LOCALE: "fr" }).success).toBe(true);
     expect(publicEnvSchema.safeParse({ NEXT_PUBLIC_DEFAULT_LOCALE: "xx" }).success).toBe(false);
+  });
+});
+
+describe("integrationEnvSchema", () => {
+  const env = {
+    APP_BASE_URL: "https://exemple.fr/",
+    COMPANY_REGISTRY_FR_URL: "https://recherche-entreprises.api.gouv.fr",
+    COMPANY_REGISTRY_USER_AGENT: "service (contact@exemple.fr)",
+    NOTIFY_EMAIL_ADAPTER: "console",
+  };
+  it("accepte une configuration complète, sans « / » final", () => {
+    expect(integrationEnvSchema.parse(env).APP_BASE_URL).toBe("https://exemple.fr");
+  });
+  it("refuse un adaptateur d'e-mail inconnu ou une URL invalide", () => {
+    expect(integrationEnvSchema.safeParse({ ...env, NOTIFY_EMAIL_ADAPTER: "smtp" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...env, APP_BASE_URL: "exemple.fr" }).success).toBe(false);
+  });
+  it("NOTIFY_OUTBOX_DIR vide (comme dans .env.example) : considéré comme absent", () => {
+    expect(integrationEnvSchema.parse({ ...env, NOTIFY_OUTBOX_DIR: "" }).NOTIFY_OUTBOX_DIR).toBeUndefined();
   });
 });
