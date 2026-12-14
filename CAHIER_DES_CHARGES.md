@@ -285,7 +285,9 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - **Catalogue (S7)** : liste des entrées par système ; création et modification d'une pièce / prestation ou d'un symptôme (système, activation, libellés et synonymes dans chaque langue active, énergies, pièces probables ordonnées). L'index de recherche est mis à jour dans la même transaction.
 - **Recherches sans résultat (S7)** : regroupées par texte normalisé, les plus fréquentes d'abord ; « ajouter au catalogue » comme synonyme d'une entrée existante ou comme nouvelle entrée préremplie, ou « ignorer ». La recherche est alors marquée traitée (`resolved_at`).
 - File des garages au statut `à_vérifier` (SIRET inactif ou code NAF hors liste) : valider ou refuser avec motif. Les garages qui passent les contrôles automatiques de F8 n'y apparaissent pas.
-- Tableau de bord des indicateurs (§10).
+- **Vérification manuelle (S17)** : fiche du garage (SIRET, codes d'activité, adresse, origine des informations, motifs de vérification). L'administrateur peut **demander un justificatif** (extrait Kbis ou avis de situation INSEE) : le garage est prévenu par e-mail et l'envoie depuis son tableau de bord (PDF, JPEG ou PNG, type lu dans le contenu et non dans le nom ; photo réencodée sans métadonnées ; taille maximale en paramètre). Le justificatif n'est visible que par un administrateur connecté (jamais mis en cache, ouvert dans un bac à sable). Décision : **valider** ou **refuser** avec un motif parmi une liste (entreprise fermée, activité hors réparation automobile, identité non prouvée, justificatif non reçu, autre) ; le garage reçoit un e-mail dans sa langue avec le motif traduit. Date et auteur de la décision enregistrés.
+- **Tableau de bord des indicateurs (§10, S17)** : calculé à la demande sur une période glissante choisie parmi celles du paramètre (7, 30, 90 jours par défaut), sans aucune donnée personnelle ; affiche la position par rapport aux seuils d'arrêt et de feu vert (en paramètres).
+- **Export du catalogue (S17)** : `pnpm catalog:export --release` rend la main au fichier pour les entrées exportées (`admin_edited_at` effacé).
 
 ### F10 — Multilingue
 - Langues de départ : français, anglais, arabe, portugais (liste en configuration).
@@ -423,7 +425,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
 | `catalog_synonyms` | Synonymes par langue |
 | `item_vehicle_rules`, `symptom_vehicle_rules` | Règles de filtrage : énergies auxquelles la pièce ou le symptôme s'applique (aucune règle = toutes ; ex. pas de vidange pour électrique) |
-| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS et leur origine (géocodage ou registre), adresse de la page publique, **rayon d'intervention (km)**, type (`general`, `specialist` ; vide = profil jamais enregistré), domaines de spécialité, énergies et types de véhicules acceptés (vide = profil jamais enregistré : garage incomplet), certifications déclarées, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
+| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS et leur origine (géocodage ou registre), adresse de la page publique, **rayon d'intervention (km)**, type (`general`, `specialist` ; vide = profil jamais enregistré), domaines de spécialité, énergies et types de véhicules acceptés (vide = profil jamais enregistré : garage incomplet), certifications déclarées, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`), date de demande de justificatif, date et auteur de la décision, motif du refus |
+| `garage_documents` | Justificatifs d'un garage à vérifier (F9) : garage, clé dans le stockage objet (sans nom de fichier d'origine), type de contenu, taille, date |
 | `garage_login_tokens`, `garage_sessions` | Liens de connexion (empreinte du jeton, expiration, date d'utilisation) et sessions des garages (empreinte du jeton, expiration) |
 | `company_lookups` | Cache des réponses du registre des entreprises (pays, SIRET, établissement ou « inconnu », date) |
 | `garage_languages` | Langues parlées dans le garage (codes ISO 639-1) |
@@ -491,14 +494,14 @@ Aucune donnée Google Maps / Places n'est stockée.
 
 | Indicateur | Mesure |
 |---|---|
-| Garages actifs | Ont répondu à au moins 1 demande sur 30 jours |
+| Garages actifs | Ont répondu (devis ou refus motivé) à au moins 1 demande sur 30 jours (paramètre) |
 | Demandes | Nombre par semaine, par langue, par canal (plateforme / page garage) |
 | Taux de réponse | Demandes ayant au moins un devis |
 | Délai de réponse | Médiane entre envoi et premier devis |
 | Taux de rendez-vous | Demandes aboutissant à un rendez-vous |
 | Annulations | Par garage et par motif |
 | Recherches sans résultat | Volume et thèmes |
-| Coût IA et SMS | Par demande |
+| Coût IA et SMS | Par demande : analyses et traductions IA (coûts enregistrés), SMS envoyés × coût unitaire du pays (paramètre) ; chaque monnaie à part, sans conversion |
 
 **Seuils (3 mois après le lancement à Angers) :**
 - **Arrêt** : moins de 5 garages actifs ou moins de 30 demandes.

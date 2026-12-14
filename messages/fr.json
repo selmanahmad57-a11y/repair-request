@@ -127,7 +127,9 @@
       "label": "Administration",
       "catalog": "Catalogue",
       "misses": "Recherches sans résultat",
-      "logout": "Se déconnecter"
+      "logout": "Se déconnecter",
+      "garages": "Garages à vérifier",
+      "indicators": "Indicateurs"
     },
     "signedInAs": "Connecté : {email}",
     "login": {
@@ -599,6 +601,21 @@
         "subject": "Rendez-vous du {datetime} annulé",
         "email": "Bonjour,\n\nLe client a annulé le rendez-vous du {datetime} pour le véhicule {vehicle}.\nMotif indiqué : {reason}.\n\nLe créneau est de nouveau libre.",
         "sms": "Le client a annulé le rendez-vous du {datetime} ({vehicle}). Motif : {reason}."
+      },
+      "proof_requested": {
+        "subject": "Justificatif demandé pour {garage}",
+        "email": "Bonjour,\n\nPour terminer la vérification de votre garage {garage}, nous avons besoin d'un document qui prouve votre activité (extrait Kbis récent, avis de situation SIRENE ou attestation d'assurance professionnelle).\n\nEnvoyez-le depuis votre espace : {link}",
+        "sms": "Justificatif demandé pour {garage}. Envoyez-le ici : {link}"
+      },
+      "validated": {
+        "subject": "Votre garage {garage} est validé",
+        "email": "Bonjour,\n\nVotre garage {garage} est validé : il peut désormais recevoir des demandes de devis, dès que son profil est complet.\n\nVotre espace : {link}",
+        "sms": "Garage {garage} validé. Votre espace : {link}"
+      },
+      "rejected": {
+        "subject": "Inscription de {garage} refusée",
+        "email": "Bonjour,\n\nNous ne pouvons pas valider l'inscription de votre garage {garage}.\nMotif : {reason}.\n\nSi vous pensez qu'il s'agit d'une erreur, répondez à cet e-mail.\n\nVotre espace : {link}",
+        "sms": "Inscription de {garage} refusée ({reason}). Détails : {link}"
       }
     },
     "customer": {
@@ -915,5 +932,131 @@
     "cancelledByGarage": "Vous avez annulé ce rendez-vous ({reason}).",
     "cancelledByCustomer": "Le client a annulé ce rendez-vous ({reason}).",
     "garageCancelHint": "Le client sera prévenu et pourra choisir un autre garage. Les annulations sont comptées."
+  },
+  "AdminGarages": {
+    "title": "Garages à vérifier",
+    "intro": "Garages dont les contrôles automatiques (registre des entreprises, code d'activité) n'ont pas suffi. Vérifiez les informations, demandez un justificatif si besoin, puis validez ou refusez.",
+    "done": {
+      "validated": "Garage validé ; il a été prévenu par e-mail.",
+      "rejected": "Garage refusé ; il a été prévenu par e-mail avec le motif.",
+      "proof": "Justificatif demandé ; le garage a été prévenu par e-mail.",
+      "closed": "Ce garage n'est plus en attente de vérification."
+    },
+    "count": "{count, plural, =0 {Aucun garage en attente.} one {# garage en attente.} other {# garages en attente.}}",
+    "caption": "Garages en attente de vérification",
+    "name": "Garage",
+    "siret": "SIRET",
+    "reasons": "Motifs de vérification",
+    "proof": "Justificatif",
+    "createdAt": "Inscrit le",
+    "proofReceived": "{count, plural, one {# document reçu} other {# documents reçus}}",
+    "proofRequested": "Demandé, non reçu",
+    "proofNone": "Aucun justificatif demandé",
+    "back": "Retour à la liste",
+    "status": "Statut",
+    "statuses": {
+      "validated": "Validé",
+      "pending_review": "En attente de vérification",
+      "rejected": "Refusé",
+      "suspended": "Suspendu"
+    },
+    "activityCodes": "Codes d'activité (NAF)",
+    "none": "Aucun",
+    "address": "Adresse",
+    "source": "Origine des informations",
+    "fromRegistry": "Registre des entreprises",
+    "declared": "Déclarées par le garage",
+    "email": "E-mail",
+    "proofRequestedOn": "Justificatif demandé le {date}",
+    "proofLink": "Document {number}, reçu le {date}",
+    "decisionTitle": "Décision",
+    "validate": "Valider le garage",
+    "requestProof": "Demander un justificatif",
+    "requestProofAgain": "Demander un nouveau justificatif",
+    "rejectLegend": "Motif du refus (communiqué au garage)",
+    "rejectionReasons": {
+      "company_inactive": "entreprise fermée ou inactive",
+      "activity_not_eligible": "activité sans rapport avec la réparation automobile",
+      "identity_not_proven": "identité de l'entreprise non prouvée",
+      "proof_not_received": "justificatif non reçu",
+      "other": "autre motif, précisé par l'équipe"
+    },
+    "reasonRequired": "Choisissez un motif de refus.",
+    "reject": "Refuser le garage"
+  },
+  "GarageProof": {
+    "title": "Justificatif demandé",
+    "intro": "Pour terminer la vérification de votre garage, envoyez un document qui prouve votre activité : extrait Kbis récent, avis de situation au répertoire SIRENE ou attestation d'assurance professionnelle.",
+    "received": "{count, plural, one {# document reçu, en cours d'examen.} other {# documents reçus, en cours d'examen.}}",
+    "results": {
+      "sent": "Document reçu. Nous vous prévenons par e-mail dès la décision.",
+      "required": "Choisissez un fichier.",
+      "tooLarge": "Fichier trop lourd : {max} Mo au maximum.",
+      "unsupported": "Format non accepté : envoyez un PDF, un JPEG ou un PNG.",
+      "closed": "Aucun justificatif n'est attendu pour votre garage."
+    },
+    "label": "Document (PDF, JPEG ou PNG)",
+    "hint": "{max} Mo au maximum.",
+    "submit": "Envoyer le document"
+  },
+  "AdminIndicators": {
+    "title": "Indicateurs",
+    "intro": "Indicateurs du lancement (cahier des charges, §10), calculés sur une période glissante. Aucune donnée personnelle n'est affichée.",
+    "periodLabel": "Période",
+    "period": "{days} derniers jours",
+    "none": "—",
+    "decisionTitle": "Seuils de décision",
+    "decisions": {
+      "stop": "Sous le seuil d'arrêt",
+      "go": "Feu vert atteint",
+      "between": "Entre le seuil d'arrêt et le feu vert"
+    },
+    "stopRule": "Arrêt : moins de {garages} garages actifs ou moins de {requests} demandes.",
+    "goRule": "Feu vert : au moins {garages} garages actifs et au moins {percent} % des demandes avec un devis en moins de {hours} h.",
+    "decisionHint": "Les seuils se lisent quelques mois après le lancement : choisissez la période la plus longue.",
+    "mainTitle": "Activité sur {days} jours",
+    "activeGarages": "Garages actifs (réponse sur {days} jours)",
+    "requests": "Demandes envoyées",
+    "requestsValue": "{total} (soit {perWeek} par semaine)",
+    "channels": "Canal",
+    "channelsValue": "plateforme : {platform} ; page d'un garage : {garagePage}",
+    "languages": "Langues",
+    "languageValue": "{language} : {count}",
+    "responseRate": "Taux de réponse (au moins un devis)",
+    "medianDelay": "Délai médian jusqu'au premier devis",
+    "hours": "{hours} h",
+    "quickAnswer": "Demandes avec un devis en moins de {hours} h",
+    "appointmentRate": "Taux de rendez-vous",
+    "costsTitle": "Coûts IA et SMS",
+    "aiCost": "Coût IA (analyses et traductions)",
+    "aiPerRequest": "Coût IA par demande",
+    "smsCount": "SMS envoyés",
+    "smsCost": "Coût des SMS (estimé)",
+    "smsPerRequest": "Coût des SMS par demande",
+    "costsHint": "Chaque monnaie est affichée à part, sans conversion. Le coût d'un SMS vient des paramètres.",
+    "cancellationsTitle": "Annulations de rendez-vous",
+    "noCancellations": "Aucune annulation sur la période.",
+    "byGarage": "Par garage",
+    "byReason": "Par motif",
+    "garage": "Garage",
+    "count": "Nombre",
+    "reason": "Motif",
+    "party": "Annulé par",
+    "parties": {
+      "customer": "Client",
+      "garage": "Garage"
+    },
+    "cancelReasons": {
+      "unavailable": "Plus disponible",
+      "found_elsewhere": "Autre solution trouvée",
+      "no_longer_needed": "Réparation plus nécessaire",
+      "parts_issue": "Problème de pièces",
+      "other": "Autre"
+    },
+    "missesTitle": "Recherches sans résultat",
+    "missesTotal": "{count, plural, =0 {Aucune recherche sans résultat.} one {# recherche sans résultat.} other {# recherches sans résultat.}}",
+    "missesTop": "Les plus fréquentes",
+    "query": "Recherche",
+    "missesLink": "Traiter les recherches sans résultat"
   }
 }

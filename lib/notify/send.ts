@@ -13,6 +13,9 @@ import { getNotifier } from "./index";
  * du modèle versionné (templates/whatsapp/templates.json).
  */
 export const MESSAGE_TYPES = [
+  "garage.proof_requested",
+  "garage.validated",
+  "garage.rejected",
   "garage.new_request",
   "garage.appointment_confirmed",
   "garage.appointment_reminder",
