@@ -356,5 +356,80 @@
       "ar": "ar",
       "pt": "pt_PT"
     }
+  },
+  {
+    "key": "ai.description_min_length",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "ai.description_max_length",
+    "countryCode": null,
+    "value": 1000
+  },
+  {
+    "key": "ai.max_proposals",
+    "countryCode": null,
+    "value": 3
+  },
+  {
+    "key": "ai.min_confidence",
+    "countryCode": null,
+    "value": 0.5
+  },
+  {
+    "key": "ai.max_analyses_per_request",
+    "countryCode": null,
+    "value": 3
+  },
+  {
+    "key": "ai.analysis_limit_per_ip",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "ai.analysis_limit_window_minutes",
+    "countryCode": null,
+    "value": 60
+  },
+  {
+    "key": "ai.safety_system_keys",
+    "countryCode": null,
+    "value": [
+      "brakes",
+      "steering_suspension"
+    ]
+  },
+  {
+    "key": "ai.timeout_ms",
+    "countryCode": null,
+    "value": 30000
+  },
+  {
+    "key": "ai.prompt_versions",
+    "countryCode": null,
+    "value": {
+      "issue-analysis": 1,
+      "translation": 1,
+      "transcription": 1
+    }
+  },
+  {
+    "key": "ai.model_prices",
+    "countryCode": null,
+    "value": {
+      "gemini-3.5-flash-lite": {
+        "currency": "USD",
+        "inputPerMillionTokens": 0.33,
+        "outputPerMillionTokens": 2.75,
+        "audioPerMinute": 0
+      },
+      "fake": {
+        "currency": "USD",
+        "inputPerMillionTokens": 0,
+        "outputPerMillionTokens": 0,
+        "audioPerMinute": 0
+      }
+    }
   }
 ]

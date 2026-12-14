@@ -125,6 +125,15 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - [lib/storage](lib/storage) : interface `ObjectStorage` (écriture, lecture, suppression, lien temporaire), clés sans donnée personnelle, type réel des fichiers vérifié sur leur contenu. Adaptateur factice en mémoire : [lib/storage/adapters/memory.ts](lib/storage/adapters/memory.ts).
 - Fournisseurs réels : branchés en S11 et S12, après décision (cahier des charges, annexe A).
 
+## Description libre (F3, S11)
+
+- Page `/<locale>/request/<jeton>/describe` : [app/[locale]/request/[token]/describe](app/[locale]/request/[token]/describe), actions dans [app/[locale]/request/actions.ts](app/[locale]/request/actions.ts).
+- Logique : [lib/description](lib/description). `analyzeDescription` nettoie le texte, rend le prompt `issue-analysis` avec le catalogue filtré, valide la sortie et choisit entre « analysé », « à préciser » et le mode dégradé. Enregistrement dans `request_ai_analyses`.
+- Adaptateur IA choisi par `AI_ADAPTER` :
+  - `fake` ([lib/ai/adapters/dev-fake.ts](lib/ai/adapters/dev-fake.ts)) : propositions par mots communs avec le catalogue et prix fictifs. Les mots `[ia-indisponible]` et `[ia-invalide]` dans le texte simulent une panne et une réponse invalide ;
+  - `vertex` ([lib/ai/adapters/vertex.ts](lib/ai/adapters/vertex.ts)) : Gemini sur Vertex AI (multirégion `eu`), jeton OAuth signé avec la clé du compte de service ([lib/ai/adapters/google-auth.ts](lib/ai/adapters/google-auth.ts)). Variables `VERTEX_*` dans [.env.example](.env.example).
+- Paramètres `ai.*` : longueurs, plafonds, confiance minimale, systèmes de sécurité, versions des prompts, tarifs des modèles.
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

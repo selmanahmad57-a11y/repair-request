@@ -93,7 +93,8 @@
     "nextStepTitle": "Próximo passo",
     "nextStep": "Escolha um sintoma ou uma peça no catálogo adaptado ao seu veículo.",
     "chooseRepair": "Escolher a avaria",
-    "preferredGarage": "Oficina escolhida"
+    "preferredGarage": "Oficina escolhida",
+    "describe": "Descrever a avaria por palavras minhas"
   },
   "Repair": {
     "metaTitle": "A sua avaria",
@@ -114,7 +115,10 @@
     "searchNoResults": "Nenhuma avaria encontrada para esta pesquisa. Experimente outras palavras ou consulte o catálogo abaixo: a sua pesquisa ajuda-nos a completá-lo.",
     "typeSymptom": "Sintoma",
     "typeItem": "Peça ou serviço",
-    "matchedVia": "{system} — encontrado com «{term}»"
+    "matchedVia": "{system} — encontrado com «{term}»",
+    "describeTitle": "Não encontra a sua avaria?",
+    "describeText": "Descreva-a por palavras suas, na sua língua: associamo-la ao catálogo e preparamos uma ficha clara para a oficina.",
+    "describeLink": "Descrever a minha avaria"
   },
   "Admin": {
     "metaTitle": "Administração",
@@ -401,6 +405,58 @@
       "copyFailed": "Não foi possível copiar: selecione a ligação para a copiar.",
       "qrAlt": "Código QR da página de {name}",
       "downloadQr": "Descarregar o código QR (SVG)"
+    }
+  },
+  "Describe": {
+    "metaTitle": "Descrever a avaria",
+    "title": "Descreva a avaria por palavras suas",
+    "intro": "Na língua que preferir. Associamo-la ao catálogo e preparamos uma ficha clara para a oficina, em francês.",
+    "backToRequest": "Voltar ao pedido",
+    "backToCatalog": "Voltar ao catálogo de avarias",
+    "formTitle": "A sua descrição",
+    "again": "Precisar ou reformular",
+    "label": "O que se passa?",
+    "hint": "De {min} a {max} caracteres: desde quando, motor frio ou quente, ruído, luz de aviso acesa…",
+    "privacyHint": "Os endereços de e-mail, números de telefone e matrículas são retirados automaticamente antes da análise.",
+    "submit": "Analisar a minha descrição",
+    "pending": "A analisar…",
+    "errors": {
+      "tooShort": "A sua descrição é demasiado curta: pelo menos {min} caracteres.",
+      "tooLong": "A sua descrição é demasiado longa: no máximo {max} caracteres.",
+      "rateLimited": "Demasiadas análises a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+      "limitReached": "Atingiu o número máximo de análises para este pedido. A sua última descrição será enviada à oficina.",
+      "notFound": "Este pedido não foi encontrado."
+    },
+    "result": {
+      "title": "Estimativa indicativa",
+      "disclaimer": "Esta é uma estimativa indicativa, não um diagnóstico. O preço firme vem sempre da oficina.",
+      "cause": "Causa provável",
+      "price": "Intervalo de preço indicativo",
+      "priceRange": "Entre {min} e {max}, peças e mão de obra",
+      "proposalsLegend": "Avarias do catálogo próximas da sua descrição",
+      "proposalsHint": "Desmarque o que não corresponde e confirme. Se nada corresponder, desmarque tudo: a sua descrição será enviada tal como está.",
+      "confidence": "(correspondência estimada: {value})",
+      "confirm": "Confirmar a minha escolha",
+      "confirmed": "A sua escolha foi registada. Será anexada ao seu pedido.",
+      "toClarify": "Não conseguimos associar a sua descrição ao catálogo com certeza suficiente. Será enviada à oficina tal como está, com a sua tradução, marcada «a precisar».",
+      "degraded": "A análise automática não está disponível de momento. A sua descrição será enviada à oficina tal como está, com a sua tradução se possível.",
+      "safety": "Segurança: não conduza se os travões, a direção ou os pneus lhe parecerem anormais (pedal mole, carro a puxar para um lado, vibrações fortes, pneu danificado). Mande rebocar o veículo ou peça conselho à oficina.",
+      "garagePreview": "Ver o que a oficina vai receber"
+    },
+    "sheet": {
+      "title": "Ficha para a oficina",
+      "toClarify": "A precisar",
+      "original": "Descrição do condutor (dados pessoais retirados)",
+      "translation": "Tradução",
+      "symptoms": "Sintomas",
+      "context": "Contexto",
+      "probableParts": "Peças prováveis",
+      "urgency": "Urgência estimada",
+      "urgencyLevels": {
+        "low": "baixa",
+        "medium": "média",
+        "high": "elevada"
+      }
     }
   }
 }

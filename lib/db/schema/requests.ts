@@ -1,4 +1,4 @@
-import { char, index, integer, pgEnum, pgTable, smallint, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { char, index, integer, jsonb, numeric, pgEnum, pgTable, smallint, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 import { countries } from "./countries";
 import { garages } from "./garages";
 import { languages } from "./languages";
@@ -64,4 +64,49 @@ export const rateLimitHits = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("rate_limit_hits_lookup_idx").on(table.action, table.subjectHash, table.createdAt)],
+);
+
+/** Résultat d'une analyse IA de description libre (F3) : analysée, « à préciser » (confiance faible) ou mode dégradé. */
+export const aiAnalysisStatus = pgEnum("ai_analysis_status", ["analyzed", "to_clarify", "degraded"]);
+
+/**
+ * Analyse IA d'une description libre (F3, §8). La description est conservée NETTOYÉE (e-mails, téléphones et plaques
+ * masqués) : c'est le texte envoyé à l'IA et transmis au garage. Chaque analyse garde fournisseur, modèle, version du
+ * prompt, consommation, coût et durée. Les propositions confirmées par l'automobiliste sont enregistrées à part.
+ */
+export const requestAiAnalyses = pgTable(
+  "request_ai_analyses",
+  {
+    id: integer("id").primaryKey().generatedAlwaysAsIdentity(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    status: aiAnalysisStatus("status").notNull(),
+    description: text("description").notNull(),
+    detectedLanguage: varchar("detected_language", { length: 16 }),
+    garageLanguage: varchar("garage_language", { length: 16 }).notNull(),
+    garageTranslation: text("garage_translation"),
+    /** [{ key: "symptom:…" | "item:…", confidence }] */
+    proposals: jsonb("proposals").notNull(),
+    /** { symptoms, context, probableParts, urgency }, dans la langue du garage. */
+    garageSheet: jsonb("garage_sheet"),
+    /** { probableCause, priceMin, priceMax }, dans la langue de l'automobiliste ; estimation indicative seulement. */
+    customerEstimate: jsonb("customer_estimate"),
+    currency: char("currency", { length: 3 }).notNull(),
+    failureReason: varchar("failure_reason", { length: 32 }),
+    provider: varchar("provider", { length: 32 }).notNull(),
+    model: varchar("model", { length: 64 }).notNull(),
+    promptName: varchar("prompt_name", { length: 64 }),
+    promptVersion: smallint("prompt_version"),
+    inputTokens: integer("input_tokens").notNull(),
+    outputTokens: integer("output_tokens").notNull(),
+    cost: numeric("cost", { precision: 12, scale: 6 }).notNull(),
+    costCurrency: char("cost_currency", { length: 3 }).notNull(),
+    durationMs: integer("duration_ms").notNull(),
+    /** Clés retenues par l'automobiliste (« valide ou corrige la proposition »), null tant qu'il n'a pas validé. */
+    confirmedKeys: jsonb("confirmed_keys"),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("request_ai_analyses_request_idx").on(table.requestId, table.createdAt)],
 );

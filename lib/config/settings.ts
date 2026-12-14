@@ -122,6 +122,34 @@ export const settingSchemas = {
   "notify.whatsapp_templates": z.partialRecord(z.enum(NOTIFICATION_TYPES), z.string().regex(/^[a-z0-9_]+$/, "nom de modèle WhatsApp")),
   /** F7 — code de langue des modèles WhatsApp pour chaque langue de l'interface (ex. pt → pt_PT). */
   "notify.whatsapp_languages": z.record(z.string(), z.string().regex(/^[a-z]{2,3}(?:_[A-Z]{2})?$/, "code de langue WhatsApp")),
+  /** F3 — longueur minimale et maximale (caractères) d'une description libre. */
+  "ai.description_min_length": positiveInteger,
+  "ai.description_max_length": positiveInteger,
+  /** F3 — nombre maximal d'entrées du catalogue proposées par l'IA. */
+  "ai.max_proposals": positiveInteger,
+  /** F3 — confiance minimale (entre 0 et 1) pour proposer une entrée ; en dessous, la demande est « à préciser ». */
+  "ai.min_confidence": z.number().gt(0).lte(1),
+  /** F3 — plafond de coût par demande : nombre maximal d'analyses IA d'une même demande. */
+  "ai.max_analyses_per_request": positiveInteger,
+  /** F3 — anti-abus : analyses IA par adresse IP dans la fenêtre ci-dessous. */
+  "ai.analysis_limit_per_ip": positiveInteger,
+  "ai.analysis_limit_window_minutes": positiveInteger,
+  /** F3 — systèmes du catalogue qui déclenchent le message de sécurité « ne roulez pas si… » (freinage, direction, pneus). */
+  "ai.safety_system_keys": z.array(z.string().min(1)).min(1),
+  /** F3 — délai maximal d'un appel au fournisseur d'IA, en millisecondes. */
+  "ai.timeout_ms": positiveInteger,
+  /** §8 — version utilisée de chaque prompt de /prompts (changer de version = changer ce paramètre). */
+  "ai.prompt_versions": z.record(z.string().regex(/^[a-z0-9-]+$/), positiveInteger),
+  /** §8 — prix des modèles, pour enregistrer le coût de chaque analyse. */
+  "ai.model_prices": z.record(
+    z.string().min(1),
+    z.object({
+      currency: z.string().regex(/^[A-Z]{3}$/),
+      inputPerMillionTokens: z.number().nonnegative(),
+      outputPerMillionTokens: z.number().nonnegative(),
+      audioPerMinute: z.number().nonnegative(),
+    }),
+  ),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

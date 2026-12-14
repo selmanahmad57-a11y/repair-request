@@ -93,7 +93,8 @@
     "nextStepTitle": "Next step",
     "nextStep": "Choose a symptom or a part from the catalogue adapted to your vehicle.",
     "chooseRepair": "Choose the problem",
-    "preferredGarage": "Chosen garage"
+    "preferredGarage": "Chosen garage",
+    "describe": "Describe the problem in my own words"
   },
   "Repair": {
     "metaTitle": "Your problem",
@@ -114,7 +115,10 @@
     "searchNoResults": "No problem found for this search. Try other words or browse the catalogue below: your search helps us complete it.",
     "typeSymptom": "Symptom",
     "typeItem": "Part or service",
-    "matchedVia": "{system} — found with “{term}”"
+    "matchedVia": "{system} — found with “{term}”",
+    "describeTitle": "Can't find your problem?",
+    "describeText": "Describe it in your own words, in your language: we match it to the catalogue and prepare a clear sheet for the garage.",
+    "describeLink": "Describe my problem"
   },
   "Admin": {
     "metaTitle": "Administration",
@@ -401,6 +405,58 @@
       "copyFailed": "Could not copy: select the link to copy it.",
       "qrAlt": "QR code for the page of {name}",
       "downloadQr": "Download the QR code (SVG)"
+    }
+  },
+  "Describe": {
+    "metaTitle": "Describe the problem",
+    "title": "Describe the problem in your own words",
+    "intro": "In the language of your choice. We match it to the catalogue and prepare a clear sheet for the garage, in French.",
+    "backToRequest": "Back to the request",
+    "backToCatalog": "Back to the catalogue of problems",
+    "formTitle": "Your description",
+    "again": "Add details or rephrase",
+    "label": "What is happening?",
+    "hint": "{min} to {max} characters: since when, cold or warm engine, noise, warning light…",
+    "privacyHint": "Email addresses, phone numbers and number plates are removed automatically before the analysis.",
+    "submit": "Analyse my description",
+    "pending": "Analysing…",
+    "errors": {
+      "tooShort": "Your description is too short: at least {min} characters.",
+      "tooLong": "Your description is too long: at most {max} characters.",
+      "rateLimited": "Too many analyses from your connection. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "limitReached": "You have reached the maximum number of analyses for this request. Your last description will be sent to the garage.",
+      "notFound": "This request cannot be found."
+    },
+    "result": {
+      "title": "Indicative estimate",
+      "disclaimer": "This is an indicative estimate, not a diagnosis. The firm price always comes from the garage.",
+      "cause": "Probable cause",
+      "price": "Indicative price range",
+      "priceRange": "Between {min} and {max}, parts and labour",
+      "proposalsLegend": "Catalogue problems close to your description",
+      "proposalsHint": "Untick what does not match, then confirm. If nothing matches, untick everything: your description will be sent as it is.",
+      "confidence": "(estimated match: {value})",
+      "confirm": "Confirm my choice",
+      "confirmed": "Your choice has been saved. It will be attached to your request.",
+      "toClarify": "We could not match your description to the catalogue with enough certainty. It will be sent to the garage as it is, with its translation, marked “to be clarified”.",
+      "degraded": "The automatic analysis is not available at the moment. Your description will be sent to the garage as it is, with its translation if possible.",
+      "safety": "Safety: do not drive if the brakes, steering or tyres seem abnormal (soft pedal, car pulling to one side, strong vibrations, damaged tyre). Have the vehicle towed or ask the garage for advice.",
+      "garagePreview": "See what the garage will receive"
+    },
+    "sheet": {
+      "title": "Sheet for the garage",
+      "toClarify": "To be clarified",
+      "original": "Car owner's description (personal data removed)",
+      "translation": "Translation",
+      "symptoms": "Symptoms",
+      "context": "Context",
+      "probableParts": "Probable parts",
+      "urgency": "Estimated urgency",
+      "urgencyLevels": {
+        "low": "low",
+        "medium": "medium",
+        "high": "high"
+      }
     }
   }
 }

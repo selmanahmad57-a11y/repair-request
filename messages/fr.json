@@ -93,7 +93,8 @@
     "nextStepTitle": "Étape suivante",
     "nextStep": "Choisissez un symptôme ou une pièce dans le catalogue adapté à votre véhicule.",
     "chooseRepair": "Choisir la panne",
-    "preferredGarage": "Garage choisi"
+    "preferredGarage": "Garage choisi",
+    "describe": "Décrire la panne avec mes mots"
   },
   "Repair": {
     "metaTitle": "Votre panne",
@@ -114,7 +115,10 @@
     "searchNoResults": "Aucune panne trouvée pour cette recherche. Essayez d'autres mots ou parcourez le catalogue ci-dessous : votre recherche nous aide à le compléter.",
     "typeSymptom": "Symptôme",
     "typeItem": "Pièce ou prestation",
-    "matchedVia": "{system} — trouvé avec « {term} »"
+    "matchedVia": "{system} — trouvé avec « {term} »",
+    "describeTitle": "Vous ne trouvez pas votre panne ?",
+    "describeText": "Décrivez-la avec vos mots, dans votre langue : nous la rattachons au catalogue et préparons une fiche claire pour le garage.",
+    "describeLink": "Décrire ma panne"
   },
   "Admin": {
     "metaTitle": "Administration",
@@ -401,6 +405,58 @@
       "copyFailed": "Copie impossible : sélectionnez le lien pour le copier.",
       "qrAlt": "QR code de la page de {name}",
       "downloadQr": "Télécharger le QR code (SVG)"
+    }
+  },
+  "Describe": {
+    "metaTitle": "Décrire la panne",
+    "title": "Décrivez la panne avec vos mots",
+    "intro": "Dans la langue de votre choix. Nous la rattachons au catalogue et préparons une fiche claire pour le garage, en français.",
+    "backToRequest": "Retour à la demande",
+    "backToCatalog": "Revenir au catalogue des pannes",
+    "formTitle": "Votre description",
+    "again": "Préciser ou reformuler",
+    "label": "Que se passe-t-il ?",
+    "hint": "De {min} à {max} caractères : depuis quand, à froid ou à chaud, bruit, voyant allumé…",
+    "privacyHint": "Les adresses e-mail, numéros de téléphone et plaques d'immatriculation sont retirés automatiquement avant l'analyse.",
+    "submit": "Analyser ma description",
+    "pending": "Analyse en cours…",
+    "errors": {
+      "tooShort": "Votre description est trop courte : au moins {min} caractères.",
+      "tooLong": "Votre description est trop longue : au plus {max} caractères.",
+      "rateLimited": "Trop d'analyses depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "limitReached": "Vous avez atteint le nombre maximal d'analyses pour cette demande. Votre dernière description sera transmise au garage.",
+      "notFound": "Cette demande est introuvable."
+    },
+    "result": {
+      "title": "Estimation indicative",
+      "disclaimer": "Ceci est une estimation indicative, pas un diagnostic. Le prix ferme vient toujours du garage.",
+      "cause": "Cause probable",
+      "price": "Fourchette de prix indicative",
+      "priceRange": "Entre {min} et {max}, pièces et main-d'œuvre",
+      "proposalsLegend": "Pannes du catalogue proches de votre description",
+      "proposalsHint": "Décochez ce qui ne correspond pas, puis validez. Si rien ne correspond, décochez tout : votre description sera transmise telle quelle.",
+      "confidence": "(correspondance estimée : {value})",
+      "confirm": "Valider mon choix",
+      "confirmed": "Votre choix est enregistré. Il sera joint à votre demande.",
+      "toClarify": "Nous n'avons pas pu rattacher votre description au catalogue avec assez de certitude. Elle sera transmise au garage telle quelle, avec sa traduction, marquée « à préciser ».",
+      "degraded": "L'analyse automatique n'est pas disponible pour le moment. Votre description sera transmise au garage telle quelle, avec sa traduction si possible.",
+      "safety": "Sécurité : ne roulez pas si le freinage, la direction ou les pneus vous semblent anormaux (pédale molle, voiture qui tire d'un côté, fortes vibrations, pneu abîmé). Faites remorquer le véhicule ou demandez conseil au garage.",
+      "garagePreview": "Voir ce que le garage recevra"
+    },
+    "sheet": {
+      "title": "Fiche pour le garage",
+      "toClarify": "À préciser",
+      "original": "Description de l'automobiliste (données personnelles retirées)",
+      "translation": "Traduction",
+      "symptoms": "Symptômes",
+      "context": "Contexte",
+      "probableParts": "Pièces probables",
+      "urgency": "Urgence estimée",
+      "urgencyLevels": {
+        "low": "faible",
+        "medium": "moyenne",
+        "high": "élevée"
+      }
     }
   }
 }

@@ -45,6 +45,7 @@ export async function getRequestSummaryByToken(token: string) {
     .select({
       id: requests.id,
       status: requests.status,
+      countryCode: requests.countryCode,
       makeId: requests.makeId,
       modelId: requests.modelId,
       generationId: requests.generationId,

@@ -122,6 +122,14 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
       </section>
 
       <p className="field__hint">{t("filteredFor", { energy: tv(`energies.${request.energy}`) })}</p>
+
+      <section aria-labelledby="describe-title" className="notice">
+        <h2 id="describe-title">{t("describeTitle")}</h2>
+        <p>{t("describeText")}</p>
+        <Link href={`/request/${token}/describe`} className="button" data-testid="describe-link">
+          {t("describeLink")}
+        </Link>
+      </section>
     </>
   );
 }

@@ -237,7 +237,8 @@ input[type="number"],
 input[type="text"],
 input[type="search"],
 input[type="time"],
-input[type="url"] {
+input[type="url"],
+textarea {
   font: inherit;
   min-block-size: var(--target-size);
   inline-size: 100%;
@@ -682,6 +683,18 @@ input[aria-invalid="true"] {
 
 .notice ul {
   margin-block: var(--space-1) 0;
+}
+
+/* Alerte de sécurité (F3 : freinage, direction, pneus) */
+.notice--warning {
+  border-inline-start-color: var(--color-error);
+  font-weight: 600;
+}
+
+textarea {
+  padding-block: var(--space-1);
+  resize: vertical;
+  min-block-size: 8lh;
 }
 
 /* Profil garage (F8) : horaires (deux plages par jour), listes de cases à cocher. */
