@@ -9,3 +9,6 @@ import { rejectUnauthorizedJob } from "@/lib/jobs/auth";
 export async function POST(request: Request): Promise<Response> {
   return rejectUnauthorizedJob(request) ?? Response.json({ reminded: await sendDueReminders() });
 }
+
+// Certains planificateurs n'appellent qu'en GET (même en-tête d'autorisation) : même traitement.
+export { POST as GET };

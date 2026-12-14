@@ -167,6 +167,16 @@
     "value": 30
   },
   {
+    "key": "retention.garage_proof_days_after_review",
+    "countryCode": null,
+    "value": 90
+  },
+  {
+    "key": "retention.purge_batch_size",
+    "countryCode": null,
+    "value": 500
+  },
+  {
     "key": "media.voice_max_seconds",
     "countryCode": null,
     "value": 60

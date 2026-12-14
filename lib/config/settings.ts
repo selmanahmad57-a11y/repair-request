@@ -71,6 +71,10 @@ export const settingSchemas = {
   "appointment.reminder_hours_before": positiveInteger,
   /** §9 — conservation des demandes non abouties. */
   "retention.unfinished_request_months": positiveInteger,
+  /** §9, F9 — suppression des justificatifs des garages, en jours après la décision de vérification. */
+  "retention.garage_proof_days_after_review": positiveInteger,
+  /** §9 — nombre maximal d'éléments supprimés par passage de la purge (la suite au passage suivant). */
+  "retention.purge_batch_size": positiveInteger,
   /** §9 — suppression de la plaque après le rendez-vous. */
   "retention.plate_days_after_appointment": positiveInteger,
   /** F3 — durée maximale d'un message vocal. */
