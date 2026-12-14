@@ -129,9 +129,14 @@ Les e2e génèrent aussi la clé des plaques et le secret de hachage des IP, pro
 
 Les e2e (sur chaque pull request vers `main` et sur `main`) créent une branche Neon éphémère depuis `NEON_CI_PARENT_BRANCH`. Elle est supprimée à la fin de chaque exécution, même en cas d'échec ou d'annulation. Si cette suppression n'a pas pu s'exécuter (runner perdu), Neon la supprime automatiquement 1 h après sa création (`expires_at`). Sur une pull request, un nouveau push annule l'exécution en cours ; sa branche Neon est supprimée de la même façon.
 
-### Migrations de `preproduction`
+### Migrations et données de référence de `preproduction`
 
-Après chaque fusion sur `main`, quand les contrôles et les e2e sont verts, le job `migrate-preproduction` applique les migrations en attente sur la branche Neon `NEON_CI_PARENT_BRANCH` (qui doit valoir `preproduction`, sinon le job échoue). Il obtient l'adresse de connexion directe avec `neonctl` et la clé `NEON_API_KEY` : aucun autre secret. Les données ne sont pas modifiées (ni seed ni import). Pour le relancer à la main : *Actions › CI › Run workflow* sur `main` (les e2e sont alors facultatifs).
+Après chaque fusion sur `main`, quand les contrôles et les e2e sont verts, le job `migrate-preproduction` agit sur la branche Neon `NEON_CI_PARENT_BRANCH`, qui doit valoir `preproduction` (sinon le job échoue avant toute connexion : jamais la production) :
+
+1. migrations en attente (`pnpm db:migrate`) ;
+2. paramètres, langues et pays (`pnpm db:seed`), véhicules (`pnpm vehicles:import`, depuis l'instantané versionné) et catalogue (`pnpm catalog:import`, qui ne touche pas aux entrées gérées dans l'administration).
+
+Il obtient les adresses de connexion (directe et via le pooler) avec `neonctl` et la clé `NEON_API_KEY` : aucun autre secret. La clé des plaques et le secret de hachage des IP, exigés par la validation de l'environnement mais inutilisés par ces scripts, sont des valeurs jetables propres à l'exécution. Une seule exécution à la fois, jamais annulée en cours. Pour le relancer à la main : *Actions › CI › Run workflow* sur `main` (les e2e sont alors facultatifs).
 
 ### Clé API Neon limitée au projet
 
