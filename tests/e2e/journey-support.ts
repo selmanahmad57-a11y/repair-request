@@ -1,20 +1,18 @@
 import { randomInt } from "node:crypto";
 import { expect, type Browser, type Page } from "@playwright/test";
-import { fillProfile, type garageRun, signUpAndSignIn } from "./garage-support";
+import { seedGarage, signInGarage } from "./fixtures";
+import type { garageRun } from "./garage-support";
 // useOwnIp n'est pas un hook React (nom hérité) : alias pour la règle react-hooks.
 import { sha256, sql, type trackRequests, useOwnIp as ownIp } from "./support";
 
-/** Garage au profil complet à Angers (généraliste diesel, voitures) ; renvoie son id, son e-mail et une prestation. */
+/**
+ * Garage au profil complet à Angers (généraliste diesel, voitures), préparé en base et connecté dans `page` ;
+ * renvoie son id, son e-mail et une prestation. L'inscription et le profil à l'écran sont testés dans garage*.spec.ts.
+ */
 export async function readyGarage(page: Page, run: ReturnType<typeof garageRun>) {
-  const { siret, email } = await signUpAndSignIn(page, run);
-  await fillProfile(page);
-  const [garage] = await sql().query(
-    `select g.id, g.slug, g.name, i.key as item from garages g
-       join garage_services s on s.garage_id = g.id join repair_items i on i.id = s.item_id
-      where g.registry_id = $1 order by i.key limit 1`,
-    [siret],
-  );
-  return { id: garage!.id as number, slug: garage!.slug as string, name: garage!.name as string, item: garage!.item as string, email };
+  const garage = await seedGarage(run);
+  await signInGarage(page, garage.id);
+  return { id: garage.id, slug: garage.slug, name: garage.name, item: garage.item, email: garage.email };
 }
 
 export type ReadyGarage = Awaited<ReturnType<typeof readyGarage>>;
@@ -75,14 +73,4 @@ export function parisDay(days: number, time: string): string {
     new Date(Date.now() + days * 86_400_000), // hardcode-ok: millisecondes par jour
   );
   return `${day}T${time}`;
-}
-
-/** Devis du garage connecté : prix, pièces disponibles, créneaux (heure locale de Paris). */
-export async function answerWithQuote(page: Page, requestId: string, price: string, slots: string[]) {
-  await page.goto(`/fr/garage/requests/${requestId}`);
-  await page.locator("#price").fill(price);
-  await page.locator("input[name=parts][value=available]").check();
-  for (const [index, slot] of slots.entries()) await page.locator(`#slot-${index}`).fill(slot);
-  await page.getByTestId("quote-submit").click();
-  await expect(page).toHaveURL(new RegExp(`/fr/garage/requests/${requestId}\\?answered=1$`));
 }

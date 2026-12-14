@@ -1,13 +1,22 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { fillHours, fillProfile, garageRun, lastLoginPath, signIn, signUpAndSignIn, startSignup, submitAccount } from "./garage-support";
-import { sha256, sql, useOwnIp, WCAG, REQUEST_URL } from "./support";
+import { seedGarage, signInGarage, type GarageProfile } from "./fixtures";
+import { sha256, sql, useOwnIp as ownIp, WCAG, REQUEST_URL } from "./support";
 
 /** F8 (S9) — profil du garage, géocodage, page publique multilingue, partage, « Demander un devis ». */
 const run = garageRun();
 
 test.afterAll(async () => run.cleanup());
-test.beforeEach(async ({ page }) => useOwnIp(page));
+test.beforeEach(async ({ page }) => ownIp(page));
+
+/** Garage préparé en base et connecté (l'inscription à l'écran est testée plus bas et dans garage.spec.ts). */
+async function signedInGarage(page: Page, profile: GarageProfile, status: "validated" | "pending_review" = "validated") {
+  const garage = await seedGarage(run, { profile, status });
+  await signInGarage(page, garage.id);
+  await page.goto("/fr/garage");
+  return garage;
+}
 
 const garageBySiret = async (siret: string) =>
   (
@@ -32,8 +41,7 @@ async function fillSpecialist(page: Page) {
 
 test.describe("Profil et page publique du garage (F8)", () => {
   test("profil jamais enregistré : incomplet, ce qui manque est indiqué, jamais visible des automobilistes", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
-    const { slug } = await garageBySiret(siret);
+    const { slug } = await signedInGarage(page, "none");
     await expect(page.getByTestId("garage-status")).toHaveText("Validée");
     await expect(page.getByTestId("profile-incomplete")).toContainText("Complétez votre profil pour recevoir des demandes");
     await expect(page.getByTestId("profile-missing").locator("li")).toHaveText([
@@ -61,7 +69,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("profil : erreurs conservant la saisie, puis enregistrement ; lien et QR code de la page publique", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
+    const { siret } = await signedInGarage(page, "none");
     await page.goto("/fr/garage/profile");
     await fillHours(page, 2, 0, "12:00", "08:00");
     await page.locator("#radiusKm").fill("500");
@@ -91,9 +99,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("page publique en français : horaires, prestations, langues, zone, données structurées", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
-    const services = await fillProfile(page);
-    const { slug } = await garageBySiret(siret);
+    const { slug, services } = await seedGarage(run);
     const response = await page.goto(`/fr/garages/${slug}`);
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toBeUndefined();
@@ -114,9 +120,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("page publique en anglais et en arabe (RTL) ; lien partagé sans langue", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
-    await fillProfile(page);
-    const { slug } = await garageBySiret(siret);
+    const { slug } = await seedGarage(run);
     await page.goto(`/en/garages/${slug}`);
     await expect(page.getByTestId("garage-hours").locator("tr").first()).toContainText("Monday");
     await expect(page.getByTestId("garage-languages")).toContainText("English");
@@ -130,7 +134,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("spécialiste : rien de présélectionné, erreurs, enregistrement des capacités", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
+    const { siret } = await signedInGarage(page, "none");
     await page.goto("/fr/garage/profile");
     // Profil jamais renseigné : rien n'est présélectionné (aucune valeur « tout accepter »).
     await expect(page.getByRole("radio", { name: "Généraliste" })).not.toBeChecked();
@@ -166,11 +170,10 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("spécialiste sans horaires : incomplet ; avec horaires : page publique, certifications « déclarées par le garage »", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
+    const { slug } = await signedInGarage(page, "none");
     await page.goto("/fr/garage/profile");
     await page.locator("#certifications-electrical_qualification").check();
     await fillSpecialist(page);
-    const { slug } = await garageBySiret(siret);
 
     // Enregistré sans horaires : toujours incomplet, seul ce qui manque est indiqué ; page publique masquée.
     await page.goto("/fr/garage");
@@ -195,12 +198,10 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("« Demander un devis » : parcours avec le garage choisi, enregistré dans la demande", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run);
-    const { id, slug } = await garageBySiret(siret);
     // Profil incomplet : pas de page publique, donc pas de « Demander un devis ».
-    expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
-    await fillProfile(page);
-    await page.context().clearCookies();
+    const incomplete = await seedGarage(run, { profile: "none" });
+    expect((await page.goto(`/fr/garages/${incomplete.slug}`))?.status()).toBe(404);
+    const { id, slug } = await seedGarage(run);
 
     await page.goto(`/fr/garages/${slug}`);
     await page.getByTestId("request-quote").click();
@@ -227,10 +228,9 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("garage à vérifier : pas de page publique ; adresse introuvable : non localisée", async ({ page }) => {
-    const { siret } = await signUpAndSignIn(page, run, "closed");
+    const { slug } = await signedInGarage(page, "none", "pending_review");
     await expect(page.getByTestId("public-page-pending")).toBeVisible();
     await expect(page.locator("#share-url")).toHaveCount(0);
-    const { slug } = await garageBySiret(siret);
     expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
     // Le profil reste modifiable en attendant la validation.
     await fillProfile(page);
@@ -251,7 +251,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
   });
 
   test("pages du garage connecté : accessibles en arabe (RTL)", async ({ page }) => {
-    await signUpAndSignIn(page, run);
+    await signedInGarage(page, "none");
     await page.goto("/ar/garage");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);

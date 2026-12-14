@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { fillRateLimit } from "./fixtures";
 import { REQUEST_URL, sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 const requests = trackRequests();
@@ -127,22 +128,20 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
     expect(unknown?.headers()["referrer-policy"]).toBe("no-referrer");
   });
 
-  test("limite de création de demandes par adresse IP (valeur en paramètre)", async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "un seul projet suffit : test long");
-    test.setTimeout(120_000);
+  test("limite de création de demandes par adresse IP (valeur en paramètre)", async ({ page }) => {
+    const ip = await useOwnIp(page);
     const [setting] = await sql().query(
       "select value from settings where key = 'request.create_limit_per_ip' and country_code is null",
     );
     const limit = Number(setting?.value);
     expect(limit).toBeGreaterThan(0);
 
+    // Toutes les créations sauf la dernière sont enregistrées en base pour cette IP ; la dernière passe à l'écran.
+    await fillRateLimit("request.create", ip, limit - 1);
     await chooseClio4Diesel(page);
     const vehicleUrl = page.url();
-    for (let i = 0; i < limit; i += 1) {
-      await page.goto(vehicleUrl);
-      await page.getByRole("button", { name: "Continuer ma demande" }).click();
-      await tokenFrom(page);
-    }
+    await page.getByRole("button", { name: "Continuer ma demande" }).click();
+    await tokenFrom(page);
     await page.goto(vehicleUrl);
     await page.getByLabel("Plaque d'immatriculation (facultatif)").fill("AB-123-CD");
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
