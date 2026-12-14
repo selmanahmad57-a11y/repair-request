@@ -13,6 +13,7 @@
   --color-primary-contrast: #ffffff;
   --color-focus: #b35c00;
   --color-error: #a4161a; /* 7.4:1 sur blanc */
+  --color-success: #1d6b2f; /* 6.6:1 sur blanc */
   --radius: 0.5rem;
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -806,4 +807,50 @@ textarea {
 .safety__list {
   margin-block: 0;
   padding-inline-start: var(--space-2);
+}
+
+/* §10 — tableau des indicateurs */
+.admin-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-periods a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-surface);
+}
+
+.admin-periods a[aria-current="page"] {
+  font-weight: 700;
+  border-color: var(--color-primary);
+}
+
+.admin-kpi {
+  margin-block: var(--space-3);
+}
+
+.admin-decision {
+  padding: var(--space-1) var(--space-2);
+  border-inline-start: 4px solid var(--color-muted);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.admin-decision--stop {
+  border-inline-start-color: var(--color-error);
+}
+
+.admin-decision--go {
+  border-inline-start-color: var(--color-success);
+}
+
+.admin-hint {
+  color: var(--color-muted);
 }

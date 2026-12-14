@@ -49,6 +49,24 @@ export const settingSchemas = {
   "quote.comment_max_length": positiveInteger,
   /** F5 — afficher aussi le prix hors taxes au client (selon le pays). */
   "quote.show_price_excl_vat": z.boolean(),
+  /** F9 — taille maximale du justificatif d'un garage (Kbis, avis INSEE), en octets. */
+  "garage.proof_max_bytes": positiveInteger,
+  /** §10 — un garage est « actif » s'il a répondu à une demande dans ce nombre de jours. */
+  "kpi.active_garage_days": positiveInteger,
+  /** §10 — périodes proposées dans le tableau des indicateurs (jours). */
+  "kpi.periods_days": z.array(positiveInteger).min(1),
+  /** §10 — réponse « rapide » : premier devis en moins de ce nombre d'heures. */
+  "kpi.quick_answer_hours": positiveInteger,
+  /** §10 — nombre de recherches sans résultat les plus fréquentes affichées. */
+  "kpi.top_misses": positiveInteger,
+  /** §10 — seuils de décision (3 mois après le lancement) : arrêt et feu vert. */
+  "kpi.stop_min_active_garages": positiveInteger,
+  "kpi.stop_min_requests": positiveInteger,
+  "kpi.go_min_active_garages": positiveInteger,
+  // hardcode-ok: pourcentage
+  "kpi.go_min_quick_answer_percent": positiveInteger.max(100),
+  /** §10 — coût estimé d'un SMS envoyé (montant et monnaie), pour le coût par demande. */
+  "notify.sms_unit_cost": z.object({ amount: z.number().nonnegative(), currency: z.string().regex(/^[A-Z]{3}$/) }),
   /** F6 — délai du rappel avant le rendez-vous. */
   "appointment.reminder_hours_before": positiveInteger,
   /** §9 — conservation des demandes non abouties. */

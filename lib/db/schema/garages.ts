@@ -13,8 +13,10 @@ import {
   time,
   timestamp,
   unique,
+  uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import { adminUsers } from "./admin";
 import { repairItems } from "./catalog";
 import { countries } from "./countries";
 import { languages } from "./languages";
@@ -36,6 +38,15 @@ export const garageReviewReason = pgEnum("garage_review_reason", [
   "activity_not_allowed",
   "not_in_registry",
   "partial_diffusion",
+]);
+
+/** F9 — motif d'un refus après vérification manuelle (liste fermée, traduite dans l'e-mail au garage). */
+export const garageRejectionReason = pgEnum("garage_rejection_reason", [
+  "company_inactive",
+  "activity_not_eligible",
+  "identity_not_proven",
+  "proof_not_received",
+  "other",
 ]);
 
 /** Origine des coordonnées GPS : géocodage de l'adresse (France : Base Adresse Nationale) ou registre des entreprises. */
@@ -89,6 +100,11 @@ export const garages = pgTable(
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
     status: garageStatus("status").notNull(),
     reviewReasons: garageReviewReason("review_reasons").array().notNull().default([]),
+    /** F9 — vérification manuelle : justificatif demandé, décision (date, administrateur, motif d'un refus). */
+    proofRequestedAt: timestamp("proof_requested_at", { withTimezone: true }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: integer("reviewed_by").references(() => adminUsers.id, { onDelete: "set null" }),
+    rejectionReason: garageRejectionReason("rejection_reason"),
     /** Adresse e-mail de connexion, en minuscules. */
     email: varchar("email", { length: 254 }).notNull().unique(),
     language: varchar("language", { length: 16 })
@@ -227,4 +243,23 @@ export const geocodeLookups = pgTable(
     fetchedAt: timestamp("fetched_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.countryCode, table.queryKey] })],
+);
+
+/**
+ * F9 — justificatif envoyé par un garage à vérifier (Kbis ou avis de situation INSEE : PDF, JPEG ou PNG), conservé
+ * dans le stockage objet (préfixe garages/<id>/) ; consultable seulement par un administrateur connecté.
+ */
+export const garageDocuments = pgTable(
+  "garage_documents",
+  {
+    id: uuid("id").primaryKey(),
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    storageKey: varchar("storage_key", { length: 160 }).notNull().unique(),
+    contentType: varchar("content_type", { length: 64 }).notNull(),
+    byteSize: integer("byte_size").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("garage_documents_garage_idx").on(table.garageId)],
 );

@@ -127,7 +127,9 @@
       "label": "Administração",
       "catalog": "Catálogo",
       "misses": "Pesquisas sem resultados",
-      "logout": "Terminar sessão"
+      "logout": "Terminar sessão",
+      "garages": "Oficinas a verificar",
+      "indicators": "Indicadores"
     },
     "signedInAs": "Sessão iniciada: {email}",
     "login": {
@@ -599,6 +601,21 @@
         "subject": "Marcação de {datetime} cancelada",
         "email": "Olá,\n\nO cliente cancelou a marcação de {datetime} para o veículo {vehicle}.\nMotivo indicado: {reason}.\n\nO horário ficou novamente livre.",
         "sms": "O cliente cancelou a marcação de {datetime} ({vehicle}). Motivo: {reason}."
+      },
+      "proof_requested": {
+        "subject": "Comprovativo pedido para {garage}",
+        "email": "Olá,\n\nPara concluir a verificação da sua oficina {garage}, precisamos de um documento que comprove a sua atividade (extrato Kbis recente, aviso de situação SIRENE ou certificado de seguro profissional).\n\nEnvie-o a partir do seu espaço: {link}",
+        "sms": "Comprovativo pedido para {garage}. Envie-o aqui: {link}"
+      },
+      "validated": {
+        "subject": "A sua oficina {garage} foi aprovada",
+        "email": "Olá,\n\nA sua oficina {garage} foi aprovada: pode agora receber pedidos de orçamento, assim que o perfil estiver completo.\n\nO seu espaço: {link}",
+        "sms": "Oficina {garage} aprovada. O seu espaço: {link}"
+      },
+      "rejected": {
+        "subject": "Registo de {garage} recusado",
+        "email": "Olá,\n\nNão podemos aprovar o registo da sua oficina {garage}.\nMotivo: {reason}.\n\nSe achar que se trata de um erro, responda a este e-mail.\n\nO seu espaço: {link}",
+        "sms": "Registo de {garage} recusado ({reason}). Detalhes: {link}"
       }
     },
     "customer": {
@@ -915,5 +932,131 @@
     "cancelledByGarage": "Cancelou esta marcação ({reason}).",
     "cancelledByCustomer": "O cliente cancelou esta marcação ({reason}).",
     "garageCancelHint": "O cliente será avisado e poderá escolher outra oficina. Os cancelamentos são contabilizados."
+  },
+  "AdminGarages": {
+    "title": "Oficinas a verificar",
+    "intro": "Oficinas cujas verificações automáticas (registo de empresas, código de atividade) não foram suficientes. Verifique as informações, peça um comprovativo se necessário e depois aprove ou recuse.",
+    "done": {
+      "validated": "Oficina aprovada; foi avisada por e-mail.",
+      "rejected": "Oficina recusada; foi avisada por e-mail com o motivo.",
+      "proof": "Comprovativo pedido; a oficina foi avisada por e-mail.",
+      "closed": "Esta oficina já não aguarda verificação."
+    },
+    "count": "{count, plural, =0 {Nenhuma oficina a aguardar.} one {# oficina a aguardar.} other {# oficinas a aguardar.}}",
+    "caption": "Oficinas a aguardar verificação",
+    "name": "Oficina",
+    "siret": "SIRET",
+    "reasons": "Motivos da verificação",
+    "proof": "Comprovativo",
+    "createdAt": "Registada em",
+    "proofReceived": "{count, plural, one {# documento recebido} other {# documentos recebidos}}",
+    "proofRequested": "Pedido, não recebido",
+    "proofNone": "Nenhum comprovativo pedido",
+    "back": "Voltar à lista",
+    "status": "Estado",
+    "statuses": {
+      "validated": "Aprovada",
+      "pending_review": "A aguardar verificação",
+      "rejected": "Recusada",
+      "suspended": "Suspensa"
+    },
+    "activityCodes": "Códigos de atividade (NAF)",
+    "none": "Nenhum",
+    "address": "Morada",
+    "source": "Origem das informações",
+    "fromRegistry": "Registo de empresas",
+    "declared": "Declaradas pela oficina",
+    "email": "E-mail",
+    "proofRequestedOn": "Comprovativo pedido em {date}",
+    "proofLink": "Documento {number}, recebido em {date}",
+    "decisionTitle": "Decisão",
+    "validate": "Aprovar a oficina",
+    "requestProof": "Pedir um comprovativo",
+    "requestProofAgain": "Pedir um novo comprovativo",
+    "rejectLegend": "Motivo da recusa (comunicado à oficina)",
+    "rejectionReasons": {
+      "company_inactive": "empresa encerrada ou inativa",
+      "activity_not_eligible": "atividade sem relação com a reparação automóvel",
+      "identity_not_proven": "identidade da empresa não comprovada",
+      "proof_not_received": "comprovativo não recebido",
+      "other": "outro motivo, indicado pela equipa"
+    },
+    "reasonRequired": "Escolha um motivo de recusa.",
+    "reject": "Recusar a oficina"
+  },
+  "GarageProof": {
+    "title": "Comprovativo pedido",
+    "intro": "Para concluir a verificação da sua oficina, envie um documento que comprove a sua atividade: extrato Kbis recente, aviso de situação no registo SIRENE ou certificado de seguro profissional.",
+    "received": "{count, plural, one {# documento recebido, em análise.} other {# documentos recebidos, em análise.}}",
+    "results": {
+      "sent": "Documento recebido. Avisamos por e-mail assim que houver uma decisão.",
+      "required": "Escolha um ficheiro.",
+      "tooLarge": "Ficheiro demasiado grande: {max} MB no máximo.",
+      "unsupported": "Formato não aceite: envie um PDF, JPEG ou PNG.",
+      "closed": "Não é esperado nenhum comprovativo para a sua oficina."
+    },
+    "label": "Documento (PDF, JPEG ou PNG)",
+    "hint": "{max} MB no máximo.",
+    "submit": "Enviar o documento"
+  },
+  "AdminIndicators": {
+    "title": "Indicadores",
+    "intro": "Indicadores do lançamento (caderno de encargos, §10), calculados num período móvel. Nenhum dado pessoal é apresentado.",
+    "periodLabel": "Período",
+    "period": "Últimos {days} dias",
+    "none": "—",
+    "decisionTitle": "Limiares de decisão",
+    "decisions": {
+      "stop": "Abaixo do limiar de paragem",
+      "go": "Luz verde atingida",
+      "between": "Entre o limiar de paragem e a luz verde"
+    },
+    "stopRule": "Paragem: menos de {garages} oficinas ativas ou menos de {requests} pedidos.",
+    "goRule": "Luz verde: pelo menos {garages} oficinas ativas e pelo menos {percent} % dos pedidos com orçamento em menos de {hours} h.",
+    "decisionHint": "Os limiares leem-se alguns meses após o lançamento: escolha o período mais longo.",
+    "mainTitle": "Atividade em {days} dias",
+    "activeGarages": "Oficinas ativas (resposta em {days} dias)",
+    "requests": "Pedidos enviados",
+    "requestsValue": "{total} ({perWeek} por semana)",
+    "channels": "Canal",
+    "channelsValue": "plataforma: {platform}; página de uma oficina: {garagePage}",
+    "languages": "Idiomas",
+    "languageValue": "{language}: {count}",
+    "responseRate": "Taxa de resposta (pelo menos um orçamento)",
+    "medianDelay": "Prazo mediano até ao primeiro orçamento",
+    "hours": "{hours} h",
+    "quickAnswer": "Pedidos com orçamento em menos de {hours} h",
+    "appointmentRate": "Taxa de marcação",
+    "costsTitle": "Custos de IA e SMS",
+    "aiCost": "Custo de IA (análises e traduções)",
+    "aiPerRequest": "Custo de IA por pedido",
+    "smsCount": "SMS enviados",
+    "smsCost": "Custo dos SMS (estimado)",
+    "smsPerRequest": "Custo dos SMS por pedido",
+    "costsHint": "Cada moeda é apresentada à parte, sem conversão. O custo de um SMS vem dos parâmetros.",
+    "cancellationsTitle": "Cancelamentos de marcações",
+    "noCancellations": "Nenhum cancelamento no período.",
+    "byGarage": "Por oficina",
+    "byReason": "Por motivo",
+    "garage": "Oficina",
+    "count": "Número",
+    "reason": "Motivo",
+    "party": "Cancelado por",
+    "parties": {
+      "customer": "Cliente",
+      "garage": "Oficina"
+    },
+    "cancelReasons": {
+      "unavailable": "Já não disponível",
+      "found_elsewhere": "Encontrou outra solução",
+      "no_longer_needed": "Reparação já não necessária",
+      "parts_issue": "Problema de peças",
+      "other": "Outro"
+    },
+    "missesTitle": "Pesquisas sem resultado",
+    "missesTotal": "{count, plural, =0 {Nenhuma pesquisa sem resultado.} one {# pesquisa sem resultado.} other {# pesquisas sem resultado.}}",
+    "missesTop": "As mais frequentes",
+    "query": "Pesquisa",
+    "missesLink": "Tratar as pesquisas sem resultado"
   }
 }

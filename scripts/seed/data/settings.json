@@ -95,6 +95,63 @@
     "value": true
   },
   {
+    "key": "garage.proof_max_bytes",
+    "countryCode": null,
+    "value": 4194304
+  },
+  {
+    "key": "kpi.active_garage_days",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "kpi.periods_days",
+    "countryCode": null,
+    "value": [
+      7,
+      30,
+      90
+    ]
+  },
+  {
+    "key": "kpi.quick_answer_hours",
+    "countryCode": null,
+    "value": 24
+  },
+  {
+    "key": "kpi.top_misses",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "kpi.stop_min_active_garages",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "kpi.stop_min_requests",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "kpi.go_min_active_garages",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "kpi.go_min_quick_answer_percent",
+    "countryCode": null,
+    "value": 30
+  },
+  {
+    "key": "notify.sms_unit_cost",
+    "countryCode": "FR",
+    "value": {
+      "amount": 0.06,
+      "currency": "EUR"
+    }
+  },
+  {
     "key": "appointment.reminder_hours_before",
     "countryCode": null,
     "value": 24
@@ -532,6 +589,15 @@
       "customer.request_expired": [
         "email",
         "whatsapp"
+      ],
+      "garage.proof_requested": [
+        "email"
+      ],
+      "garage.validated": [
+        "email"
+      ],
+      "garage.rejected": [
+        "email"
       ]
     }
   },

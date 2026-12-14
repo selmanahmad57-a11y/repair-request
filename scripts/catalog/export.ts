@@ -2,13 +2,15 @@
  * Réécrit dans scripts/catalog/catalog.json les pièces et symptômes créés ou modifiés dans l'administration
  * (admin_edited_at), pour que Git reste la sauvegarde du catalogue. Les entrées gérées par le fichier ne changent pas.
  * Entrée inactive : retirée du fichier. Le résultat est validé comme à l'import avant d'être écrit.
- * Les entrées restent gérées par l'administration : un import ultérieur ne les modifie toujours pas.
+ * Par défaut, les entrées restent gérées par l'administration : un import ultérieur ne les modifie toujours pas.
+ * Avec --release, l'export « rend la main » au fichier : admin_edited_at est effacé pour les entrées exportées
+ * (sauf celles modifiées dans l'administration pendant l'export), et le prochain import les gère de nouveau.
  *
- * Usage : pnpm catalog:export   (puis relire le diff et commiter catalog.json)
+ * Usage : pnpm catalog:export [--release]   (puis relire le diff et commiter catalog.json)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { config as loadEnv } from "dotenv";
-import { isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 
 loadEnv({ path: [".env.local", ".env"], quiet: true });
 
@@ -21,12 +23,13 @@ const { readSeedData } = await import("@/scripts/seed/data");
 type AdminCatalogEntry = import("./lib/export").AdminCatalogEntry;
 type CatalogFile = import("./lib/export").CatalogFile;
 
+const release = process.argv.includes("--release");
 const db = getDb();
 const [systemRows, itemRows, adminItems, adminSymptoms] = await Promise.all([
   db.select({ id: repairSystems.id, key: repairSystems.key }).from(repairSystems),
   db.select({ id: repairItems.id, key: repairItems.key }).from(repairItems),
-  db.select({ id: repairItems.id }).from(repairItems).where(isNotNull(repairItems.adminEditedAt)),
-  db.select({ id: symptoms.id }).from(symptoms).where(isNotNull(symptoms.adminEditedAt)),
+  db.select({ id: repairItems.id, editedAt: repairItems.adminEditedAt }).from(repairItems).where(isNotNull(repairItems.adminEditedAt)),
+  db.select({ id: symptoms.id, editedAt: symptoms.adminEditedAt }).from(symptoms).where(isNotNull(symptoms.adminEditedAt)),
 ]);
 const systemKey = new Map(systemRows.map((row) => [row.id, row.key]));
 const itemKey = new Map(itemRows.map((row) => [row.id, row.key]));
@@ -69,5 +72,30 @@ if (changes === 0) {
       line("modifiées", report.updated) +
       line("retirées (inactives)", report.removed) +
       line("liens retirés (pièce inactive)", report.droppedLinks),
+  );
+}
+
+if (release && entries.length > 0) {
+  // Une entrée modifiée pendant l'export (date différente) reste gérée par l'administration.
+  const released = await Promise.all([
+    ...adminItems.map(({ id, editedAt }) =>
+      db
+        .update(repairItems)
+        .set({ adminEditedAt: null })
+        .where(and(eq(repairItems.id, id), eq(repairItems.adminEditedAt, editedAt!)))
+        .returning({ key: repairItems.key }),
+    ),
+    ...adminSymptoms.map(({ id, editedAt }) =>
+      db
+        .update(symptoms)
+        .set({ adminEditedAt: null })
+        .where(and(eq(symptoms.id, id), eq(symptoms.adminEditedAt, editedAt!)))
+        .returning({ key: symptoms.key }),
+    ),
+  ]);
+  const keys = released.flat().map((row) => row.key);
+  console.log(
+    `Main rendue au fichier pour ${keys.length} entrée(s) : ${keys.join(", ")}.\n` +
+      "Commitez catalog.json avant le prochain pnpm catalog:import : l'import gère de nouveau ces entrées.",
   );
 }

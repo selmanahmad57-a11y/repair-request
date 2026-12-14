@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { logoutGarageAction } from "@/app/[locale]/garage/actions";
+import { uploadProofAction } from "@/app/[locale]/garage/proof-actions";
+import { getConfig } from "@/lib/config";
+import { listProofs } from "@/lib/garages/proof";
 import { SharePanel } from "@/components/garage/SharePanel";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
@@ -11,8 +14,9 @@ import { getGarage } from "@/lib/garages/repository";
 import { publicGarageUrl, qrCodeDataUrl } from "@/lib/garages/share";
 
 /** F8 — espace garage : profil à compléter (ce qui manque), statut, profil, localisation de l'adresse, page publique (lien et QR code). */
-export default async function GarageDashboardPage({ params }: PageProps<"/[locale]/garage">) {
+export default async function GarageDashboardPage({ params, searchParams }: PageProps<"/[locale]/garage">) {
   const { locale } = await params;
+  const { proof: proofResult } = await searchParams;
   setRequestLocale(locale as Locale);
   const garageId = await requireGarage(locale);
   const [garage, profile] = await Promise.all([getGarage(garageId), getGarageProfile(garageId)]);
@@ -20,6 +24,14 @@ export default async function GarageDashboardPage({ params }: PageProps<"/[local
   // Profil incomplet : jamais proposé aux automobilistes, page publique masquée (lib/garages/completeness.ts).
   const missing = missingProfileParts({ ...profile, hoursCount: profile.hours.length });
   const t = await getTranslations("Garage");
+  const tp = await getTranslations("GarageProof");
+  const proofRequested = garage.status === "pending_review" && garage.proofRequestedAt !== null;
+  const [proofs, proofMaxBytes] = proofRequested
+    ? await Promise.all([listProofs(garageId), getConfig().getSetting("garage.proof_max_bytes")])
+    : [[], 0];
+  // hardcode-ok: octets par mégaoctet (affichage de la taille maximale)
+  const proofMaxMb = Math.round(proofMaxBytes / 1_048_576);
+  const proofMessage = ["sent", "required", "tooLarge", "unsupported", "closed"].includes(String(proofResult)) ? (proofResult as "sent" | "required" | "tooLarge" | "unsupported" | "closed") : null;
   const status = garage.status === "validated" ? "validated" : "pending_review";
   // Page publique visible pour un garage validé au profil complet.
   const publicUrl = garage.status === "validated" && missing.length === 0 ? publicGarageUrl(garage.slug) : null;
@@ -56,6 +68,30 @@ export default async function GarageDashboardPage({ params }: PageProps<"/[local
               ))}
             </ul>
           </>
+        )}
+        {proofRequested && (
+          <div className="notice" data-testid="proof-request">
+            <h3>{tp("title")}</h3>
+            <p>{tp("intro")}</p>
+            {proofs.length > 0 && <p data-testid="proof-count">{tp("received", { count: proofs.length })}</p>}
+            {proofMessage && (
+              <p className={proofMessage === "sent" ? undefined : "field__error"} role={proofMessage === "sent" ? "status" : "alert"} data-testid="proof-result">
+                {tp(`results.${proofMessage}`, { max: proofMaxMb })}
+              </p>
+            )}
+            <form action={uploadProofAction} className="form">
+              <div className="field">
+                <label htmlFor="proof">{tp("label")}</label>
+                <p id="proof-hint" className="field__hint">
+                  {tp("hint", { max: proofMaxMb })}
+                </p>
+                <input id="proof" name="proof" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="proof-hint" />
+              </div>
+              <button type="submit" className="button" data-testid="proof-submit">
+                {tp("submit")}
+              </button>
+            </form>
+          </div>
         )}
       </section>
       <p>

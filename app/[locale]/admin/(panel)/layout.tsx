@@ -26,6 +26,12 @@ export default async function AdminPanelLayout({
           <li>
             <Link href="/admin/misses">{t("nav.misses")}</Link>
           </li>
+          <li>
+            <Link href="/admin/garages">{t("nav.garages")}</Link>
+          </li>
+          <li>
+            <Link href="/admin/indicators">{t("nav.indicators")}</Link>
+          </li>
         </ul>
         <form action={logoutAction} className="admin-nav__account">
           <span>{t("signedInAs", { email: admin.email })}</span>

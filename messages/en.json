@@ -127,7 +127,9 @@
       "label": "Administration",
       "catalog": "Catalogue",
       "misses": "Searches with no results",
-      "logout": "Sign out"
+      "logout": "Sign out",
+      "garages": "Garages to review",
+      "indicators": "Indicators"
     },
     "signedInAs": "Signed in: {email}",
     "login": {
@@ -599,6 +601,21 @@
         "subject": "Appointment on {datetime} cancelled",
         "email": "Hello,\n\nThe customer cancelled the appointment on {datetime} for the vehicle {vehicle}.\nReason given: {reason}.\n\nThe time slot is free again.",
         "sms": "The customer cancelled the appointment on {datetime} ({vehicle}). Reason: {reason}."
+      },
+      "proof_requested": {
+        "subject": "Proof document requested for {garage}",
+        "email": "Hello,\n\nTo complete the review of your garage {garage}, we need a document proving your activity (recent Kbis extract, SIRENE registration notice or professional insurance certificate).\n\nSend it from your space: {link}",
+        "sms": "Proof document requested for {garage}. Send it here: {link}"
+      },
+      "validated": {
+        "subject": "Your garage {garage} is approved",
+        "email": "Hello,\n\nYour garage {garage} is approved: it can now receive quote requests as soon as its profile is complete.\n\nYour space: {link}",
+        "sms": "Garage {garage} approved. Your space: {link}"
+      },
+      "rejected": {
+        "subject": "Registration of {garage} rejected",
+        "email": "Hello,\n\nWe cannot approve the registration of your garage {garage}.\nReason: {reason}.\n\nIf you think this is a mistake, reply to this email.\n\nYour space: {link}",
+        "sms": "Registration of {garage} rejected ({reason}). Details: {link}"
       }
     },
     "customer": {
@@ -915,5 +932,131 @@
     "cancelledByGarage": "You cancelled this appointment ({reason}).",
     "cancelledByCustomer": "The customer cancelled this appointment ({reason}).",
     "garageCancelHint": "The customer will be notified and can choose another garage. Cancellations are counted."
+  },
+  "AdminGarages": {
+    "title": "Garages to review",
+    "intro": "Garages whose automatic checks (company register, activity code) were not enough. Check the details, request a proof document if needed, then approve or reject.",
+    "done": {
+      "validated": "Garage approved; it has been notified by email.",
+      "rejected": "Garage rejected; it has been notified by email with the reason.",
+      "proof": "Proof document requested; the garage has been notified by email.",
+      "closed": "This garage is no longer awaiting review."
+    },
+    "count": "{count, plural, =0 {No garage awaiting review.} one {# garage awaiting review.} other {# garages awaiting review.}}",
+    "caption": "Garages awaiting review",
+    "name": "Garage",
+    "siret": "SIRET",
+    "reasons": "Reasons for review",
+    "proof": "Proof document",
+    "createdAt": "Registered on",
+    "proofReceived": "{count, plural, one {# document received} other {# documents received}}",
+    "proofRequested": "Requested, not received",
+    "proofNone": "No proof document requested",
+    "back": "Back to the list",
+    "status": "Status",
+    "statuses": {
+      "validated": "Approved",
+      "pending_review": "Awaiting review",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "activityCodes": "Activity codes (NAF)",
+    "none": "None",
+    "address": "Address",
+    "source": "Source of the details",
+    "fromRegistry": "Company register",
+    "declared": "Declared by the garage",
+    "email": "Email",
+    "proofRequestedOn": "Proof document requested on {date}",
+    "proofLink": "Document {number}, received on {date}",
+    "decisionTitle": "Decision",
+    "validate": "Approve the garage",
+    "requestProof": "Request a proof document",
+    "requestProofAgain": "Request a new proof document",
+    "rejectLegend": "Reason for rejection (sent to the garage)",
+    "rejectionReasons": {
+      "company_inactive": "company closed or inactive",
+      "activity_not_eligible": "activity unrelated to car repair",
+      "identity_not_proven": "company identity not proven",
+      "proof_not_received": "proof document not received",
+      "other": "other reason, given by the team"
+    },
+    "reasonRequired": "Choose a reason for rejection.",
+    "reject": "Reject the garage"
+  },
+  "GarageProof": {
+    "title": "Proof document requested",
+    "intro": "To complete the review of your garage, send a document proving your activity: a recent Kbis extract, a SIRENE registration notice or a professional insurance certificate.",
+    "received": "{count, plural, one {# document received, under review.} other {# documents received, under review.}}",
+    "results": {
+      "sent": "Document received. We will email you as soon as a decision is made.",
+      "required": "Choose a file.",
+      "tooLarge": "File too large: {max} MB at most.",
+      "unsupported": "Format not accepted: send a PDF, JPEG or PNG.",
+      "closed": "No proof document is expected for your garage."
+    },
+    "label": "Document (PDF, JPEG or PNG)",
+    "hint": "{max} MB at most.",
+    "submit": "Send the document"
+  },
+  "AdminIndicators": {
+    "title": "Indicators",
+    "intro": "Launch indicators (specification, §10), computed over a rolling period. No personal data is shown.",
+    "periodLabel": "Period",
+    "period": "Last {days} days",
+    "none": "—",
+    "decisionTitle": "Decision thresholds",
+    "decisions": {
+      "stop": "Below the stop threshold",
+      "go": "Go threshold reached",
+      "between": "Between the stop and go thresholds"
+    },
+    "stopRule": "Stop: fewer than {garages} active garages or fewer than {requests} requests.",
+    "goRule": "Go: at least {garages} active garages and at least {percent}% of requests with a quote within {hours} h.",
+    "decisionHint": "The thresholds apply a few months after launch: choose the longest period.",
+    "mainTitle": "Activity over {days} days",
+    "activeGarages": "Active garages (answered within {days} days)",
+    "requests": "Requests sent",
+    "requestsValue": "{total} ({perWeek} per week)",
+    "channels": "Channel",
+    "channelsValue": "platform: {platform}; garage page: {garagePage}",
+    "languages": "Languages",
+    "languageValue": "{language}: {count}",
+    "responseRate": "Response rate (at least one quote)",
+    "medianDelay": "Median time to first quote",
+    "hours": "{hours} h",
+    "quickAnswer": "Requests with a quote within {hours} h",
+    "appointmentRate": "Appointment rate",
+    "costsTitle": "AI and SMS costs",
+    "aiCost": "AI cost (analyses and translations)",
+    "aiPerRequest": "AI cost per request",
+    "smsCount": "SMS sent",
+    "smsCost": "SMS cost (estimated)",
+    "smsPerRequest": "SMS cost per request",
+    "costsHint": "Each currency is shown separately, without conversion. The cost of one SMS comes from the settings.",
+    "cancellationsTitle": "Appointment cancellations",
+    "noCancellations": "No cancellation in this period.",
+    "byGarage": "By garage",
+    "byReason": "By reason",
+    "garage": "Garage",
+    "count": "Count",
+    "reason": "Reason",
+    "party": "Cancelled by",
+    "parties": {
+      "customer": "Customer",
+      "garage": "Garage"
+    },
+    "cancelReasons": {
+      "unavailable": "No longer available",
+      "found_elsewhere": "Found another solution",
+      "no_longer_needed": "Repair no longer needed",
+      "parts_issue": "Parts problem",
+      "other": "Other"
+    },
+    "missesTitle": "Searches without results",
+    "missesTotal": "{count, plural, =0 {No search without results.} one {# search without results.} other {# searches without results.}}",
+    "missesTop": "Most frequent",
+    "query": "Search",
+    "missesLink": "Handle searches without results"
   }
 }

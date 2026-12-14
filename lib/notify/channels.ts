@@ -9,6 +9,9 @@ export type Channel = (typeof CHANNELS)[number];
 /** Événements de F7, par destinataire. */
 export const NOTIFICATION_TYPES = [
   "garage.login_link",
+  "garage.proof_requested",
+  "garage.validated",
+  "garage.rejected",
   "garage.new_request",
   "garage.appointment_confirmed",
   "garage.appointment_reminder",

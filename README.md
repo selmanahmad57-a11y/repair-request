@@ -100,14 +100,16 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 ## Administration (F9)
 
 - Créer un compte (aucune inscription en ligne) : `pnpm admin:create admin@exemple.fr`. Le mot de passe est demandé sans être affiché ; relancer la commande le réinitialise.
-- Pages : `/<langue>/admin` (catalogue), `/<langue>/admin/misses` (recherches sans résultat). Réglages : `admin.session_hours`, `admin.login_limit_per_ip`, `admin.login_limit_window_minutes`, `admin.password_min_length`, `admin.max_probable_items`, `admin.label_max_length`, `admin.misses_max_rows`.
+- Pages : `/<langue>/admin` (catalogue), `/<langue>/admin/misses` (recherches sans résultat), `/<langue>/admin/garages` (garages à vérifier), `/<langue>/admin/indicators` (indicateurs du §10). Réglages : `admin.session_hours`, `admin.login_limit_per_ip`, `admin.login_limit_window_minutes`, `admin.password_min_length`, `admin.max_probable_items`, `admin.label_max_length`, `admin.misses_max_rows`.
 - **Fichier ou base ?** Une entrée créée ou modifiée dans l'administration est marquée `admin_edited_at` : `pnpm catalog:import` la laisse telle quelle (et l'indique), même si sa clé figure dans `catalog.json`. Les autres entrées restent gérées par le fichier.
 - **Sauvegarde dans Git : `pnpm catalog:export`.** Réécrit dans `catalog.json` les entrées gérées dans l'administration (base désignée par `DATABASE_URL`) :
   - entrée modifiée : remplacée à sa place ; nouvelle : ajoutée à la fin de sa liste ; désactivée : retirée du fichier (et des pièces probables des symptômes qui la citaient) ;
   - les entrées gérées par le fichier ne changent pas ; le numéro de `version` augmente s'il y a un changement ;
   - le fichier est validé comme à l'import avant d'être écrit, puis il reste à relire le diff et à le commiter ;
-  - les entrées exportées restent gérées par l'administration (l'import ne les modifie toujours pas) ;
+  - les entrées exportées restent gérées par l'administration (l'import ne les modifie toujours pas), sauf avec **`pnpm catalog:export --release`** : `admin_edited_at` est alors effacé pour les entrées exportées (sauf celle modifiée pendant l'export), et le fichier les gère de nouveau ; commiter `catalog.json` avant le prochain import ;
   - à faire après une série de modifications dans l'administration, au moins avant chaque fusion sur `main`.
+- **Garages à vérifier (S17)** : file des garages `pending_review` (contrôles automatiques de F8 non concluants). L'administrateur peut demander un justificatif (Kbis ou avis de situation INSEE), que le garage envoie depuis son tableau de bord (PDF, JPEG ou PNG, type lu dans le contenu, photos réencodées sans métadonnées, taille maximale `garage.proof_max_bytes`) et que seul un administrateur connecté peut ouvrir ; puis il valide ou refuse avec un motif. Le garage est prévenu par e-mail dans sa langue à chaque étape. Code : [lib/admin/garage-review.ts](lib/admin/garage-review.ts), [lib/garages/proof.ts](lib/garages/proof.ts).
+- **Indicateurs (S17)** : calculés à la demande sur une période glissante (`kpi.periods_days`), sans donnée personnelle ; seuils d'arrêt et de feu vert en paramètres `kpi.*` ; coût d'un SMS : `notify.sms_unit_cost` (par pays). Code : [lib/admin/kpi.ts](lib/admin/kpi.ts) (calculs purs testés), [lib/admin/indicators.ts](lib/admin/indicators.ts).
 - Code : [lib/admin](lib/admin) (mots de passe, sessions), [lib/catalog/admin-repository.ts](lib/catalog/admin-repository.ts), [app/[locale]/admin](app/[locale]/admin).
 
 ## Espace garage (F8)
