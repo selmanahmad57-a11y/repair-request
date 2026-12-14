@@ -85,6 +85,13 @@
       "when": 1797257406606,
       "tag": "0011_media",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797264715879,
+      "tag": "0012_garage_capabilities",
+      "breakpoints": true
     }
   ]
 }

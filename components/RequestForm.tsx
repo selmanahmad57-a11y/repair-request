@@ -3,24 +3,38 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { createRequestAction, type VehicleFormState } from "@/app/[locale]/vehicle/actions";
+import type { VehicleType } from "@/lib/garages/capabilities";
 
 interface Props {
   /** Sélection du véhicule à renvoyer telle quelle : l'action la revalide contre le référentiel. */
   selection: Record<string, string>;
   plateExample: string;
+  /** Paramètre vehicle.types ; le premier est présélectionné. */
+  vehicleTypes: readonly VehicleType[];
 }
 
-/** Fin de F1 : plaque facultative, puis création de la demande. Fonctionne aussi sans JavaScript. */
-export function RequestForm({ selection, plateExample }: Props) {
+/** Fin de F1 : type de véhicule, plaque facultative, puis création de la demande. Fonctionne aussi sans JavaScript. */
+export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
   const t = useTranslations("Vehicle");
+  const options = useTranslations("GarageOptions");
   const [state, action, pending] = useActionState<VehicleFormState, FormData>(createRequestAction, {});
+  const vehicleType = state.vehicleType ?? vehicleTypes[0];
   const plateError = state.error === "invalidPlate";
 
   return (
-    <form action={action} className="form">
+    <form action={action} className="form" key={state.vehicleType ?? ""}>
       {Object.entries(selection).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
+      <fieldset>
+        <legend>{t("vehicleType")}</legend>
+        {vehicleTypes.map((value) => (
+          <div key={value} className="choice-inline">
+            <input type="radio" id={`vehicleType-${value}`} name="vehicleType" value={value} defaultChecked={value === vehicleType} />
+            <label htmlFor={`vehicleType-${value}`}>{options(`vehicleTypes.${value}`)}</label>
+          </div>
+        ))}
+      </fieldset>
       <div className="field">
         <label htmlFor="plate">{t("plateLabel")}</label>
         <p id="plate-hint" className="field__hint">

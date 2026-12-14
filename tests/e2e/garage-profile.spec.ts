@@ -108,6 +108,64 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await expect(page).toHaveURL(new RegExp(`/(fr|en|pt|ar)/garages/${garage.slug}$`));
   });
 
+  test("spécialiste : domaines, énergies et véhicules acceptés, marques, certifications « déclarées par le garage »", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    await page.goto("/fr/garage/profile");
+    // Profil jamais renseigné : toutes les énergies et tous les types de véhicules acceptés.
+    await expect(page.getByRole("radio", { name: "Généraliste" })).toBeChecked();
+    await expect(page.locator("#energies-electric")).toBeChecked();
+    await expect(page.locator("#vehicleTypes-motorhome")).toBeChecked();
+
+    // Erreurs : spécialiste sans domaine, aucune énergie, aucun type de véhicule ; la saisie est conservée.
+    await page.getByRole("radio", { name: "Spécialiste" }).check();
+    for (const box of await page.locator("input[name=energies], input[name=vehicleTypes]").all()) await box.uncheck();
+    await page.locator("#certifications-electrical_qualification").check();
+    await page.locator("form button[type=submit]").click();
+    await expect(page.locator("#specialties-error")).toBeVisible();
+    await expect(page.locator("#energies-error")).toBeVisible();
+    await expect(page.locator("#vehicleTypes-error")).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Spécialiste" })).toBeChecked();
+    await expect(page.locator("#certifications-electrical_qualification")).toBeChecked();
+
+    await page.locator("#specialties-injection").check();
+    await page.locator("#specialties-turbo").check();
+    for (const energy of ["petrol", "diesel"]) await page.locator(`#energies-${energy}`).check();
+    for (const type of ["car", "van"]) await page.locator(`#vehicleTypes-${type}`).check();
+    await page.locator("details.checklist", { hasText: "Marques" }).locator("summary").click();
+    await page.getByRole("checkbox", { name: "Renault", exact: true }).check();
+    await page.locator("form button[type=submit]").click();
+    await expect(page.getByTestId("profile-saved")).toBeVisible();
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+    const [row] = await sql().query(
+      `select g.slug, g.kind::text as kind, g.specialties, g.accepted_energies::text[] as energies, g.accepted_vehicle_types,
+              g.certifications, (select count(*)::int from garage_brands b where b.garage_id = g.id) as brands
+         from garages g where g.registry_id = $1`,
+      [siret],
+    );
+    expect(row).toMatchObject({
+      kind: "specialist",
+      specialties: ["injection", "turbo"],
+      energies: ["petrol", "diesel"],
+      accepted_vehicle_types: ["car", "van"],
+      certifications: ["electrical_qualification"],
+      brands: 1,
+    });
+
+    // Page publique : la certification est affichée comme déclarée par le garage, dans chaque langue.
+    await page.goto(`/fr/garages/${row!.slug}`);
+    await expect(page.getByTestId("garage-kind")).toHaveText("Spécialiste : Injection et Turbo");
+    await expect(page.getByTestId("garage-energies")).toHaveText("Essence et Diesel");
+    await expect(page.getByTestId("garage-vehicle-types")).toHaveText("Voiture et Utilitaire");
+    await expect(page.getByTestId("garage-brands")).toHaveText("Renault");
+    await expect(page.getByTestId("garage-certifications")).toContainText("(déclarée par le garage)");
+    await page.goto(`/en/garages/${row!.slug}`);
+    await expect(page.getByTestId("garage-certifications")).toContainText("(declared by the garage)");
+    await page.goto(`/ar/garages/${row!.slug}`);
+    await expect(page.getByTestId("garage-certifications")).toContainText("مصرّح بها من الورشة");
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+
   test("« Demander un devis » : parcours avec le garage choisi, enregistré dans la demande", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
     const { id, slug } = await garageBySiret(siret);

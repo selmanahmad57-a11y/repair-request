@@ -260,6 +260,110 @@
     "value": 50
   },
   {
+    "key": "vehicle.types",
+    "countryCode": null,
+    "value": [
+      "car",
+      "van",
+      "four_by_four",
+      "motorhome"
+    ]
+  },
+  {
+    "key": "garage.specialties",
+    "countryCode": null,
+    "value": {
+      "bodywork": [
+        "item:bodywork_repair",
+        "item:paint",
+        "item:dent_repair",
+        "item:bumper",
+        "item:scratch_repair",
+        "item:rust_treatment",
+        "item:mirror_glass",
+        "item:headlight_renovation",
+        "symptom:scratch_or_dent",
+        "symptom:bumper_damaged",
+        "symptom:rust_spots"
+      ],
+      "glazing": [
+        "item:windscreen",
+        "item:windscreen_chip",
+        "item:windscreen_calibration",
+        "item:side_window",
+        "item:rear_window",
+        "symptom:windscreen_crack",
+        "symptom:windscreen_impact",
+        "symptom:broken_window"
+      ],
+      "injection": [
+        "item:injectors",
+        "item:injector_seals",
+        "item:injector_cleaning",
+        "item:high_pressure_pump",
+        "item:fuel_pump",
+        "symptom:injector_fault",
+        "symptom:fuel_pressure_fault"
+      ],
+      "turbo": [
+        "item:turbo",
+        "item:turbo_actuator",
+        "item:turbo_hose",
+        "item:intercooler",
+        "symptom:turbo_whistle",
+        "symptom:turbo_no_boost"
+      ],
+      "automatic_gearbox": [
+        "item:automatic_gearbox",
+        "item:automatic_gearbox_oil",
+        "item:automatic_gearbox_mechatronics",
+        "item:torque_converter",
+        "item:dual_clutch",
+        "symptom:automatic_gearbox_jerks",
+        "symptom:automatic_gearbox_slipping"
+      ],
+      "air_conditioning": [
+        "system:air_conditioning"
+      ],
+      "electrical": [
+        "system:electrical"
+      ],
+      "ev_hybrid": [
+        "system:ev_hybrid"
+      ],
+      "tyres": [
+        "item:tyres",
+        "item:tyre_puncture",
+        "item:tyre_pressure_sensor",
+        "item:seasonal_tyres",
+        "item:tyre_storage",
+        "item:rim_repair",
+        "item:wheel_alignment",
+        "symptom:flat_tyre",
+        "symptom:tyre_bulge",
+        "symptom:uneven_tyre_wear",
+        "symptom:tpms_light"
+      ],
+      "exhaust": [
+        "system:exhaust"
+      ],
+      "lpg": [
+        "item:lpg_system",
+        "item:lpg_injectors",
+        "item:lpg_vaporizer",
+        "symptom:lpg_not_switching"
+      ]
+    }
+  },
+  {
+    "key": "garage.certifications",
+    "countryCode": null,
+    "value": [
+      "electrical_qualification",
+      "refrigerant_handling"
+    ]
+  },
+  {
     "key": "garage.spoken_languages",
     "countryCode": null,
     "value": [

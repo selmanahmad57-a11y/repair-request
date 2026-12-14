@@ -37,7 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/garages/
 }
 
 /**
- * F8 — page publique gratuite du garage : adresse, horaires, prestations, langues parlées, zone d'intervention,
+ * F8 — page publique gratuite du garage : adresse, horaires, prestations, type et spécialités, énergies et véhicules
+ * acceptés, marques, certifications (« déclarées par le garage »), langues parlées, zone d'intervention,
  * « Demander un devis » (parcours avec ce garage choisi), lien et QR code à partager. Libellés dans la langue du visiteur.
  */
 export default async function GaragePublicPage({ params }: PageProps<"/[locale]/garages/[slug]">) {
@@ -47,6 +48,8 @@ export default async function GaragePublicPage({ params }: PageProps<"/[locale]/
   if (!garage) notFound();
 
   const t = await getTranslations("GaragePage");
+  const options = await getTranslations("GarageOptions");
+  const vehicle = await getTranslations("Vehicle");
   const format = await getFormatter();
   const [catalog, radiusDefault] = await Promise.all([loadCatalog(locale), getConfig().getSetting("garage.radius_default_km")]);
   const { profile } = garage;
@@ -148,6 +151,49 @@ export default async function GaragePublicPage({ params }: PageProps<"/[locale]/
               </ul>
             </div>
           ))}
+        </section>
+      )}
+
+      <section aria-labelledby="kind-title">
+        <h2 id="kind-title">{t("kindTitle")}</h2>
+        <p data-testid="garage-kind">
+          {profile.kind === "specialist" && profile.specialties.length > 0
+            ? t("specialistOf", { specialties: format.list(profile.specialties.map((key) => options(`specialties.${key}`))) })
+            : options("kinds.general")}
+        </p>
+      </section>
+
+      {profile.acceptedEnergies && (
+        <section aria-labelledby="energies-title">
+          <h2 id="energies-title">{t("energiesTitle")}</h2>
+          <p data-testid="garage-energies">{format.list(profile.acceptedEnergies.map((energy) => vehicle(`energies.${energy}`)))}</p>
+        </section>
+      )}
+
+      {profile.acceptedVehicleTypes && (
+        <section aria-labelledby="vehicle-types-title">
+          <h2 id="vehicle-types-title">{t("vehicleTypesTitle")}</h2>
+          <p data-testid="garage-vehicle-types">
+            {format.list(profile.acceptedVehicleTypes.map((type) => options(`vehicleTypes.${type}`)))}
+          </p>
+        </section>
+      )}
+
+      {profile.brands.length > 0 && (
+        <section aria-labelledby="brands-title">
+          <h2 id="brands-title">{t("brandsTitle")}</h2>
+          <p data-testid="garage-brands">{format.list(profile.brands.map((brand) => brand.name))}</p>
+        </section>
+      )}
+
+      {profile.certifications.length > 0 && (
+        <section aria-labelledby="certifications-title">
+          <h2 id="certifications-title">{t("certificationsTitle")}</h2>
+          <ul data-testid="garage-certifications">
+            {profile.certifications.map((certification) => (
+              <li key={certification}>{t("declared", { certification: options(`certifications.${certification}`) })}</li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -46,7 +46,7 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 
 | Semaine | Dates | Objectifs | Livrable vérifiable |
 |---|---|---|---|
-| **S14** | 5 avril | **F4** Parcours complet automobiliste : véhicule → panne → ville ou géolocalisation → choix de 1 à 3 garages → contact → lien de suivi. Statuts et expiration. | Une demande complète envoyée à un garage test |
+| **S14** | 5 avril | **F4** Parcours complet automobiliste : véhicule → panne → ville ou géolocalisation → choix de 1 à 3 garages → contact → lien de suivi. Statuts et expiration. Brancher le moteur de sélection déjà livré (`lib/garages/candidates.ts` : compatibilité énergie et type de véhicule, spécialistes, couverture « couvre 1 sur 2 », tri) et afficher la couverture dans la liste et dans la réponse (F5). | Une demande complète envoyée à un garage test |
 | **S15** | 12 avril | **F5** Réponse garage : prix ferme, pièces (disponibles, à commander, délai), 1 à 3 créneaux, refus avec motif. Règle anti-annulation. | Le garage répond, l'automobiliste voit la réponse traduite |
 | **S16** | 19 avril | **F6** Confirmation du rendez-vous, annulations, rappel la veille. **F7** Notifications e-mail et SMS dans la langue de chacun. | Parcours de bout en bout avec notifications |
 | **S17** | 26 avril | **F9** Administration : validation des garages, recherches sans résultat, tableau des indicateurs. Option `pnpm catalog:export --release` : rendre la main au fichier pour les entrées exportées (sans urgence). Vérification manuelle des garages : demande et consultation d'un justificatif (Kbis ou avis de situation INSEE). | Tableau de bord avec les indicateurs du §10 |

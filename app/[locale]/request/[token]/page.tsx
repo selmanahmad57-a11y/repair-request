@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
+import { VEHICLE_TYPES, type VehicleType } from "@/lib/garages/capabilities";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
 
@@ -27,6 +28,12 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
 
   const t = await getTranslations("Request");
   const tv = await getTranslations("Vehicle");
+  const options = await getTranslations("GarageOptions");
+
+  // Paramètre vehicle.types : une valeur retirée de la liste depuis n'est plus affichée.
+  const vehicleTypeLabel = (VEHICLE_TYPES as readonly (string | null)[]).includes(request.vehicleType)
+    ? options(`vehicleTypes.${request.vehicleType as VehicleType}`)
+    : null;
 
   return (
     <>
@@ -36,7 +43,7 @@ export default async function RequestPage({ params }: PageProps<"/[locale]/reque
       <section className="summary" aria-labelledby="request-vehicle-title">
         <h2 id="request-vehicle-title">{t("vehicleTitle")}</h2>
         <ol className="summary__vehicle">
-          {[request.makeName, request.modelName, request.generationName, tv(`energies.${request.energy}`), request.variantLabel]
+          {[request.makeName, request.modelName, request.generationName, tv(`energies.${request.energy}`), vehicleTypeLabel, request.variantLabel]
             .filter((part): part is string => Boolean(part))
             .map((part) => (
               <li key={part}>{part}</li>

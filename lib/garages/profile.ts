@@ -2,6 +2,9 @@
  * F8 — profil du garage : lecture et contrôle du formulaire (fonctions pures, testées).
  * Horaires : jours ISO (1 = lundi … 7 = dimanche), jusqu'à deux plages par jour (matin et après-midi : pause de midi).
  */
+import type { Energy } from "@/lib/vehicles/selection";
+import { GARAGE_KINDS, type Certification, type GarageKind, type Specialty, type VehicleType } from "./capabilities";
+
 // hardcode-ok: jours de la semaine ISO 8601 (1 = lundi … 7 = dimanche)
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 // hardcode-ok: deux plages par jour (matin, après-midi) pour la pause de midi
@@ -22,12 +25,25 @@ export interface ProfileInput {
   serviceIds: number[];
   languages: string[];
   radiusKm: number;
+  /** Généraliste, ou spécialiste de ses domaines (F4 : ne reçoit que les demandes qui en relèvent). */
+  kind: GarageKind;
+  /** Vide pour un généraliste. */
+  specialties: Specialty[];
+  acceptedEnergies: Energy[];
+  acceptedVehicleTypes: VehicleType[];
+  /** Marques de spécialité (facultatif) : tri des garages proposés, sans exclusion. */
+  brandMakeIds: number[];
+  /** Déclarées par le garage, non vérifiées. */
+  certifications: Certification[];
 }
 
 export type HoursError = "invalid" | "incomplete" | "order" | "overlap";
 export interface ProfileErrors {
   hours?: Partial<Record<Weekday, HoursError>>;
   radius?: "invalid" | "range";
+  specialties?: "required";
+  energies?: "required";
+  vehicleTypes?: "required";
 }
 
 export interface ProfileOptions {
@@ -35,6 +51,14 @@ export interface ProfileOptions {
   spokenLanguages: readonly string[];
   radiusMin: number;
   radiusMax: number;
+  /** Clés du paramètre garage.specialties. */
+  specialties: readonly Specialty[];
+  energies: readonly Energy[];
+  /** Paramètre vehicle.types. */
+  vehicleTypes: readonly VehicleType[];
+  makeIds: ReadonlySet<number>;
+  /** Paramètre garage.certifications. */
+  certifications: readonly Certification[];
 }
 
 /** Lecture minimale d'un FormData (permet de tester sans DOM). */
@@ -85,6 +109,23 @@ function parseDay(fields: FormFields, weekday: Weekday): { intervals: OpeningInt
   };
 }
 
+/** Valeurs cochées qui figurent dans la liste proposée, dans l'ordre de cette liste. */
+function among<T extends string>(fields: FormFields, name: string, allowed: readonly T[]): T[] {
+  const checked = new Set(fields.getAll(name));
+  return allowed.filter((value) => checked.has(value));
+}
+
+function ids(fields: FormFields, name: string, allowed: ReadonlySet<number>): number[] {
+  return [
+    ...new Set(
+      fields
+        .getAll(name)
+        .map((value) => (typeof value === "string" && /^\d+$/.test(value) ? Number(value) : Number.NaN))
+        .filter((id) => allowed.has(id)),
+    ),
+  ];
+}
+
 export function parseProfileForm(
   fields: FormFields,
   options: ProfileOptions,
@@ -103,21 +144,25 @@ export function parseProfileForm(
   else if (radiusKm < options.radiusMin || radiusKm > options.radiusMax) errors.radius = "range";
 
   // Valeurs inconnues (formulaire modifié) : ignorées.
-  const serviceIds = [
-    ...new Set(
-      fields
-        .getAll("services")
-        .map((value) => (typeof value === "string" && /^\d+$/.test(value) ? Number(value) : Number.NaN))
-        .filter((id) => options.itemIds.has(id)),
-    ),
-  ];
-  const allowedLanguages = new Set(options.spokenLanguages);
-  const languages = [
-    ...new Set(fields.getAll("languages").filter((value): value is string => typeof value === "string" && allowedLanguages.has(value))),
-  ];
+  const serviceIds = ids(fields, "services", options.itemIds);
+  const languages = among(fields, "languages", options.spokenLanguages);
 
-  if (errors.hours || errors.radius) return { ok: false, errors };
-  return { ok: true, value: { hours, serviceIds, languages, radiusKm } };
+  const rawKind = text(fields, "kind");
+  const kind: GarageKind = (GARAGE_KINDS as readonly string[]).includes(rawKind) ? (rawKind as GarageKind) : "general";
+  const specialties = kind === "specialist" ? among(fields, "specialties", options.specialties) : [];
+  if (kind === "specialist" && specialties.length === 0) errors.specialties = "required";
+  const acceptedEnergies = among(fields, "energies", options.energies);
+  if (acceptedEnergies.length === 0) errors.energies = "required";
+  const acceptedVehicleTypes = among(fields, "vehicleTypes", options.vehicleTypes);
+  if (acceptedVehicleTypes.length === 0) errors.vehicleTypes = "required";
+  const brandMakeIds = ids(fields, "brands", options.makeIds);
+  const certifications = among(fields, "certifications", options.certifications);
+
+  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    value: { hours, serviceIds, languages, radiusKm, kind, specialties, acceptedEnergies, acceptedVehicleTypes, brandMakeIds, certifications },
+  };
 }
 
 /** Plages d'un jour, dans l'ordre. */

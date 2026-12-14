@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
+import type { VehicleType } from "@/lib/garages/capabilities";
 import { getConfig } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
@@ -19,6 +20,7 @@ export interface VehicleFormState {
   retryMinutes?: number;
   /** Saisie renvoyée pour la réafficher après une erreur (jamais loggée). */
   plate?: string;
+  vehicleType?: VehicleType;
 }
 
 /**
@@ -32,12 +34,17 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
   if (!vehicle) return { error: "invalidVehicle" };
 
   const config = getConfig();
-  const country = await config.getCountry(await config.getSetting("platform.default_country"));
+  const [country, vehicleTypes] = await Promise.all([
+    config.getSetting("platform.default_country").then((code) => config.getCountry(code)),
+    config.getSetting("vehicle.types"),
+  ]);
+  // Type proposé par le paramètre vehicle.types ; sinon (formulaire modifié) le premier, présélectionné.
+  const vehicleType = vehicleTypes.find((type) => type === fields.vehicleType) ?? vehicleTypes[0]!;
   const rawPlate = fields.plate ?? "";
   let plateEncrypted: string | null = null;
   if (rawPlate.trim() !== "") {
     const check = checkPlate(rawPlate, country.platePattern);
-    if (!check.ok) return { error: "invalidPlate", plate: rawPlate };
+    if (!check.ok) return { error: "invalidPlate", plate: rawPlate, vehicleType };
     plateEncrypted = sealPlate(check.plate);
   }
 
@@ -49,7 +56,7 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
     { action: "request.create", limit, windowMinutes },
     clientIp(await headers(), getServerEnv().CLIENT_IP_HEADER),
   );
-  if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes, plate: rawPlate };
+  if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes, plate: rawPlate, vehicleType };
 
   const locale = await getLocale();
   // Garage choisi depuis sa page publique (s'il est toujours validé) : enregistré avec la demande.
@@ -58,6 +65,7 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
     language: locale,
     countryCode: country.code,
     vehicle,
+    vehicleType,
     plateEncrypted,
     preferredGarageId: preferred?.id ?? null,
   });
