@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { garageRun, inbox } from "./garage-support";
-import { readyGarage, sendRequest } from "./journey-support";
+import { parisDay, readyGarage, sendRequest } from "./journey-support";
 import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 /**
@@ -18,14 +18,6 @@ test.afterAll(async () => {
 });
 
 const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
-
-/** Date locale à Paris dans n jours, au format du champ datetime-local. */
-function parisDay(days: number, time: string): string {
-  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(
-    new Date(Date.now() + days * 86_400_000), // hardcode-ok: millisecondes par jour
-  );
-  return `${day}T${time}`;
-}
 
 test.describe("Réponse du garage (F5)", () => {
   test("devis : erreurs, règle anti-annulation, envoi ; le client anglophone voit le devis traduit", async ({ page, browser }) => {

@@ -60,7 +60,7 @@ export async function candidatesFor(journey: Journey) {
 }
 
 /** Véhicule et pannes rédigés dans la langue du destinataire (notifications). */
-async function describeFor(language: string, request: Journey["request"], issues: (string | null)[]) {
+export async function describeFor(language: string, request: Journey["request"], issues: (string | null)[]) {
   const [catalog, tv, tj] = await Promise.all([
     loadCatalog(language),
     getTranslations({ locale: language as Locale, namespace: "Vehicle" }),
@@ -74,7 +74,7 @@ async function describeFor(language: string, request: Journey["request"], issues
 }
 
 /** Lien de suivi de l'automobiliste (jeton déchiffré), ou l'accueil pour une demande sans jeton chiffré. */
-function trackingLink(language: string, accessTokenEncrypted: string | null): string {
+export function trackingLink(language: string, accessTokenEncrypted: string | null): string {
   const base = getIntegrationEnv().APP_BASE_URL;
   return accessTokenEncrypted ? `${base}/${language}/request/${openAccessToken(accessTokenEncrypted)}` : `${base}/${language}`;
 }

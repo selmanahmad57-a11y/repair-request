@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig, devices } from "@playwright/test";
@@ -42,6 +43,8 @@ const e2eEnv = {
   NOTIFY_OUTBOX_DIR: process.env.NOTIFY_OUTBOX_DIR || join(tmpdir(), "repair-request-e2e-outbox"),
   AI_ADAPTER: "fake",
   STORAGE_ADAPTER: "memory",
+  // Secret des tâches planifiées (/api/jobs/*), propre à l'exécution : tiré une fois, hérité par les workers.
+  CRON_SECRET: (process.env.E2E_CRON_SECRET ||= randomBytes(32).toString("hex")),
 };
 Object.assign(process.env, e2eEnv);
 

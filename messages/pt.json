@@ -584,6 +584,21 @@
         "subject": "Novo pedido de orçamento: {vehicle}",
         "email": "Olá,\n\nRecebeu um novo pedido de orçamento.\n\nVeículo: {vehicle}\nTrabalhos pedidos: {repair}\n\nConsulte-o e responda aqui: {link}\n\nSem resposta, o pedido expira automaticamente.",
         "sms": "Novo pedido de orçamento ({vehicle}): {repair}. Responda aqui: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Marcação confirmada para {datetime}",
+        "email": "Olá,\n\nO cliente escolheu o seu orçamento: marcação confirmada para {datetime} para o veículo {vehicle}.\n\nDetalhes do pedido: {link}\n\nEm caso de impedimento, cancele a partir desta ligação para avisar o cliente.",
+        "sms": "Marcação confirmada para {datetime} ({vehicle}). Detalhes: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Lembrete: marcação em {datetime}",
+        "email": "Olá,\n\nLembrete: marcação em {datetime} para o veículo {vehicle}.\n\nDetalhes do pedido: {link}",
+        "sms": "Lembrete: marcação em {datetime} ({vehicle}). Detalhes: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Marcação de {datetime} cancelada",
+        "email": "Olá,\n\nO cliente cancelou a marcação de {datetime} para o veículo {vehicle}.\nMotivo indicado: {reason}.\n\nO horário ficou novamente livre.",
+        "sms": "O cliente cancelou a marcação de {datetime} ({vehicle}). Motivo: {reason}."
       }
     },
     "customer": {
@@ -601,6 +616,21 @@
         "subject": "Novo orçamento da oficina {garage}",
         "email": "Olá,\n\nA oficina {garage} respondeu ao seu pedido de orçamento: preço firme, disponibilidade das peças e horários propostos.\n\nConsulte a resposta aqui (ligação pessoal, não a partilhe): {link}",
         "sms": "A oficina {garage} respondeu ao seu pedido de orçamento. Preço e horários: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Marcação confirmada na oficina {garage}",
+        "email": "Olá,\n\nA sua marcação na oficina {garage} está confirmada para {datetime}.\nMorada: {address}\n\nDetalhes ou cancelamento (ligação pessoal, não a partilhe): {link}",
+        "sms": "Marcação confirmada na oficina {garage} em {datetime}, {address}. Detalhes ou cancelamento: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Lembrete: marcação na oficina {garage}",
+        "email": "Olá,\n\nLembrete: a sua marcação na oficina {garage} é em {datetime}.\nMorada: {address}\n\nDetalhes ou cancelamento (ligação pessoal, não a partilhe): {link}",
+        "sms": "Lembrete: marcação na oficina {garage} em {datetime}, {address}. Detalhes: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Marcação cancelada pela oficina {garage}",
+        "email": "Olá,\n\nA oficina {garage} cancelou a sua marcação de {datetime}.\nMotivo indicado: {reason}.\n\nO seu pedido continua aberto: pode escolher outro orçamento aqui (ligação pessoal): {link}",
+        "sms": "A oficina {garage} cancelou a sua marcação de {datetime} ({reason}). Escolha outro orçamento: {link}"
       }
     }
   },
@@ -846,7 +876,44 @@
     },
     "received": {
       "title": "{count, plural, one {Orçamento recebido} other {# orçamentos recebidos}}",
-      "intro": "Preços firmes propostos pelas oficinas. A escolha do orçamento e do horário chega em breve."
+      "intro": "Preços firmes propostos pelas oficinas."
     }
+  },
+  "Appointments": {
+    "title": "A sua marcação",
+    "garageTitle": "Marcação",
+    "confirmedNotice": "A sua marcação está confirmada. A oficina foi avisada; receberá um lembrete na véspera.",
+    "cancelledNotice": "A marcação foi cancelada. A outra parte foi avisada.",
+    "garage": "Oficina",
+    "date": "Data e hora",
+    "address": "Morada",
+    "cancelTitle": "Cancelar a marcação",
+    "cancelLegend": "Motivo do cancelamento",
+    "cancelSubmit": "Cancelar a marcação",
+    "cancelErrors": {
+      "reasonRequired": "Escolha um motivo.",
+      "closed": "Esta marcação já não pode ser cancelada."
+    },
+    "cancelReasons": {
+      "unavailable": "Já não estou disponível",
+      "found_elsewhere": "Encontrei outra solução",
+      "no_longer_needed": "A reparação já não é necessária",
+      "parts_issue": "Problema com as peças",
+      "other": "Outro motivo"
+    },
+    "historyTitle": "Marcações canceladas",
+    "historyItem": "{garage}, {date}: cancelada {party, select, customer {por si} garage {pela oficina} other {}} ({reason}).",
+    "chooseIntro": "Compare os orçamentos e escolha um horário: a marcação fica logo confirmada.",
+    "choiceErrors": {
+      "required": "Escolha um horário.",
+      "unavailable": "Este horário já não está disponível: escolha outro."
+    },
+    "withdrawn": "Esta oficina cancelou a marcação: o orçamento dela já não pode ser escolhido.",
+    "chooseLegend": "Horários propostos por {garage}",
+    "choose": "Escolher este horário",
+    "garageWhen": "Marcação em {date}.",
+    "cancelledByGarage": "Cancelou esta marcação ({reason}).",
+    "cancelledByCustomer": "O cliente cancelou esta marcação ({reason}).",
+    "garageCancelHint": "O cliente será avisado e poderá escolher outra oficina. Os cancelamentos são contabilizados."
   }
 }

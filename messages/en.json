@@ -584,6 +584,21 @@
         "subject": "New quote request: {vehicle}",
         "email": "Hello,\n\nA new quote request has been sent to you.\n\nVehicle: {vehicle}\nWork requested: {repair}\n\nView it and reply here: {link}\n\nWithout a reply, the request expires automatically.",
         "sms": "New quote request ({vehicle}): {repair}. Reply here: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Appointment confirmed on {datetime}",
+        "email": "Hello,\n\nThe customer chose your quote: appointment confirmed on {datetime} for the vehicle {vehicle}.\n\nRequest details: {link}\n\nIf you cannot make it, cancel from this link to notify the customer.",
+        "sms": "Appointment confirmed on {datetime} ({vehicle}). Details: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Reminder: appointment on {datetime}",
+        "email": "Hello,\n\nReminder: appointment on {datetime} for the vehicle {vehicle}.\n\nRequest details: {link}",
+        "sms": "Reminder: appointment on {datetime} ({vehicle}). Details: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Appointment on {datetime} cancelled",
+        "email": "Hello,\n\nThe customer cancelled the appointment on {datetime} for the vehicle {vehicle}.\nReason given: {reason}.\n\nThe time slot is free again.",
+        "sms": "The customer cancelled the appointment on {datetime} ({vehicle}). Reason: {reason}."
       }
     },
     "customer": {
@@ -601,6 +616,21 @@
         "subject": "New quote from {garage}",
         "email": "Hello,\n\nThe garage {garage} has replied to your quote request: firm price, parts availability and proposed time slots.\n\nView the reply here (personal link, do not share it): {link}",
         "sms": "{garage} has replied to your quote request. Price and time slots: {link}"
+      },
+      "appointment_confirmed": {
+        "subject": "Appointment confirmed at {garage}",
+        "email": "Hello,\n\nYour appointment at {garage} is confirmed on {datetime}.\nAddress: {address}\n\nDetails or cancellation (personal link, do not share it): {link}",
+        "sms": "Appointment confirmed at {garage} on {datetime}, {address}. Details or cancellation: {link}"
+      },
+      "appointment_reminder": {
+        "subject": "Reminder: appointment at {garage}",
+        "email": "Hello,\n\nReminder: your appointment at {garage} is on {datetime}.\nAddress: {address}\n\nDetails or cancellation (personal link, do not share it): {link}",
+        "sms": "Reminder: appointment at {garage} on {datetime}, {address}. Details: {link}"
+      },
+      "appointment_cancelled": {
+        "subject": "Appointment cancelled by {garage}",
+        "email": "Hello,\n\nThe garage {garage} cancelled your appointment on {datetime}.\nReason given: {reason}.\n\nYour request is still open: you can choose another quote here (personal link): {link}",
+        "sms": "{garage} cancelled your appointment on {datetime} ({reason}). Choose another quote: {link}"
       }
     }
   },
@@ -846,7 +876,44 @@
     },
     "received": {
       "title": "{count, plural, one {Quote received} other {# quotes received}}",
-      "intro": "Firm prices offered by the garages. Choosing a quote and a time slot is coming soon."
+      "intro": "Firm prices offered by the garages."
     }
+  },
+  "Appointments": {
+    "title": "Your appointment",
+    "garageTitle": "Appointment",
+    "confirmedNotice": "Your appointment is confirmed. The garage has been notified; you will receive a reminder the day before.",
+    "cancelledNotice": "The appointment is cancelled. The other party has been notified.",
+    "garage": "Garage",
+    "date": "Date and time",
+    "address": "Address",
+    "cancelTitle": "Cancel the appointment",
+    "cancelLegend": "Reason for cancelling",
+    "cancelSubmit": "Cancel the appointment",
+    "cancelErrors": {
+      "reasonRequired": "Choose a reason.",
+      "closed": "This appointment can no longer be cancelled."
+    },
+    "cancelReasons": {
+      "unavailable": "I am no longer available",
+      "found_elsewhere": "I found another solution",
+      "no_longer_needed": "The repair is no longer needed",
+      "parts_issue": "Parts problem",
+      "other": "Other reason"
+    },
+    "historyTitle": "Cancelled appointments",
+    "historyItem": "{garage}, {date}: cancelled {party, select, customer {by you} garage {by the garage} other {}} ({reason}).",
+    "chooseIntro": "Compare the quotes, then choose a time slot: the appointment is confirmed immediately.",
+    "choiceErrors": {
+      "required": "Choose a time slot.",
+      "unavailable": "This time slot is no longer available: choose another one."
+    },
+    "withdrawn": "This garage cancelled the appointment: its quote can no longer be chosen.",
+    "chooseLegend": "Time slots offered by {garage}",
+    "choose": "Choose this time slot",
+    "garageWhen": "Appointment on {date}.",
+    "cancelledByGarage": "You cancelled this appointment ({reason}).",
+    "cancelledByCustomer": "The customer cancelled this appointment ({reason}).",
+    "garageCancelHint": "The customer will be notified and can choose another garage. Cancellations are counted."
   }
 }

@@ -12,7 +12,18 @@ import { getNotifier } from "./index";
  * langue du destinataire, puis envoyées avec bascule (lib/notify/deliver.ts). Les paramètres WhatsApp suivent l'ordre
  * du modèle versionné (templates/whatsapp/templates.json).
  */
-export const MESSAGE_TYPES = ["garage.new_request", "customer.request_sent", "customer.new_quote", "customer.request_expired"] as const;
+export const MESSAGE_TYPES = [
+  "garage.new_request",
+  "garage.appointment_confirmed",
+  "garage.appointment_reminder",
+  "garage.appointment_cancelled",
+  "customer.request_sent",
+  "customer.new_quote",
+  "customer.appointment_confirmed",
+  "customer.appointment_reminder",
+  "customer.appointment_cancelled",
+  "customer.request_expired",
+] as const;
 export type MessageType = (typeof MESSAGE_TYPES)[number];
 
 /** Valeurs des variables des messages (noms des paramètres des modèles WhatsApp : vehicle, repair, link…). */
