@@ -5190,6 +5190,168 @@
         ]
       },
       "energies": "electrified"
+    },
+    {
+      "key": "windscreen_calibration",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Calibrage de la caméra du pare-brise (aides à la conduite)",
+        "en": "Windscreen camera calibration (driver assistance)",
+        "pt": "Calibração da câmara do para-brisas (assistência à condução)",
+        "ar": "معايرة كاميرا الزجاج الأمامي (أنظمة مساعدة القيادة)"
+      },
+      "synonyms": {
+        "fr": [
+          "calibration caméra",
+          "calibrage ADAS",
+          "recalibrage pare-brise"
+        ],
+        "en": [
+          "ADAS calibration",
+          "camera recalibration"
+        ],
+        "pt": [
+          "calibração ADAS"
+        ],
+        "ar": [
+          "معايرة ADAS"
+        ]
+      }
+    },
+    {
+      "key": "injector_seals",
+      "system": "engine",
+      "labels": {
+        "fr": "Joints d'injecteurs",
+        "en": "Injector seals",
+        "pt": "Vedantes dos injetores",
+        "ar": "حلقات إحكام البخاخات"
+      },
+      "synonyms": {
+        "fr": [
+          "joint d'injecteur",
+          "rondelle d'injecteur",
+          "joint cuivre injecteur"
+        ],
+        "en": [
+          "injector washer",
+          "injector O-ring"
+        ],
+        "pt": [
+          "anilha do injetor"
+        ],
+        "ar": [
+          "جوان البخاخ"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "injector_cleaning",
+      "system": "engine",
+      "labels": {
+        "fr": "Nettoyage des injecteurs",
+        "en": "Injector cleaning",
+        "pt": "Limpeza dos injetores",
+        "ar": "تنظيف البخاخات"
+      },
+      "synonyms": {
+        "fr": [
+          "nettoyage injection",
+          "injecteurs encrassés"
+        ],
+        "en": [
+          "fuel injection cleaning"
+        ],
+        "pt": [
+          "limpeza da injeção"
+        ],
+        "ar": [
+          "تنظيف نظام الحقن"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "turbo_actuator",
+      "system": "engine",
+      "labels": {
+        "fr": "Actionneur ou électrovanne de turbo",
+        "en": "Turbo actuator or boost solenoid",
+        "pt": "Atuador ou eletroválvula do turbo",
+        "ar": "مشغّل التيربو أو صمامه الكهربائي"
+      },
+      "synonyms": {
+        "fr": [
+          "wastegate",
+          "capsule de turbo",
+          "électrovanne de suralimentation"
+        ],
+        "en": [
+          "wastegate actuator",
+          "boost control valve"
+        ],
+        "pt": [
+          "wastegate",
+          "válvula do turbo"
+        ],
+        "ar": [
+          "صمام التيربو"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "automatic_gearbox_mechatronics",
+      "system": "transmission",
+      "labels": {
+        "fr": "Mécatronique ou calculateur de boîte automatique",
+        "en": "Automatic gearbox mechatronics or control unit",
+        "pt": "Mecatrónica ou centralina da caixa automática",
+        "ar": "وحدة التحكم الإلكترونية لعلبة السرعات الأوتوماتيكية"
+      },
+      "synonyms": {
+        "fr": [
+          "mécatronique",
+          "calculateur de boîte"
+        ],
+        "en": [
+          "TCU",
+          "mechatronic unit"
+        ],
+        "pt": [
+          "mecatrónica"
+        ],
+        "ar": [
+          "كمبيوتر القير"
+        ]
+      },
+      "energies": "non_electric"
+    },
+    {
+      "key": "torque_converter",
+      "system": "transmission",
+      "labels": {
+        "fr": "Convertisseur de couple",
+        "en": "Torque converter",
+        "pt": "Conversor de binário",
+        "ar": "محوّل العزم"
+      },
+      "synonyms": {
+        "fr": [
+          "convertisseur"
+        ],
+        "en": [
+          "converter"
+        ],
+        "pt": [
+          "conversor"
+        ],
+        "ar": [
+          "التورك كونفرتر"
+        ]
+      },
+      "energies": "non_electric"
     }
   ],
   "symptoms": [
@@ -9163,6 +9325,211 @@
         ]
       },
       "energies": "electrified"
+    },
+    {
+      "key": "bumper_damaged",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Pare-chocs abîmé ou décroché",
+        "en": "Damaged or loose bumper",
+        "pt": "Para-choques danificado ou solto",
+        "ar": "صدام متضرر أو مفكوك"
+      },
+      "items": [
+        "bumper",
+        "paint",
+        "scratch_repair"
+      ],
+      "synonyms": {
+        "fr": [
+          "pare-choc arraché",
+          "pare-chocs fendu",
+          "pare-choc qui pend"
+        ],
+        "en": [
+          "bumper hanging off",
+          "cracked bumper"
+        ],
+        "pt": [
+          "para-choques partido",
+          "para-choques descolado"
+        ],
+        "ar": [
+          "الصدام مكسور",
+          "الصدام متدلٍّ"
+        ]
+      }
+    },
+    {
+      "key": "broken_window",
+      "system": "body_glass",
+      "labels": {
+        "fr": "Vitre ou lunette arrière cassée",
+        "en": "Broken side or rear window",
+        "pt": "Vidro lateral ou óculo traseiro partido",
+        "ar": "زجاج جانبي أو خلفي مكسور"
+      },
+      "items": [
+        "side_window",
+        "rear_window"
+      ],
+      "synonyms": {
+        "fr": [
+          "vitre brisée",
+          "vitre explosée",
+          "vitre cassée"
+        ],
+        "en": [
+          "smashed window",
+          "shattered window"
+        ],
+        "pt": [
+          "vidro estilhaçado"
+        ],
+        "ar": [
+          "زجاج محطم"
+        ]
+      }
+    },
+    {
+      "key": "injector_fault",
+      "system": "engine",
+      "labels": {
+        "fr": "Injecteur défaillant (claquement, fuite, fumée)",
+        "en": "Faulty injector (knocking, leak, smoke)",
+        "pt": "Injetor avariado (batimento, fuga, fumo)",
+        "ar": "عطل في البخاخ (طقطقة، تسرّب، دخان)"
+      },
+      "items": [
+        "injectors",
+        "injector_seals",
+        "injector_cleaning",
+        "high_pressure_pump"
+      ],
+      "synonyms": {
+        "fr": [
+          "injecteur qui fuit",
+          "claquement injecteur",
+          "injecteur HS"
+        ],
+        "en": [
+          "leaking injector",
+          "injector knock"
+        ],
+        "pt": [
+          "injetor a pingar",
+          "injetor estragado"
+        ],
+        "ar": [
+          "البخاخ يسرّب",
+          "بخاخ خربان"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "fuel_pressure_fault",
+      "system": "engine",
+      "labels": {
+        "fr": "Défaut de pression de carburant (pompe haute pression)",
+        "en": "Fuel pressure fault (high-pressure pump)",
+        "pt": "Falha de pressão de combustível (bomba de alta pressão)",
+        "ar": "خلل في ضغط الوقود (مضخة الضغط العالي)"
+      },
+      "items": [
+        "high_pressure_pump",
+        "fuel_pump",
+        "injectors"
+      ],
+      "synonyms": {
+        "fr": [
+          "pression rail",
+          "défaut pression carburant",
+          "pression de gasoil"
+        ],
+        "en": [
+          "low rail pressure",
+          "fuel pressure too low"
+        ],
+        "pt": [
+          "pressão do common rail"
+        ],
+        "ar": [
+          "ضغط الوقود منخفض"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "turbo_no_boost",
+      "system": "engine",
+      "labels": {
+        "fr": "Le turbo ne pousse plus",
+        "en": "Turbo not boosting",
+        "pt": "O turbo deixou de puxar",
+        "ar": "التيربو لا يعطي قوة"
+      },
+      "items": [
+        "turbo",
+        "turbo_actuator",
+        "turbo_hose",
+        "intercooler"
+      ],
+      "synonyms": {
+        "fr": [
+          "plus de turbo",
+          "turbo HS",
+          "sous-pression turbo"
+        ],
+        "en": [
+          "no boost",
+          "underboost"
+        ],
+        "pt": [
+          "turbo avariado",
+          "sem turbo"
+        ],
+        "ar": [
+          "ضعف التيربو",
+          "التيربو خربان"
+        ]
+      },
+      "energies": "ice"
+    },
+    {
+      "key": "automatic_gearbox_slipping",
+      "system": "transmission",
+      "labels": {
+        "fr": "La boîte automatique patine ou ne passe plus les rapports",
+        "en": "Automatic gearbox slipping or not changing gear",
+        "pt": "A caixa automática patina ou não muda de velocidade",
+        "ar": "علبة السرعات الأوتوماتيكية تنزلق أو لا تبدّل السرعات"
+      },
+      "items": [
+        "automatic_gearbox",
+        "automatic_gearbox_oil",
+        "automatic_gearbox_mechatronics",
+        "torque_converter"
+      ],
+      "synonyms": {
+        "fr": [
+          "boîte auto qui patine",
+          "boîte bloquée en 3e",
+          "mode secours de la boîte"
+        ],
+        "en": [
+          "gearbox in limp mode",
+          "stuck in gear"
+        ],
+        "pt": [
+          "caixa em modo de emergência"
+        ],
+        "ar": [
+          "القير يعلق",
+          "القير لا يبدّل"
+        ]
+      },
+      "energies": "non_electric"
     }
   ]
 }

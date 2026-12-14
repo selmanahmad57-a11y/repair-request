@@ -55,7 +55,7 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
 
 ## 4. Parcours garage
 
-1. S'inscrit : saisit son **SIRET** → nom, adresse et code d'activité remplis automatiquement (API publique Recherche d'entreprises) ; puis e-mail, téléphone, langue, horaires, prestations proposées, langues parlées et **rayon d'intervention** (voir F8).
+1. S'inscrit : saisit son **SIRET** → nom, adresse et code d'activité remplis automatiquement (API publique Recherche d'entreprises) ; puis e-mail, téléphone, langue, horaires, prestations proposées, type (généraliste ou spécialiste) et domaines, énergies et véhicules acceptés, marques de spécialité, certifications, langues parlées et **rayon d'intervention** (voir F8).
 2. Reçoit sa page publique gratuite et son lien/QR code à partager (fiche Google, site, WhatsApp).
 3. Reçoit une demande (e-mail + SMS) avec une fiche claire dans sa langue.
 4. Répond : prix ferme TTC, pièces disponibles (oui / non / délai), 1 à 3 créneaux, commentaire.
@@ -73,6 +73,7 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
   - L'énergie est reconnue dans la requête, y compris par les codes moteur courants (« dCi », « TDI », « PureTech »…) et dans les langues actives ; liste en base.
   - Chaque suggestion pré-remplit la sélection en cascade (marque, modèle, génération, énergie), que l'automobiliste peut compléter ou corriger.
   - Fonctionne sans JavaScript ; avec JavaScript, suggestions en direct.
+- **Type de véhicule** (voiture, utilitaire, 4x4, camping-car : liste en paramètre `vehicle.types`, le premier présélectionné), enregistré avec la demande (`requests.vehicle_type`) et utilisé en F4.
 - Champ **plaque d'immatriculation facultatif** :
   - transmis tel quel au garage, **non décodé** ;
   - format validé selon le pays (règle en configuration) ; un exemple de format est affiché ;
@@ -176,7 +177,13 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 ### F4 — Demande de devis
 - Contenu : véhicule, plaque (si fournie), panne(s) catalogue et/ou fiche IA, photos, description originale + traduction, ville, disponibilités souhaitées, contact.
 - Envoi à **1 à 3 garages** choisis (nombre maximal en paramètre).
-- **Garages proposés** : garages validés et actifs dont le **rayon d'intervention couvre la position du client** (distance calculée depuis les coordonnées GPS du garage) et qui proposent au moins une des prestations demandées ; tri par distance. Les garages parlant la langue du client sont signalés.
+- **Garages proposés** : garages validés et actifs dont le **rayon d'intervention couvre la position du client** (distance calculée depuis les coordonnées GPS du garage), **compatibles** avec le véhicule et qui **couvrent au moins une des pannes** demandées. Les garages parlant la langue du client sont signalés.
+  - **Compatibilité** : un garage ne reçoit que les demandes dont l'énergie et le type de véhicule figurent dans ses listes acceptées (profil F8). Profil jamais renseigné : tout est accepté ; demande antérieure sans type de véhicule : pas de filtre sur le type.
+  - **Domaines de spécialité** : chaque domaine (paramètre `garage.specialties`) regroupe des entrées du catalogue F2 : tout un système (`system:<clé>`), une pièce (`item:<clé>`) ou un symptôme (`symptom:<clé>`). Une panne relève d'un domaine si elle-même, son système, l'une de ses pièces probables (symptôme) ou le système de celles-ci y figure.
+  - **Couverture d'une panne** : le garage propose la pièce, ou l'une des pièces probables du symptôme, **et** il est généraliste, ou spécialiste d'un des domaines dont relève la panne. Un spécialiste ne reçoit donc jamais une demande hors de ses domaines, même s'il a coché la prestation (ex. une demande de carrosserie n'est jamais proposée à un spécialiste de l'injection). Panne « à préciser » (non classée) : généralistes seulement.
+  - **Demande à plusieurs pannes** : un garage est proposé s'il couvre au moins une panne ; la liste et sa réponse (F5) indiquent ce qu'il couvre (« couvre 1 sur 2 »).
+  - **Tri** : d'abord les spécialistes d'un domaine demandé, puis le nombre de pannes couvertes, puis les garages dont la marque du véhicule est une marque de spécialité (sans exclure les autres), puis la distance.
+  - **Mise en œuvre** : moteur de sélection en fonctions pures (`lib/garages/matching.ts`, testé) et chargement depuis la base (`lib/garages/candidates.ts`), branchés sur l'écran d'envoi des demandes (S14).
 - Statuts : `brouillon` → `envoyée` → `répondue` → `acceptée` → `rdv_confirmé` / `annulée` / `expirée`.
 - Expiration automatique si aucune réponse après un délai (paramètre, ex. 48 h).
 
@@ -217,6 +224,10 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Si les deux contrôles passent → garage **validé automatiquement**. Sinon → statut `à_vérifier`, validation manuelle dans l'administration (F9).
 - Connexion par lien envoyé par e-mail (pas de mot de passe).
 - Profil : horaires, prestations (cases à cocher tirées du catalogue F2), langues parlées, **rayon d'intervention en km** (valeur par défaut et maximum en paramètres).
+- **Type de garage** : généraliste, ou spécialiste qui coche ses domaines (au moins un ; liste en paramètre `garage.specialties`) et ne reçoit que les demandes qui en relèvent (F4).
+- **Énergies acceptées** (essence, diesel, hybride, électrique, GPL) et **types de véhicules acceptés** (paramètre `vehicle.types`) : au moins un de chaque ; un garage ne reçoit que les demandes compatibles. Tant que le profil n'est pas enregistré, tout est accepté (et affiché coché).
+- **Marques de spécialité** (facultatif) : utilisées pour trier les garages proposés, sans exclure les autres.
+- **Certifications déclarées** (paramètre `garage.certifications` : habilitation électrique, attestation de capacité fluides frigorigènes) : affichées sur la page publique comme « déclarées par le garage », non vérifiées par la plateforme.
 - Acceptation des conditions, dont : « le devis envoyé engage le garage ».
 - Vérifier avant développement les conditions d'utilisation de l'API (limites de requêtes, données renvoyées).
 - **Mise en œuvre (S8)** :
@@ -232,7 +243,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - **Profil et page publique (S9)** :
   - Profil (`/garage/profile`) : horaires par jour en une ou deux plages (pause de midi), jour vide = fermé ; prestations cochées dans le catalogue F2, par système ; langues parlées parmi `garage.spoken_languages` (codes ISO 639-1, noms affichés dans la langue du visiteur) ; rayon d'intervention entre `garage.radius_min_km` et `garage.radius_max_km`, `garage.radius_default_km` par défaut.
   - Géocodage de l'adresse à l'inscription (puis à l'enregistrement du profil tant qu'elle n'est pas localisée) : service de géocodage de la Géoplateforme, qui intègre l'API Adresse de la Base Adresse Nationale. Conditions vérifiées le 14/12/2026 : gratuit, sans clé ; 50 requêtes/s par IP, puis HTTP 429 pendant 5 s ; données BAN sous Licence Ouverte 2.0 (stockage autorisé, source citée sur la page publique) ; l'ancienne adresse api-adresse.data.gouv.fr est dépréciée. Réponses en cache (`geocode_lookups`, `geocoder.cache_days`) ; résultat retenu au-dessus de `geocoder.min_score`. Adresse introuvable : coordonnées du registre conservées s'il y en a.
-  - Page publique `/<langue>/garages/<adresse>` : adresse lisible « nom-ville » fixée à l'inscription (les liens et QR codes restent valables), visible **uniquement pour un garage `validated`** (sinon 404). Contenu : adresse, horaires, prestations, langues parlées, zone d'intervention, données structurées schema.org `AutoRepair`, versions linguistiques déclarées (hreflang). Indexable.
+  - Page publique `/<langue>/garages/<adresse>` : adresse lisible « nom-ville » fixée à l'inscription (les liens et QR codes restent valables), visible **uniquement pour un garage `validated`** (sinon 404). Contenu : adresse, horaires, prestations, type de garage et domaines de spécialité, énergies et véhicules acceptés, marques de spécialité, certifications « déclarées par le garage », langues parlées, zone d'intervention, données structurées schema.org `AutoRepair`, versions linguistiques déclarées (hreflang). Indexable.
   - Partage : lien sans langue (`/garages/<adresse>`), chaque visiteur arrive dans sa langue ; QR code SVG téléchargeable, généré sur le serveur. Copie du lien et partage natif du téléphone si disponible.
   - « Demander un devis » : le garage est retenu (cookie de session, sans donnée personnelle) pendant le parcours F1, affiché avec la possibilité de le retirer, puis enregistré avec la demande (`requests.preferred_garage_id`). Son usage dans l'envoi des demandes est défini en F4.
 
@@ -387,14 +398,15 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `catalog_translations` | Libellés traduits (entité, langue, texte) |
 | `catalog_synonyms` | Synonymes par langue |
 | `item_vehicle_rules`, `symptom_vehicle_rules` | Règles de filtrage : énergies auxquelles la pièce ou le symptôme s'applique (aucune règle = toutes ; ex. pas de vidange pour électrique) |
-| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS et leur origine (géocodage ou registre), adresse de la page publique, **rayon d'intervention (km)**, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
+| `garages` | Garage : SIRET (identifiant du registre, unique par pays), codes d'activité, date de vérification, motifs de vérification, adresse, coordonnées GPS et leur origine (géocodage ou registre), adresse de la page publique, **rayon d'intervention (km)**, type (`general`, `specialist`), domaines de spécialité, énergies et types de véhicules acceptés (vide = profil non renseigné, tout accepté), certifications déclarées, e-mail, langue, pays, version des conditions acceptées, statut (`validated`, `pending_review`, `rejected`, `suspended`) |
 | `garage_login_tokens`, `garage_sessions` | Liens de connexion (empreinte du jeton, expiration, date d'utilisation) et sessions des garages (empreinte du jeton, expiration) |
 | `company_lookups` | Cache des réponses du registre des entreprises (pays, SIRET, établissement ou « inconnu », date) |
 | `garage_languages` | Langues parlées dans le garage (codes ISO 639-1) |
+| `garage_brands` | Marques de spécialité du garage (tri des garages proposés) |
 | `garage_hours`, `garage_services` | Horaires (jour ISO, une ou deux plages) et prestations proposées (pièces / prestations du catalogue) |
 | `geocode_lookups` | Cache du géocodage des adresses (adresse normalisée, coordonnées et score ou « introuvable », date) |
 | `customers` | Automobiliste : contact, langue (minimum de données) |
-| `requests` | Demande : véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès, garage choisi depuis sa page publique |
+| `requests` | Demande : véhicule, type de véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès, garage choisi depuis sa page publique |
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
 | `request_items` | Pannes du catalogue sélectionnées |
 | `request_media` | Photos et messages vocaux : demande, analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |

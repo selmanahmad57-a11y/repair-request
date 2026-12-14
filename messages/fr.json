@@ -77,7 +77,8 @@
     "createRequest": "Continuer ma demande",
     "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Demande de devis pour le garage {name}.",
-    "forgetPreferredGarage": "Ne plus choisir ce garage"
+    "forgetPreferredGarage": "Ne plus choisir ce garage",
+    "vehicleType": "Type de véhicule"
   },
   "Request": {
     "metaTitle": "Votre demande",
@@ -363,6 +364,32 @@
         "label": "Rayon d'intervention (km)",
         "hint": "Distance maximale autour du garage pour recevoir des demandes : entre {min} et {max} km."
       },
+      "kind": {
+        "legend": "Type de garage",
+        "generalHint": "Vous recevez toutes les demandes qui correspondent à vos prestations.",
+        "specialistHint": "Vous ne recevez que les demandes qui relèvent de vos domaines de spécialité."
+      },
+      "specialties": {
+        "legend": "Domaines de spécialité",
+        "hint": "Pour un spécialiste : cochez au moins un domaine. Ignoré pour un généraliste."
+      },
+      "energies": {
+        "legend": "Énergies acceptées",
+        "hint": "Vous ne recevez que les demandes pour ces énergies."
+      },
+      "vehicleTypes": {
+        "legend": "Types de véhicules acceptés",
+        "hint": "Vous ne recevez que les demandes pour ces véhicules."
+      },
+      "brands": {
+        "legend": "Marques de spécialité (facultatif)",
+        "hint": "Votre garage est proposé en priorité pour ces marques ; vous recevez aussi les autres.",
+        "summary": "Marques ({checked, plural, =0 {aucune cochée} one {# cochée} other {# cochées}})"
+      },
+      "certifications": {
+        "legend": "Certifications",
+        "hint": "Affichées sur votre page comme « déclarées par le garage » : elles ne sont pas vérifiées par la plateforme."
+      },
       "errors": {
         "summary": "Le formulaire contient des erreurs.",
         "hours": {
@@ -374,6 +401,15 @@
         "radius": {
           "invalid": "Indiquez un nombre entier de kilomètres.",
           "range": "Le rayon doit être compris entre {min} et {max} km."
+        },
+        "specialties": {
+          "required": "Cochez au moins un domaine de spécialité, ou choisissez « Généraliste »."
+        },
+        "energies": {
+          "required": "Cochez au moins une énergie."
+        },
+        "vehicleTypes": {
+          "required": "Cochez au moins un type de véhicule."
         }
       }
     }
@@ -396,6 +432,13 @@
     "zoneCity": "Jusqu'à {km} km autour de {city}.",
     "zone": "Jusqu'à {km} km autour du garage.",
     "sourceGeocoder": "Localisation : Base Adresse Nationale (Licence Ouverte 2.0).",
+    "kindTitle": "Type de garage",
+    "specialistOf": "Spécialiste : {specialties}",
+    "energiesTitle": "Énergies acceptées",
+    "vehicleTypesTitle": "Véhicules acceptés",
+    "brandsTitle": "Marques de spécialité",
+    "certificationsTitle": "Certifications",
+    "declared": "{certification} (déclarée par le garage)",
     "share": {
       "title": "Partager cette page",
       "linkLabel": "Lien de la page",
@@ -490,6 +533,35 @@
       "brakes": "Freinage : ne roulez pas si la pédale de frein est molle ou s'enfonce, si la voiture freine mal ou tire d'un côté au freinage, ou si le voyant de frein reste allumé. Faites remorquer le véhicule ou demandez conseil au garage.",
       "steering": "Direction : ne roulez pas si la direction est très dure, a du jeu, vibre fortement ou si la voiture ne tient pas sa ligne. Faites remorquer le véhicule ou demandez conseil au garage.",
       "tyres": "Pneus : ne roulez pas avec un pneu à plat, une hernie, une coupure ou la toile visible. Montez la roue de secours ou faites remorquer le véhicule."
+    }
+  },
+  "GarageOptions": {
+    "kinds": {
+      "general": "Généraliste",
+      "specialist": "Spécialiste"
+    },
+    "specialties": {
+      "bodywork": "Carrosserie",
+      "glazing": "Vitrage",
+      "injection": "Injection",
+      "turbo": "Turbo",
+      "automatic_gearbox": "Boîte automatique",
+      "air_conditioning": "Climatisation",
+      "electrical": "Électricité automobile",
+      "ev_hybrid": "Électrique et hybride",
+      "tyres": "Pneumatiques",
+      "exhaust": "Échappement",
+      "lpg": "GPL"
+    },
+    "vehicleTypes": {
+      "car": "Voiture",
+      "van": "Utilitaire",
+      "four_by_four": "4x4",
+      "motorhome": "Camping-car"
+    },
+    "certifications": {
+      "electrical_qualification": "Habilitation électrique (véhicules électriques et hybrides)",
+      "refrigerant_handling": "Attestation de capacité fluides frigorigènes"
     }
   }
 }

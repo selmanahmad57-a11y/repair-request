@@ -77,7 +77,8 @@
     "createRequest": "Continuar o meu pedido",
     "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
     "preferredGarage": "Pedido de orçamento para a oficina {name}.",
-    "forgetPreferredGarage": "Não escolher esta oficina"
+    "forgetPreferredGarage": "Não escolher esta oficina",
+    "vehicleType": "Tipo de veículo"
   },
   "Request": {
     "metaTitle": "O seu pedido",
@@ -363,6 +364,32 @@
         "label": "Raio de intervenção (km)",
         "hint": "Distância máxima à volta da oficina para receber pedidos: entre {min} e {max} km."
       },
+      "kind": {
+        "legend": "Tipo de oficina",
+        "generalHint": "Recebe todos os pedidos que correspondem aos seus serviços.",
+        "specialistHint": "Só recebe os pedidos das suas áreas de especialidade."
+      },
+      "specialties": {
+        "legend": "Áreas de especialidade",
+        "hint": "Para um especialista: assinale pelo menos uma área. Ignorado para um generalista."
+      },
+      "energies": {
+        "legend": "Energias aceites",
+        "hint": "Só recebe pedidos para estas energias."
+      },
+      "vehicleTypes": {
+        "legend": "Tipos de veículo aceites",
+        "hint": "Só recebe pedidos para estes veículos."
+      },
+      "brands": {
+        "legend": "Marcas de especialidade (opcional)",
+        "hint": "A sua oficina é proposta em primeiro lugar para estas marcas; continua a receber as outras.",
+        "summary": "Marcas ({checked, plural, =0 {nenhuma assinalada} one {# assinalada} other {# assinaladas}})"
+      },
+      "certifications": {
+        "legend": "Certificações",
+        "hint": "Apresentadas na sua página como «declaradas pela oficina»: a plataforma não as verifica."
+      },
       "errors": {
         "summary": "O formulário contém erros.",
         "hours": {
@@ -374,6 +401,15 @@
         "radius": {
           "invalid": "Indique um número inteiro de quilómetros.",
           "range": "O raio deve estar entre {min} e {max} km."
+        },
+        "specialties": {
+          "required": "Assinale pelo menos uma área de especialidade, ou escolha «Generalista»."
+        },
+        "energies": {
+          "required": "Assinale pelo menos uma energia."
+        },
+        "vehicleTypes": {
+          "required": "Assinale pelo menos um tipo de veículo."
         }
       }
     }
@@ -396,6 +432,13 @@
     "zoneCity": "Até {km} km à volta de {city}.",
     "zone": "Até {km} km à volta da oficina.",
     "sourceGeocoder": "Localização: Base Adresse Nationale (Licence Ouverte 2.0).",
+    "kindTitle": "Tipo de oficina",
+    "specialistOf": "Especialista: {specialties}",
+    "energiesTitle": "Energias aceites",
+    "vehicleTypesTitle": "Veículos aceites",
+    "brandsTitle": "Marcas de especialidade",
+    "certificationsTitle": "Certificações",
+    "declared": "{certification} (declarada pela oficina)",
     "share": {
       "title": "Partilhar esta página",
       "linkLabel": "Ligação da página",
@@ -490,6 +533,35 @@
       "brakes": "Travões: não conduza se o pedal do travão estiver mole ou for ao fundo, se o carro travar mal ou puxar para um lado ao travar, ou se a luz de aviso dos travões continuar acesa. Mande rebocar o veículo ou peça conselho à oficina.",
       "steering": "Direção: não conduza se a direção estiver muito pesada, tiver folga, vibrar muito ou se o carro não seguir a direito. Mande rebocar o veículo ou peça conselho à oficina.",
       "tyres": "Pneus: não conduza com um pneu vazio, uma bolha, um corte ou a tela à vista. Monte a roda sobresselente ou mande rebocar o veículo."
+    }
+  },
+  "GarageOptions": {
+    "kinds": {
+      "general": "Generalista",
+      "specialist": "Especialista"
+    },
+    "specialties": {
+      "bodywork": "Bate-chapa e pintura",
+      "glazing": "Vidros",
+      "injection": "Injeção",
+      "turbo": "Turbo",
+      "automatic_gearbox": "Caixa automática",
+      "air_conditioning": "Ar condicionado",
+      "electrical": "Eletricidade auto",
+      "ev_hybrid": "Elétricos e híbridos",
+      "tyres": "Pneus",
+      "exhaust": "Escape",
+      "lpg": "GPL"
+    },
+    "vehicleTypes": {
+      "car": "Ligeiro de passageiros",
+      "van": "Comercial",
+      "four_by_four": "4x4",
+      "motorhome": "Autocaravana"
+    },
+    "certifications": {
+      "electrical_qualification": "Habilitação elétrica (veículos elétricos e híbridos)",
+      "refrigerant_handling": "Certificado de manuseamento de fluidos frigorigéneos"
     }
   }
 }

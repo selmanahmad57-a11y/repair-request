@@ -40,6 +40,8 @@ export const requests = pgTable("requests", {
   generationId: integer("generation_id").references(() => vehicleGenerations.id),
   variantId: integer("variant_id").references(() => vehicleVariants.id),
   energy: vehicleEnergy("energy").notNull(),
+  /** Type de véhicule (paramètre vehicle.types) ; null pour les demandes créées avant ce choix. */
+  vehicleType: varchar("vehicle_type", { length: 32 }),
   displacementCc: integer("displacement_cc"),
   powerHp: smallint("power_hp"),
   /** Plaque d'immatriculation chiffrée (AES-256-GCM, voir lib/crypto/plate.ts). Jamais en clair. */

@@ -3,28 +3,22 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { ProfileForm } from "@/components/garage/ProfileForm";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
-import { loadCatalog } from "@/lib/catalog/repository";
-import { getConfig } from "@/lib/config";
 import { requireGarage } from "@/lib/garages/auth";
 import { weekdayDate } from "@/lib/garages/format";
 import { WEEKDAYS } from "@/lib/garages/profile";
+import { loadProfileOptions } from "@/lib/garages/profile-options";
 import { getGarageProfile } from "@/lib/garages/profile-repository";
 import { getGarage } from "@/lib/garages/repository";
 
-/** F8 — profil du garage : horaires (pause de midi), prestations du catalogue, langues parlées, rayon d'intervention. */
+/** F8 — profil du garage : horaires (pause de midi), prestations, type et spécialités, énergies et véhicules acceptés, marques, certifications, langues, rayon. */
 export default async function GarageProfilePage({ params, searchParams }: PageProps<"/[locale]/garage/profile">) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const garageId = await requireGarage(locale);
-  const config = getConfig();
-  const [garage, profile, catalog, spokenLanguages, radiusDefault, radiusMin, radiusMax] = await Promise.all([
+  const [garage, profile, { options, catalog, makes, radiusDefault }] = await Promise.all([
     getGarage(garageId),
     getGarageProfile(garageId),
-    loadCatalog(locale),
-    config.getSetting("garage.spoken_languages"),
-    config.getSetting("garage.radius_default_km"),
-    config.getSetting("garage.radius_min_km"),
-    config.getSetting("garage.radius_max_km"),
+    loadProfileOptions(locale),
   ]);
   if (!garage) notFound();
   const t = await getTranslations("Garage.profile");
@@ -56,11 +50,23 @@ export default async function GarageProfilePage({ params, searchParams }: PagePr
             .filter((item) => item.systemId === system.id)
             .map((item) => ({ id: item.id, label: item.label })),
         }))}
-        languages={spokenLanguages
+        languages={options.spokenLanguages
           .map((code) => ({ code, name: languageNames.of(code) ?? code }))
           .sort((a, b) => collator.compare(a.name, b.name))}
-        radius={{ min: radiusMin, max: radiusMax }}
-        initial={{ ...profile, radiusKm: profile.radiusKm ?? radiusDefault }}
+        radius={{ min: options.radiusMin, max: options.radiusMax }}
+        specialties={options.specialties}
+        energies={options.energies}
+        vehicleTypes={options.vehicleTypes}
+        makes={makes}
+        certifications={options.certifications}
+        initial={{
+          ...profile,
+          radiusKm: profile.radiusKm ?? radiusDefault,
+          // Jamais renseigné : tout est accepté, donc tout est coché.
+          acceptedEnergies: profile.acceptedEnergies ?? [...options.energies],
+          acceptedVehicleTypes: profile.acceptedVehicleTypes ?? [...options.vehicleTypes],
+          brandMakeIds: profile.brands.map((brand) => brand.id),
+        }}
       />
     </>
   );

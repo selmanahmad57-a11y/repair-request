@@ -18,6 +18,7 @@ import {
 import { repairItems } from "./catalog";
 import { countries } from "./countries";
 import { languages } from "./languages";
+import { vehicleEnergy, vehicleMakes } from "./vehicles";
 
 /**
  * Statut d'un garage (F8) : `validated` (contrôles automatiques passés), `pending_review` (à vérifier dans
@@ -38,6 +39,9 @@ export const garageReviewReason = pgEnum("garage_review_reason", [
 ]);
 
 /** Origine des coordonnées GPS : géocodage de l'adresse (France : Base Adresse Nationale) ou registre des entreprises. */
+/** F8 — généraliste (toutes les demandes compatibles) ou spécialiste (seulement celles de ses domaines). */
+export const garageKind = pgEnum("garage_kind", ["general", "specialist"]);
+
 export const garageLocationSource = pgEnum("garage_location_source", ["geocoder", "registry"]);
 
 /** Garage inscrit (F8). Une adresse e-mail par garage : elle sert à la connexion par lien. */
@@ -66,6 +70,16 @@ export const garages = pgTable(
     slug: varchar("slug", { length: 80 }).notNull().unique(),
     /** Rayon d'intervention en km (null : valeur par défaut garage.radius_default_km). */
     radiusKm: smallint("radius_km"),
+    /** F8 — généraliste ou spécialiste ; un spécialiste ne reçoit que les demandes de ses domaines (specialties). */
+    kind: garageKind("kind").notNull().default("general"),
+    /** Domaines de spécialité (clés du paramètre garage.specialties) ; vide pour un généraliste. */
+    specialties: text("specialties").array().notNull().default([]),
+    /** Énergies acceptées ; null : profil pas encore renseigné (toutes acceptées). */
+    acceptedEnergies: vehicleEnergy("accepted_energies").array(),
+    /** Types de véhicules acceptés (paramètre vehicle.types) ; null : profil pas encore renseigné (tous acceptés). */
+    acceptedVehicleTypes: text("accepted_vehicle_types").array(),
+    /** Certifications déclarées par le garage (paramètre garage.certifications), non vérifiées par la plateforme. */
+    certifications: text("certifications").array().notNull().default([]),
     /** Codes d'activité publiés par le registre (NAF rév. 2 et NAF 2025 en France). */
     activityCodes: text("activity_codes").array().notNull().default([]),
     /** Vrai si nom et adresse viennent du registre (faux : saisis par le garage, à vérifier). */
@@ -169,6 +183,20 @@ export const garageServices = pgTable(
       .references(() => repairItems.id),
   },
   (table) => [primaryKey({ columns: [table.garageId, table.itemId] }), index("garage_services_item_idx").on(table.itemId)],
+);
+
+/** Marques de spécialité (F8, facultatives) : servent à trier les garages proposés (F4), sans exclure les autres. */
+export const garageBrands = pgTable(
+  "garage_brands",
+  {
+    garageId: integer("garage_id")
+      .notNull()
+      .references(() => garages.id, { onDelete: "cascade" }),
+    makeId: integer("make_id")
+      .notNull()
+      .references(() => vehicleMakes.id),
+  },
+  (table) => [primaryKey({ columns: [table.garageId, table.makeId] })],
 );
 
 /** Langues parlées dans le garage (F8), codes ISO 639-1 de la liste garage.spoken_languages. */

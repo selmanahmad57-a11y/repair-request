@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHANNELS, NOTIFICATION_TYPES } from "@/lib/notify/channels";
+import { CATALOG_REFERENCE, CERTIFICATIONS, SPECIALTIES, VEHICLE_TYPES } from "@/lib/garages/capabilities";
 import { SAFETY_TOPICS } from "@/lib/safety/topics";
 
 /**
@@ -111,6 +112,15 @@ export const settingSchemas = {
   "garage.radius_min_km": positiveInteger,
   "garage.radius_max_km": positiveInteger,
   /** F8 — langues que le garage peut déclarer parler (codes ISO 639-1, noms affichés par Intl dans la langue du visiteur). */
+  /** F1, F4, F8 — types de véhicules proposés (le premier est présélectionné à la création d'une demande). */
+  "vehicle.types": z.array(z.enum(VEHICLE_TYPES)).min(1),
+  /**
+   * F4, F8 — domaines de spécialité proposés aux garages, et entrées du catalogue qui relèvent de chacun
+   * (« system:<clé> », « item:<clé> », « symptom:<clé> ») ; un spécialiste ne reçoit que les demandes de ses domaines.
+   */
+  "garage.specialties": z.partialRecord(z.enum(SPECIALTIES), z.array(z.string().regex(CATALOG_REFERENCE)).min(1)),
+  /** F8 — certifications que le garage peut déclarer (affichées « déclarées par le garage », non vérifiées). */
+  "garage.certifications": z.array(z.enum(CERTIFICATIONS)),
   "garage.spoken_languages": z.array(z.string().regex(/^[a-z]{2,3}$/, "code ISO 639")).min(1),
   /** F8 — durée de validité d'un résultat de géocodage en cache. */
   "geocoder.cache_days": positiveInteger,
@@ -150,7 +160,7 @@ export const settingSchemas = {
    * F2, F3 — alertes de sécurité « ne roulez pas si… », par thème (freinage, direction, pneus) : entrées du catalogue qui
    * déclenchent chaque alerte (« system:<clé> » pour tout un système, « item:<clé> », « symptom:<clé> »).
    */
-  "safety.alerts": z.record(z.enum(SAFETY_TOPICS), z.array(z.string().regex(/^(system|item|symptom):[a-z0-9_]+$/)).min(1)),
+  "safety.alerts": z.record(z.enum(SAFETY_TOPICS), z.array(z.string().regex(CATALOG_REFERENCE)).min(1)),
   /** F3 — délai maximal d'un appel au fournisseur d'IA, en millisecondes. */
   "ai.timeout_ms": positiveInteger,
   /** §8 — version utilisée de chaque prompt de /prompts (changer de version = changer ce paramètre). */

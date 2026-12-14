@@ -77,7 +77,8 @@
     "createRequest": "Continue my request",
     "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Quote request for the garage {name}.",
-    "forgetPreferredGarage": "Don't choose this garage"
+    "forgetPreferredGarage": "Don't choose this garage",
+    "vehicleType": "Vehicle type"
   },
   "Request": {
     "metaTitle": "Your request",
@@ -363,6 +364,32 @@
         "label": "Service radius (km)",
         "hint": "Maximum distance around the garage for receiving requests: between {min} and {max} km."
       },
+      "kind": {
+        "legend": "Type of garage",
+        "generalHint": "You receive every request that matches your services.",
+        "specialistHint": "You only receive requests within your areas of specialty."
+      },
+      "specialties": {
+        "legend": "Areas of specialty",
+        "hint": "For a specialist: tick at least one area. Ignored for general repairs."
+      },
+      "energies": {
+        "legend": "Fuel types accepted",
+        "hint": "You only receive requests for these fuel types."
+      },
+      "vehicleTypes": {
+        "legend": "Vehicle types accepted",
+        "hint": "You only receive requests for these vehicles."
+      },
+      "brands": {
+        "legend": "Specialist makes (optional)",
+        "hint": "Your garage is suggested first for these makes; you still receive the others.",
+        "summary": "Makes ({checked, plural, =0 {none ticked} one {# ticked} other {# ticked}})"
+      },
+      "certifications": {
+        "legend": "Certifications",
+        "hint": "Shown on your page as “declared by the garage”: the platform does not verify them."
+      },
       "errors": {
         "summary": "The form contains errors.",
         "hours": {
@@ -374,6 +401,15 @@
         "radius": {
           "invalid": "Enter a whole number of kilometres.",
           "range": "The radius must be between {min} and {max} km."
+        },
+        "specialties": {
+          "required": "Tick at least one area of specialty, or choose “General repairs”."
+        },
+        "energies": {
+          "required": "Tick at least one fuel type."
+        },
+        "vehicleTypes": {
+          "required": "Tick at least one vehicle type."
         }
       }
     }
@@ -396,6 +432,13 @@
     "zoneCity": "Up to {km} km around {city}.",
     "zone": "Up to {km} km around the garage.",
     "sourceGeocoder": "Location: Base Adresse Nationale (Licence Ouverte 2.0).",
+    "kindTitle": "Type of garage",
+    "specialistOf": "Specialist: {specialties}",
+    "energiesTitle": "Fuel types accepted",
+    "vehicleTypesTitle": "Vehicles accepted",
+    "brandsTitle": "Specialist makes",
+    "certificationsTitle": "Certifications",
+    "declared": "{certification} (declared by the garage)",
     "share": {
       "title": "Share this page",
       "linkLabel": "Page link",
@@ -490,6 +533,35 @@
       "brakes": "Brakes: do not drive if the brake pedal feels soft or sinks, if the car brakes poorly or pulls to one side when braking, or if the brake warning light stays on. Have the car towed or ask the garage for advice.",
       "steering": "Steering: do not drive if the steering is very heavy, has play, vibrates strongly or if the car does not keep a straight line. Have the car towed or ask the garage for advice.",
       "tyres": "Tyres: do not drive with a flat tyre, a bulge, a cut or visible cords. Fit the spare wheel or have the car towed."
+    }
+  },
+  "GarageOptions": {
+    "kinds": {
+      "general": "General repairs",
+      "specialist": "Specialist"
+    },
+    "specialties": {
+      "bodywork": "Bodywork",
+      "glazing": "Glazing",
+      "injection": "Fuel injection",
+      "turbo": "Turbo",
+      "automatic_gearbox": "Automatic gearbox",
+      "air_conditioning": "Air conditioning",
+      "electrical": "Auto electrics",
+      "ev_hybrid": "Electric and hybrid",
+      "tyres": "Tyres",
+      "exhaust": "Exhaust",
+      "lpg": "LPG"
+    },
+    "vehicleTypes": {
+      "car": "Car",
+      "van": "Van",
+      "four_by_four": "4x4",
+      "motorhome": "Motorhome"
+    },
+    "certifications": {
+      "electrical_qualification": "Electrical safety qualification (electric and hybrid vehicles)",
+      "refrigerant_handling": "Refrigerant handling certificate"
     }
   }
 }

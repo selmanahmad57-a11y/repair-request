@@ -38,12 +38,13 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
     await resolveVehicleSelection(selection);
   const config = getConfig();
   const country = await config.getSetting("platform.default_country");
-  const [sources, minQueryLength, plateExample, suggestions, preferred] = await Promise.all([
+  const [sources, minQueryLength, plateExample, suggestions, preferred, vehicleTypes] = await Promise.all([
     listDataSources(),
     config.getSetting("search.min_query_length"),
     config.getSetting("plate.example", country),
     vehicle || query === "" ? null : searchVehicles(query),
     preferredGarage(),
+    config.getSetting("vehicle.types"),
   ]);
 
   const formKey = JSON.stringify(selection);
@@ -125,7 +126,7 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
       {vehicle && (
         <section aria-labelledby="request-title">
           <h2 id="request-title">{t("requestTitle")}</h2>
-          <RequestForm selection={requestFields} plateExample={plateExample} />
+          <RequestForm selection={requestFields} plateExample={plateExample} vehicleTypes={vehicleTypes} />
         </section>
       )}
 

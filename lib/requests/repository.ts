@@ -8,6 +8,8 @@ export interface NewDraftRequest {
   language: string;
   countryCode: string;
   vehicle: ResolvedVehicle;
+  /** Paramètre vehicle.types (F4 : seuls les garages qui acceptent ce type sont proposés). */
+  vehicleType: string;
   /** Plaque déjà chiffrée (lib/plate), ou null. */
   plateEncrypted: string | null;
   /** Garage choisi depuis sa page publique, ou null. */
@@ -29,6 +31,7 @@ export async function createDraftRequest(input: NewDraftRequest): Promise<string
       generationId: vehicle.generation?.id ?? null,
       variantId: vehicle.variant?.id ?? null,
       energy: vehicle.energy,
+      vehicleType: input.vehicleType,
       displacementCc: vehicle.displacementCc,
       powerHp: vehicle.powerHp,
       plateEncrypted: input.plateEncrypted,
@@ -54,6 +57,7 @@ export async function getRequestSummaryByToken(token: string) {
       generationName: vehicleGenerations.name,
       variantLabel: vehicleVariants.label,
       energy: requests.energy,
+      vehicleType: requests.vehicleType,
       displacementCc: sql<number | null>`coalesce(${vehicleVariants.displacementCc}, ${requests.displacementCc})`,
       powerHp: requests.powerHp,
       powerKw: vehicleVariants.powerKw,

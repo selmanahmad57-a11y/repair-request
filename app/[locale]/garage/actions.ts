@@ -12,9 +12,9 @@ import { closeGarageSession, consumeLoginToken, CAN_SIGN_IN, openGarageSession, 
 import { evaluateEligibility } from "@/lib/garages/eligibility";
 import { locateGarage } from "@/lib/garages/location";
 import { parseProfileForm, type ProfileErrors } from "@/lib/garages/profile";
+import { loadProfileOptions, PROFILE_LISTS, type ProfileList } from "@/lib/garages/profile-options";
 import { saveGarageProfile } from "@/lib/garages/profile-repository";
 import { createGarage, findGarageByEmail, garageExists, getGarage } from "@/lib/garages/repository";
-import { loadCatalog } from "@/lib/catalog/repository";
 import { requireGarage } from "@/lib/garages/auth";
 import { clientIp } from "@/lib/http/client-ip";
 import { consumeRateLimit } from "@/lib/rate-limit";
@@ -180,26 +180,15 @@ export async function logoutGarageAction(): Promise<void> {
 export interface ProfileState {
   errors?: ProfileErrors;
   /** Saisie renvoyée après une erreur. */
-  values?: { fields: Record<string, string>; services: string[]; languages: string[] };
+  values?: { fields: Record<string, string>; lists: Record<ProfileList, string[]> };
 }
 
 /** F8 — enregistrement du profil (horaires, prestations, langues parlées, rayon d'intervention). */
 export async function saveProfileAction(_previous: ProfileState, form: FormData): Promise<ProfileState> {
   const locale = await getLocale();
   const garageId = await requireGarage(locale);
-  const config = getConfig();
-  const [catalog, spokenLanguages, radiusMin, radiusMax] = await Promise.all([
-    loadCatalog(locale),
-    config.getSetting("garage.spoken_languages"),
-    config.getSetting("garage.radius_min_km"),
-    config.getSetting("garage.radius_max_km"),
-  ]);
-  const parsed = parseProfileForm(form, {
-    itemIds: new Set(catalog.items.map((item) => item.id)),
-    spokenLanguages,
-    radiusMin,
-    radiusMax,
-  });
+  const { options } = await loadProfileOptions(locale);
+  const parsed = parseProfileForm(form, options);
   if (!parsed.ok) {
     const fields = Object.fromEntries(
       [...form.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string" && !entry[0].startsWith("$")),
@@ -208,8 +197,9 @@ export async function saveProfileAction(_previous: ProfileState, form: FormData)
       errors: parsed.errors,
       values: {
         fields,
-        services: form.getAll("services").filter((v): v is string => typeof v === "string"),
-        languages: form.getAll("languages").filter((v): v is string => typeof v === "string"),
+        lists: Object.fromEntries(
+          PROFILE_LISTS.map((name) => [name, form.getAll(name).filter((v): v is string => typeof v === "string")]),
+        ) as Record<ProfileList, string[]>,
       },
     };
   }

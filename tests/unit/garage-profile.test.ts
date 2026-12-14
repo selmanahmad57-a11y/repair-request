@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { queryText, toGeoPoint } from "@/lib/geocoding/adapters/fr-geoplateforme";
 import { timeDate, weekdayDate } from "@/lib/garages/format";
-import { hoursFieldName, normalizeTime, parseProfileForm, type FormFields } from "@/lib/garages/profile";
+import { hoursFieldName, normalizeTime, parseProfileForm, type FormFields, type ProfileOptions } from "@/lib/garages/profile";
+import { ENERGIES } from "@/lib/vehicles/selection";
 import { garageSlugBase, slugify } from "@/lib/garages/slug";
 
 describe("adresse de la page publique", () => {
@@ -42,7 +43,27 @@ function fields(entries: Record<string, string | string[]>): FormFields {
   };
 }
 
-const options = { itemIds: new Set([10, 11, 12]), spokenLanguages: ["fr", "en", "ar"], radiusMin: 1, radiusMax: 50 };
+const options: ProfileOptions = {
+  itemIds: new Set([10, 11, 12]),
+  spokenLanguages: ["fr", "en", "ar"],
+  radiusMin: 1,
+  radiusMax: 50,
+  specialties: ["bodywork", "injection"],
+  energies: ENERGIES,
+  vehicleTypes: ["car", "van", "motorhome"],
+  makeIds: new Set([3, 4]),
+  certifications: ["electrical_qualification", "refrigerant_handling"],
+};
+/** Cases obligatoires (au moins une énergie, un type de véhicule). */
+const accepted = { energies: ["diesel"], vehicleTypes: ["car"] };
+const capabilities = {
+  kind: "general",
+  specialties: [],
+  acceptedEnergies: ["diesel"],
+  acceptedVehicleTypes: ["car"],
+  brandMakeIds: [],
+  certifications: [],
+};
 
 describe("profil du garage : lecture du formulaire", () => {
   it("horaires avec pause de midi, journée continue, jour fermé", () => {
@@ -58,6 +79,7 @@ describe("profil du garage : lecture du formulaire", () => {
         radiusKm: "20",
         services: ["10", "12", "12", "99", "x"],
         languages: ["fr", "ar", "xx"],
+        ...accepted,
       }),
       options,
     );
@@ -72,6 +94,7 @@ describe("profil du garage : lecture du formulaire", () => {
         serviceIds: [10, 12],
         languages: ["fr", "ar"],
         radiusKm: 20,
+        ...capabilities,
       },
     });
   });
@@ -89,6 +112,7 @@ describe("profil du garage : lecture du formulaire", () => {
         [hoursFieldName(4, 0, "open")]: "25:00",
         [hoursFieldName(4, 0, "close")]: "26:00",
         radiusKm: "20",
+        ...accepted,
       }),
       options,
     );
@@ -96,11 +120,48 @@ describe("profil du garage : lecture du formulaire", () => {
   });
 
   it("rayon : entier dans les bornes des paramètres", () => {
-    expect(parseProfileForm(fields({ radiusKm: "0" }), options)).toEqual({ ok: false, errors: { radius: "range" } });
-    expect(parseProfileForm(fields({ radiusKm: "51" }), options)).toEqual({ ok: false, errors: { radius: "range" } });
-    expect(parseProfileForm(fields({ radiusKm: "12.5" }), options)).toEqual({ ok: false, errors: { radius: "invalid" } });
-    expect(parseProfileForm(fields({}), options)).toEqual({ ok: false, errors: { radius: "invalid" } });
-    expect(parseProfileForm(fields({ radiusKm: "50" }), options).ok).toBe(true);
+    expect(parseProfileForm(fields({ radiusKm: "0", ...accepted }), options)).toEqual({ ok: false, errors: { radius: "range" } });
+    expect(parseProfileForm(fields({ radiusKm: "51", ...accepted }), options)).toEqual({ ok: false, errors: { radius: "range" } });
+    expect(parseProfileForm(fields({ radiusKm: "12.5", ...accepted }), options)).toEqual({ ok: false, errors: { radius: "invalid" } });
+    expect(parseProfileForm(fields(accepted), options)).toEqual({ ok: false, errors: { radius: "invalid" } });
+    expect(parseProfileForm(fields({ radiusKm: "50", ...accepted }), options).ok).toBe(true);
+  });
+
+  it("spécialiste : domaines proposés uniquement, au moins un ; généraliste : domaines ignorés", () => {
+    const specialist = parseProfileForm(
+      fields({ radiusKm: "20", ...accepted, kind: "specialist", specialties: ["injection", "bodywork", "turbo"] }),
+      options,
+    );
+    // « turbo » n'est pas proposé par le paramètre : ignoré. Ordre : celui du paramètre.
+    expect(specialist.ok && specialist.value).toMatchObject({ kind: "specialist", specialties: ["bodywork", "injection"] });
+    expect(parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "specialist", specialties: ["turbo"] }), options)).toEqual({
+      ok: false,
+      errors: { specialties: "required" },
+    });
+    const general = parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "general", specialties: ["injection"] }), options);
+    expect(general.ok && general.value).toMatchObject({ kind: "general", specialties: [] });
+    const unknownKind = parseProfileForm(fields({ radiusKm: "20", ...accepted, kind: "admin" }), options);
+    expect(unknownKind.ok && unknownKind.value.kind).toBe("general");
+  });
+
+  it("énergies et types de véhicules : au moins un de chaque, valeurs proposées uniquement", () => {
+    expect(parseProfileForm(fields({ radiusKm: "20", energies: ["coal"], vehicleTypes: ["four_by_four"] }), options)).toEqual({
+      ok: false,
+      errors: { energies: "required", vehicleTypes: "required" },
+    });
+    const result = parseProfileForm(
+      fields({ radiusKm: "20", energies: ["electric", "petrol"], vehicleTypes: ["van", "car"] }),
+      options,
+    );
+    expect(result.ok && result.value).toMatchObject({ acceptedEnergies: ["petrol", "electric"], acceptedVehicleTypes: ["car", "van"] });
+  });
+
+  it("marques (facultatives) et certifications déclarées : valeurs connues uniquement", () => {
+    const result = parseProfileForm(
+      fields({ radiusKm: "20", ...accepted, brands: ["4", "4", "99", "x"], certifications: ["refrigerant_handling", "iso9001"] }),
+      options,
+    );
+    expect(result.ok && result.value).toMatchObject({ brandMakeIds: [4], certifications: ["refrigerant_handling"] });
   });
 
   it("normalise les heures", () => {

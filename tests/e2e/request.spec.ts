@@ -22,11 +22,15 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
   test("plaque invalide refusée, puis plaque valide chiffrée en base avec l'id de clé", async ({ page }) => {
     await chooseClio4Diesel(page);
     const plate = page.getByLabel("Plaque d'immatriculation (facultatif)");
+    // Type de véhicule (F4) : le premier est présélectionné ; le choix est conservé après une erreur.
+    await expect(page.getByRole("radio", { name: "Voiture" })).toBeChecked();
+    await page.getByRole("radio", { name: "Utilitaire" }).check();
     await plate.fill("AB-12-CD");
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "ne correspond pas au format attendu" })).toBeVisible();
     await expect(plate).toHaveAttribute("aria-invalid", "true");
     await expect(plate).toHaveValue("AB-12-CD");
+    await expect(page.getByRole("radio", { name: "Utilitaire" })).toBeChecked();
 
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
@@ -37,12 +41,14 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
 
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Votre demande est commencée");
     await expect(page.getByTestId("plate-status")).toHaveText("Enregistrée (chiffrée)");
+    await expect(page.locator(".summary__vehicle")).toContainText("Utilitaire");
     await expect(page.locator("body")).not.toContainText("AB-123-CD");
 
-    const [row] = await sql().query("select plate_encrypted, energy, access_token_hash from requests where access_token_hash = $1", [
+    const [row] = await sql().query("select plate_encrypted, energy, vehicle_type, access_token_hash from requests where access_token_hash = $1", [
       sha256(token),
     ]);
     expect(row?.energy).toBe("diesel");
+    expect(row?.vehicle_type).toBe("van");
     // Format « v1:<id de clé>:<iv>:<tag>:<chiffré> », id de la clé active de l'environnement.
     expect(row?.plate_encrypted).toMatch(/^v1:[A-Za-z0-9_-]+:[\w-]+:[\w-]+:[\w-]+$/);
     if (process.env.PLATE_ENCRYPTION_KEY_ID) {
