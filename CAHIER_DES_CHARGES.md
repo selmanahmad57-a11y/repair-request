@@ -228,10 +228,10 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | Migrations | drizzle-kit, versionnées dans le dépôt |
 | Recherche | PostgreSQL : extensions `pg_trgm` (fautes) et `unaccent` (accents) + table de synonymes |
 | Traductions | next-intl |
-| Fichiers (photos, audio) | Stockage objet compatible S3 hébergé en UE (Neon ne stocke pas de fichiers) |
+| Fichiers (photos, audio) | Stockage objet compatible S3 hébergé en UE, derrière une interface interne (`/lib/storage`) — choix en annexe A |
 | Authentification garages | Lien magique par e-mail (pas de mot de passe en V1) |
-| E-mail / SMS | Fournisseur UE (ex. Brevo) derrière une interface interne |
-| IA | Fournisseur derrière une interface interne (transcription, traduction, vision, structuration) — remplaçable |
+| E-mail / SMS | **Resend** (e-mail, envoi depuis l'Irlande) et **Twilio** (SMS, région Irlande IE1), derrière une interface interne (`/lib/notify`) ; adaptateur « console » en développement et en test |
+| IA | Fournisseur derrière une interface interne (`/lib/ai` : transcription, traduction, vision, structuration) — remplaçable ; choix en annexe A |
 | Hébergement | Région UE |
 
 **Neon — points à respecter :**
@@ -239,6 +239,54 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - activer `pg_trgm` et `unaccent` par migration ;
 - connexions via le pooler pour les fonctions serverless ;
 - vérifier la région UE du projet avant la mise en production.
+
+**E-mail — Resend** (vérifié le 14 décembre 2026 sur resend.com : documentation, tarifs, DPA, sous-traitants)
+- **Région** : l'envoi depuis l'Irlande (`eu-west-1`) est disponible sur toutes les offres, gratuite comprise. Elle se choisit à l'ajout du domaine ; en changer impose de supprimer puis de recréer le domaine.
+- **Limite importante** : la région ne règle que le lieu d'envoi. Les données du compte (métadonnées des e-mails, journaux, historique de l'API) sont **stockées aux États-Unis**, quelle que soit la région. Tous les sous-traitants listés sont américains (AWS pour l'envoi).
+- **DPA** : il s'applique dès l'acceptation des conditions, sans signature séparée. Il contient les clauses contractuelles types de l'UE (décision 2021/914 ; modules 2 et 3), et Resend est certifié au Data Privacy Framework UE–États-Unis. Les sous-traitants sont annoncés 14 jours à l'avance, et les données sont supprimées dans les 90 jours après la fin du compte.
+- **Prix** :
+  - offre gratuite à 0 $ : 3 000 e-mails par mois, **100 par jour**, 3 domaines, journaux conservés 30 jours ;
+  - offre Pro à 20 $ par mois : 50 000 e-mails, sans limite journalière, puis 0,90 $ les 1 000 e-mails supplémentaires.
+  - L'offre gratuite suffit pour le développement et les essais ; l'offre Pro sera nécessaire au lancement, car 100 e-mails par jour sont vite atteints (3 garages par demande).
+- **API** :
+  - `POST https://api.resend.com/emails`, clé en `Bearer`, `User-Agent` obligatoire ;
+  - clé d'idempotence (256 caractères au plus, valable 24 h) ;
+  - 10 requêtes par seconde par équipe, puis erreur 429 avec `Retry-After`.
+- **Réglages DNS** (à faire sur le domaine d'envoi ; Resend recommande un sous-domaine, ex. `notif.exemple.fr`) :
+  - **SPF** : enregistrement TXT sur le sous-domaine de retour (`send` par défaut, ex. `send.notif.exemple.fr`), valeur `v=spf1 include:amazonses.com ~all` ;
+  - **MX** du même sous-domaine de retour : `feedback-smtp.eu-west-1.amazonses.com`, priorité 10 (retours et rebonds) ;
+  - **DKIM** : enregistrement TXT `resend._domainkey` (ex. `resend._domainkey.notif.exemple.fr`), avec la clé publique donnée par Resend ;
+  - Resend indique que les domaines créés après août 2026 peuvent recevoir des enregistrements CNAME à la place : recopier exactement ce qu'affiche le tableau de bord ;
+  - le nom du sous-domaine de retour est fixé à la création et ne peut plus changer. La vérification prend souvent 15 minutes ; la propagation DNS, jusqu'à 72 h ;
+  - **DMARC** : TXT `_dmarc.exemple.fr`, d'abord `v=DMARC1; p=none; rua=mailto:<adresse de rapports>;`, puis `p=quarantine`, puis `p=reject` quand les rapports sont propres. SPF et DKIM doivent passer avant (c'est le cas d'un domaine vérifié).
+
+**SMS — Twilio** (vérifié le 14 décembre 2026 sur twilio.com : règles pour la France, tarifs, DPA, région IE1)
+- **Prix France** : **0,0798 $ par SMS** sortant, quel que soit l'opérateur (Orange, SFR, Bouygues, Free…), par segment de 160 caractères (70 en Unicode : arabe, emoji).
+  - Les messages en échec sont facturés 0,001 $. L'expéditeur alphanumérique est gratuit, sans abonnement mensuel.
+  - Des frais d'opérateur peuvent s'ajouter.
+- **Règles d'envoi en France** :
+  - **expéditeur alphanumérique obligatoire** pour les SMS d'entreprise ; les numéros internationaux ne sont pas acceptés par les opérateurs français ;
+  - pas d'enregistrement préalable demandé par les opérateurs ;
+  - **aucun caractère spécial** (risque de non-distribution et d'amendes), 11 caractères au plus ;
+  - pas de nom générique (« SMS », « Info », « Verify », « Support »…) ; une lettre d'autorisation peut être exigée pour certains noms sensibles ;
+  - l'expéditeur alphanumérique est à sens unique : le destinataire ne peut pas répondre, le SMS renvoie donc vers un lien ;
+  - chez NRJ Mobile et Truphone, l'expéditeur est remplacé par un numéro court aléatoire ;
+  - **horaires** : les SMS **commerciaux** ne partent que du lundi au samedi, de 8 h à 21 h 30, hors jours fériés. Les SMS **transactionnels** (nos notifications de demande, réponse, rendez-vous, rappel) en sont exemptés ;
+  - consentement du destinataire, mention STOP (ou lien de désinscription) pour tout message commercial. Respect du code de conduite AF2M ;
+  - contenus interdits (adultes, substances contrôlées) ; liens sur notre propre domaine plutôt que des raccourcisseurs, filtrés par les agrégateurs.
+- **Région Irlande (IE1)** :
+  - ouverte à tout client. Le texte et le numéro du destinataire y sont traités et stockés jusqu'à la remise aux opérateurs ;
+  - le support (« follow-the-sun ») peut y accéder depuis l'extérieur de l'UE, et les opérateurs peuvent traiter les données hors UE ;
+  - clés d'API propres à la région ; API `https://api.dublin.ie1.twilio.com`.
+- **DPA** : il fait partie du contrat et contient les clauses contractuelles types de l'UE. Twilio dispose de règles d'entreprise contraignantes (BCR).
+- **Ordre de grandeur** : 2 SMS par demande et 500 demandes par mois donnent 1 000 SMS, soit environ 80 $ par mois. **Le SMS est de loin le premier coût variable** : le réserver aux événements utiles (réponse reçue, rappel de rendez-vous), avec des nombres en paramètres (F7).
+
+**Interfaces (S10)** :
+- `/lib/notify` : `sendEmail` et `sendSms`. Adaptateurs `console` (développement et tests), `resend` et `twilio`, choisis par les variables `NOTIFY_EMAIL_ADAPTER` et `NOTIFY_SMS_ADAPTER`. Aucun destinataire en clair dans les journaux ni dans les erreurs.
+- `/lib/ai` : transcription, traduction, sortie structurée (validée par un schéma Zod, sinon mode dégradé), coût et traçabilité de chaque appel. Le texte envoyé à l'IA passe obligatoirement par le masquage des données personnelles.
+- `/lib/storage` : écriture, lecture, suppression, lien temporaire ; vérification du type réel des fichiers. Clés sans donnée personnelle.
+- `/prompts` : un fichier par version.
+- Adaptateurs factices pour l'IA et le stockage ; les fournisseurs réels seront branchés en S11 et S12, après décision (annexe A).
 
 ---
 
@@ -357,9 +405,10 @@ Aucune donnée Google Maps / Places n'est stockée.
 ---
 
 ## 12. Points à valider avant le développement
-- Fournisseur IA (prix, hébergement UE, conditions sur les données).
-- Fournisseur SMS et coût par message.
-- Stockage objet UE pour les photos et l'audio.
+- Fournisseur IA : **recommandation en annexe A, à valider** (Gemini Flash-Lite sur Vertex AI, région UE).
+- ~~Fournisseur SMS et coût par message.~~ **Décidé (décembre 2026)** : Twilio, 0,0798 $ par SMS en France (§6). E-mail : Resend (§6).
+- Stockage objet UE pour les photos et l'audio : **recommandation en annexe A, à valider** (stockage objet de Neon, Francfort).
+- Photos et plaques : une photo de voiture peut montrer la plaque, qui ne doit pas être envoyée à l'IA (§8). À décider avant S12 : flouter la plaque avant l'envoi, ou demander à l'automobiliste de cadrer sans la plaque et l'avertir.
 - Région UE du projet Neon et extensions disponibles.
 - ~~Liste initiale des véhicules (source et licence).~~ **Décidé (décembre 2026)** :
   - **Wikidata** (CC0) pour les marques, modèles et générations, limité aux 40 marques les plus vendues en France (rangs 1 à 20 : immatriculations 2025, PFA ; rangs 21 à 40 : complément à valider) ;
@@ -369,3 +418,49 @@ Aucune donnée Google Maps / Places n'est stockée.
   - **Option payante pour plus tard** : cars-data.com (licence d'affichage public) ou Auto-Data.net, pour des motorisations détaillées et des données plus complètes.
 - Hébergeur à choisir avant le lancement (Vercel région Francfort, Scaleway ou Clever Cloud), en vérifiant comment il transmet la vraie adresse IP. Le nom de l'en-tête lu est paramétrable (`CLIENT_IP_HEADER`) ; il doit être un en-tête que l'hébergeur écrase lui-même, sinon la limite par IP peut être contournée.
 - Relecture juridique des conditions d'utilisation.
+
+---
+
+## Annexe A — IA et stockage : comparatif (14 décembre 2026)
+
+Offres à l'usage, sans forfait mensuel fixe. Les offres qui réutilisent les données envoyées pour l'entraînement sont écartées. Sources : pages de prix et conditions des fournisseurs, lues le 14 décembre 2026 ; les prix sont en dollars, hors taxes.
+
+**Hypothèses pour 500 demandes par mois** :
+- chaque demande compte 3 photos réduites à 1 024 px de côté (environ 250 Ko chacune), un message vocal d'une minute (environ 64 kbit/s, soit 0,5 Mo), un prompt d'environ 4 000 tokens (consignes, extrait du catalogue, description) et une réponse d'environ 600 tokens ;
+- tokens par photo : Gemini, 258 par tuile de 768 px (2 tuiles par photo) ; Mistral, largeur × hauteur / 784 ; Claude, environ largeur × hauteur / 750. Pour OpenAI, faute de chiffre publié pour ce modèle, on suppose environ 1 000 tokens par photo ;
+- audio Gemini : 32 tokens par seconde.
+
+### IA (transcription, traduction, photos, sortie structurée)
+
+| Option | Prix | Coût estimé / mois | Hébergement du traitement | Entraînement sur nos données |
+|---|---|---|---|---|
+| **Gemini 3.5 Flash-Lite — Vertex AI, multirégion `eu`** (un seul appel : voix + photos + texte → JSON) | Monde : 0,30 $ / M tokens en entrée (texte, image, audio), 2,50 $ en sortie. En `eu`, environ 0,33 $ / 2,75 $ (prix relevé chez des revendeurs ; la page de Google n'a pas pu être lue : à confirmer dans la console) | **≈ 2,1 $** | **UE** (traitement dans la multirégion `eu`, disponible en paiement à l'usage d'après la fiche du modèle) | Non : Google ne s'en sert pas sans autorisation ; cache effacé sous 24 h, désactivable |
+| Mistral — point d'accès UE `api.eu.mistral.ai` (+10 %) : Ministral 3 8B (photos, JSON) + Voxtral Mini Transcribe 3 | 0,15 $ / 0,15 $ par M tokens ; transcription 0,0035 $ par minute ; +10 % en UE | ≈ 2,6 $ | **UE / AELE** (société européenne). Modèles servis en UE à vérifier par `models.list` avec une clé | Non (conditions commerciales, §4.2), sauf accord ou modèles « Labs » |
+| Gemini 2.5 Flash-Lite — API Gemini, offre payante | 0,10 $ en entrée (0,30 $ pour l'audio), 0,40 $ en sortie | ≈ 0,7 $ | Mondial (pas d'UE). Modèle ancien : Vertex annonce son retrait, l'API Gemini non | Non en offre payante. **L'offre gratuite est exclue** : données réutilisées et interdite pour des utilisateurs dans l'EEE |
+| OpenAI gpt-6-luna + gpt-4o-mini-transcribe | 0,10 $ / 0,50 $ par M tokens ; 0,003 $ par minute | ≈ 2,0 $ | Mondial. Région Europe seulement après validation commerciale (+10 % pour les modèles récents) | Non par défaut ; journaux 30 jours (aucun pour la transcription) |
+| Claude Haiku 5.5 (Anthropic) + transcription séparée (Claude ne lit pas l'audio) | 0,10 $ / 0,50 $ par M tokens + 0,0035 $ par minute (Voxtral) | ≈ 2,3 $ | Mondial ou États-Unis seulement sur l'API d'Anthropic | Non par défaut ; données supprimées sous 30 jours |
+
+À ce volume, toutes les options coûtent entre 1 et 3 $ par mois : **le critère décisif est l'hébergement, pas le prix**. Les modèles légers de Mistral ne sont pas plus chers que les autres ; ce sont ses grands modèles qui le sont.
+
+### Stockage objet (photos et audio)
+
+Volume : environ 1,25 Mo par demande, soit 0,63 Go par mois. Avec une conservation de 6 mois (paramètre `retention.unfinished_request_months`), le stock se stabilise vers **4 Go**, et 7,5 Go sur 12 mois. Sortie de données : chaque fichier est lu par l'IA et par au plus 3 garages, soit environ 2,5 Go par mois.
+
+| Option | Prix | Coût estimé / mois | Hébergement | Remarques |
+|---|---|---|---|---|
+| **Stockage objet de Neon** | 5 Go par projet inclus dans l'offre gratuite ; ensuite 0,023 $ par Go-mois, sans frais par opération | **0 $** (≈ 0,10 $ au-delà de l'offre gratuite) | **Francfort** (`aws-eu-central-1`), dans la région du projet, sans réplication | Compatible S3, liens présignés. Les fichiers suivent les branches de la base (copie à l'écriture) : dev, préproduction et CI isolées sans effort. **Aucun nouveau sous-traitant.** La sortie de données compte dans le transfert du projet : 5 Go par mois en offre gratuite (partagés avec la base, puis HTTP 402), 500 Go en offre Launch. Aucune mention de version bêta ni de disponibilité générale |
+| Cloudflare R2, juridiction `eu` | 10 Go et 1 million d'écritures par mois gratuits ; ensuite 0,0185 $ par Go-mois (au 1er janvier 2027, contre 0,015 $ avant) ; sortie gratuite | 0 $ | **UE garantie** (bucket créé en juridiction `eu`, point d'accès `<compte>.eu.r2.cloudflarestorage.com`) | Nouveau sous-traitant (société américaine). Juridiction non modifiable après création |
+| Backblaze B2, région EU Central | 6,95 $ par To-mois ; 10 Go gratuits ; sortie gratuite jusqu'à 3 fois le volume stocké | 0 $ | **Amsterdam** (région choisie à la création du compte, non modifiable) | Nouveau sous-traitant (société américaine) |
+| Écartés | Hetzner : forfait de base de 6,49 € par mois. OVHcloud : prix illisible sur son site, non vérifié. Scaleway : jugé trop cher | — | — | — |
+
+### Recommandation
+
+- **IA : Gemini 3.5 Flash-Lite sur Vertex AI, multirégion `eu`**. C'est l'option la moins chère hébergée en UE, environ **2 $ par mois** pour 500 demandes.
+  - Un seul appel suffit, car le modèle lit la voix, les photos et le texte et rend une sortie structurée (JSON).
+  - Le traitement reste dans l'UE, les données ne servent pas à l'entraînement, et la facturation est à l'usage.
+  - Le prix UE est à confirmer dans la console Google Cloud au moment de créer le compte.
+  - **Alternative** : Mistral, point d'accès UE, environ 2,6 $ par mois. C'est une société européenne, mais il faut deux appels et vérifier quels modèles sont servis en UE.
+- **Stockage : le stockage objet de Neon**, à Francfort. Il coûte **0 $** tant que l'on reste sous 5 Go, n'ajoute aucun fournisseur et suit les branches de la base.
+  - **Alternative** : Cloudflare R2 en juridiction `eu`, également 0 $. À préférer si le projet Neon reste en offre gratuite et que le transfert mensuel de 5 Go devient juste.
+- **Total IA et stockage : environ 2 $ par mois** pour 500 demandes. Par comparaison, les SMS coûtent environ 80 $ et Resend Pro 20 $ (§6).
+- Ces deux recommandations restent conformes au RGPD avec un DPA et une région UE. Les fournisseurs américains restent soumis au droit américain (CLOUD Act) ; seul Mistral y échappe.

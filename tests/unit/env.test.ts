@@ -60,6 +60,7 @@ describe("integrationEnvSchema", () => {
     GEOCODER_FR_URL: "https://data.geopf.fr/geocodage/",
     GEOCODER_USER_AGENT: "service (contact@exemple.fr)",
     NOTIFY_EMAIL_ADAPTER: "console",
+    NOTIFY_SMS_ADAPTER: "console",
   };
   it("accepte une configuration complète, sans « / » final", () => {
     expect(integrationEnvSchema.parse(env).APP_BASE_URL).toBe("https://exemple.fr");
@@ -72,5 +73,37 @@ describe("integrationEnvSchema", () => {
   });
   it("NOTIFY_OUTBOX_DIR vide (comme dans .env.example) : considéré comme absent", () => {
     expect(integrationEnvSchema.parse({ ...env, NOTIFY_OUTBOX_DIR: "" }).NOTIFY_OUTBOX_DIR).toBeUndefined();
+  });
+
+  it("NOTIFY_SMS_ADAPTER est obligatoire", () => {
+    expect(integrationEnvSchema.safeParse({ ...env, NOTIFY_SMS_ADAPTER: undefined }).success).toBe(false);
+  });
+  it("Resend : URL, clé et expéditeur obligatoires", () => {
+    expect(integrationEnvSchema.safeParse({ ...env, NOTIFY_EMAIL_ADAPTER: "resend", RESEND_API_KEY: "re_x" }).success).toBe(false);
+    const resend = {
+      ...env,
+      NOTIFY_EMAIL_ADAPTER: "resend",
+      RESEND_API_URL: "https://api.resend.com/",
+      RESEND_API_KEY: "re_x",
+      NOTIFY_EMAIL_FROM: "Service <n@notif.exemple.fr>",
+    };
+    expect(integrationEnvSchema.parse(resend).RESEND_API_URL).toBe("https://api.resend.com");
+  });
+  it("Twilio : identifiants au bon format et expéditeur alphanumérique sans caractère spécial", () => {
+    const twilio = {
+      ...env,
+      NOTIFY_SMS_ADAPTER: "twilio",
+      TWILIO_API_URL: "https://api.dublin.ie1.twilio.com",
+      TWILIO_ACCOUNT_SID: `AC${"0".repeat(32)}`,
+      TWILIO_API_KEY_SID: `SK${"0".repeat(32)}`,
+      TWILIO_API_KEY_SECRET: "secret",
+      TWILIO_SMS_SENDER: "RepairReq",
+    };
+    expect(integrationEnvSchema.safeParse(twilio).success).toBe(true);
+    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "Repair-Req" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "RepairRequest" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_SMS_SENDER: "12345" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_ACCOUNT_SID: "AC123" }).success).toBe(false);
+    expect(integrationEnvSchema.safeParse({ ...twilio, TWILIO_API_KEY_SECRET: "" }).success).toBe(false);
   });
 });

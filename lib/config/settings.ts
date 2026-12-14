@@ -105,6 +105,8 @@ export const settingSchemas = {
   "geocoder.timeout_ms": positiveInteger,
   /** F8 — score minimal (entre 0 et 1) pour accepter le premier résultat du géocodage. */
   "geocoder.min_score": z.number().gt(0).lte(1),
+  /** F7 — délai maximal d'une requête au fournisseur d'e-mail ou de SMS, en millisecondes. */
+  "notify.timeout_ms": positiveInteger,
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;

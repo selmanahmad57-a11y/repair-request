@@ -78,6 +78,18 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
  * Intégrations (inscription des garages, F8) : validées au démarrage du serveur (instrumentation.ts), mais pas par
  * les scripts de données, qui n'en ont pas besoin.
  */
+const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
+const optionalText = z.preprocess(emptyToUndefined, z.string().trim().min(1).optional());
+const optionalUrl = z.preprocess(
+  emptyToUndefined,
+  z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")).optional(),
+);
+/**
+ * Expéditeur alphanumérique d'un SMS : 11 caractères au plus (limite des réseaux mobiles), lettres et chiffres
+ * seulement (en France, les caractères spéciaux sont interdits), au moins une lettre.
+ */
+export const smsSender = z.string().regex(/^(?=.*[A-Za-z])[A-Za-z0-9]{1,11}$/, "11 lettres ou chiffres au plus, dont une lettre");
+
 export const integrationEnvSchema = z.object({
   // Adresse publique du site, pour les liens envoyés par e-mail (ex. https://exemple.fr, http://localhost:3000).
   APP_BASE_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
@@ -90,11 +102,35 @@ export const integrationEnvSchema = z.object({
   GEOCODER_FR_URL: z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")),
   // User-Agent des requêtes de géocodage (nom du service et moyen de contact).
   GEOCODER_USER_AGENT: z.string().trim().min(1),
-  // Envoi des e-mails (lib/notify). « console » : développement, le message est affiché dans la console du serveur.
-  // Le vrai fournisseur sera ajouté en S10.
-  NOTIFY_EMAIL_ADAPTER: z.enum(["console"]),
+  // Envoi des e-mails (lib/notify) : « console » (développement et tests : message affiché dans la console du serveur,
+  // rien n'est envoyé) ou « resend » (Resend, envoi depuis l'Irlande ; voir le cahier des charges, §6).
+  NOTIFY_EMAIL_ADAPTER: z.enum(["console", "resend"]),
+  // Expéditeur des e-mails, ex. « Nom du service <notifications@notif.exemple.fr> » (domaine vérifié chez Resend).
+  NOTIFY_EMAIL_FROM: optionalText,
+  // Resend : adresse de l'API (https://api.resend.com) et clé d'API (droit « envoi » seulement).
+  RESEND_API_URL: optionalUrl,
+  RESEND_API_KEY: optionalText,
+  // Envoi des SMS : « console » (développement et tests) ou « twilio » (Twilio, région Irlande IE1).
+  NOTIFY_SMS_ADAPTER: z.enum(["console", "twilio"]),
+  // Twilio : adresse de l'API de la région (IE1 : https://api.dublin.ie1.twilio.com), compte, clé d'API de la région.
+  TWILIO_API_URL: optionalUrl,
+  TWILIO_ACCOUNT_SID: z.preprocess(emptyToUndefined, z.string().regex(/^AC[0-9a-f]{32}$/, "identifiant de compte Twilio (AC…)").optional()),
+  TWILIO_API_KEY_SID: z.preprocess(emptyToUndefined, z.string().regex(/^SK[0-9a-f]{32}$/, "identifiant de clé d'API Twilio (SK…)").optional()),
+  TWILIO_API_KEY_SECRET: optionalText,
+  // Expéditeur alphanumérique des SMS (France : obligatoire pour les SMS d'entreprise, sans caractère spécial).
+  TWILIO_SMS_SENDER: z.preprocess(emptyToUndefined, smsSender.optional()),
   // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
-  NOTIFY_OUTBOX_DIR: z.preprocess((value) => (value === "" ? undefined : value), z.string().trim().min(1).optional()),
+  NOTIFY_OUTBOX_DIR: optionalText,
+}).superRefine((env, ctx) => {
+  const required: Record<string, readonly (keyof typeof env)[]> = {
+    resend: ["NOTIFY_EMAIL_FROM", "RESEND_API_URL", "RESEND_API_KEY"],
+    twilio: ["TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET", "TWILIO_SMS_SENDER"],
+  };
+  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER]) {
+    for (const key of required[adapter] ?? []) {
+      if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `obligatoire avec l'adaptateur « ${adapter} »` });
+    }
+  }
 });
 
 export type IntegrationEnv = z.infer<typeof integrationEnvSchema>;

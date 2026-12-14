@@ -270,5 +270,10 @@
     "key": "geocoder.min_score",
     "countryCode": null,
     "value": 0.5
+  },
+  {
+    "key": "notify.timeout_ms",
+    "countryCode": null,
+    "value": 10000
   }
 ]
