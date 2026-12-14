@@ -166,6 +166,10 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - Le premier canal que le destinataire peut recevoir est utilisé ; les suivants servent de secours en cas d'échec.
   - WhatsApp suppose un numéro, l'accord explicite du destinataire et un modèle approuvé (`notify.whatsapp_templates`, langues dans `notify.whatsapp_languages`).
   - Le lien de connexion des garages part toujours par e-mail.
+- **Modèles WhatsApp** : 36 modèles (9 types × 4 langues, catégorie « utility ») versionnés dans `templates/whatsapp/templates.json`.
+  - Ils sont contrôlés automatiquement : variables, longueur, aucun terme promotionnel ni émoji, toutes les langues.
+  - Ils sont soumis à Meta par `pnpm whatsapp:templates --submit` une fois le compte créé.
+  - Un modèle soumis n'est jamais modifié : on crée une nouvelle version (`_v2`).
 - **SMS** : nombre de segments calculé avant l'envoi (alphabet GSM : 160 puis 153 caractères ; Unicode, dont l'arabe : 70 puis 67), et plafonné par `notify.sms_max_segments`.
 - Modèles de messages en fichiers de traduction, jamais dans le code.
 - Événements : nouvelle demande, nouvelle réponse, rendez-vous confirmé, rappel, annulation, expiration.

@@ -336,15 +336,15 @@
     "key": "notify.whatsapp_templates",
     "countryCode": null,
     "value": {
-      "garage.new_request": "garage_new_request",
-      "garage.appointment_confirmed": "garage_appointment_confirmed",
-      "garage.appointment_reminder": "garage_appointment_reminder",
-      "garage.appointment_cancelled": "garage_appointment_cancelled",
-      "customer.new_quote": "customer_new_quote",
-      "customer.appointment_confirmed": "customer_appointment_confirmed",
-      "customer.appointment_reminder": "customer_appointment_reminder",
-      "customer.appointment_cancelled": "customer_appointment_cancelled",
-      "customer.request_expired": "customer_request_expired"
+      "garage.new_request": "garage_new_request_v1",
+      "garage.appointment_confirmed": "garage_appointment_confirmed_v1",
+      "garage.appointment_reminder": "garage_appointment_reminder_v1",
+      "garage.appointment_cancelled": "garage_appointment_cancelled_v1",
+      "customer.new_quote": "customer_new_quote_v1",
+      "customer.appointment_confirmed": "customer_appointment_confirmed_v1",
+      "customer.appointment_reminder": "customer_appointment_reminder_v1",
+      "customer.appointment_cancelled": "customer_appointment_cancelled_v1",
+      "customer.request_expired": "customer_request_expired_v1"
     }
   },
   {

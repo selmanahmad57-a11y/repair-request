@@ -112,6 +112,12 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Tests e2e : Playwright lance des services externes factices ([tests/e2e/mocks/external-services.mjs](tests/e2e/mocks/external-services.mjs), port 3999) : registre (scénario selon le 4e chiffre du SIRET de test, préfixe `999`) et géocodage (`/geocodage`). Pour lancer les e2e en local : `COMPANY_REGISTRY_FR_URL=http://localhost:3999`, `GEOCODER_FR_URL=http://localhost:3999/geocodage`, et `NOTIFY_OUTBOX_DIR` renseigné.
 - Réglages : `garage.registry_cache_hours`, `garage.registry_timeout_ms`, `garage.{lookup,signup,login}_limit_per_ip` et `_window_minutes`, `garage.login_link_minutes`, `garage.session_days`, `garage.text_max_length`, `garage.terms_version`, `garage.radius_{default,min,max}_km`, `garage.spoken_languages`, `geocoder.cache_days`, `geocoder.timeout_ms`, `geocoder.min_score`, `notify.timeout_ms`, `notify.channels`, `notify.sms_max_segments`, `notify.whatsapp_templates`, `notify.whatsapp_languages`.
 
+## Modèles WhatsApp (F7)
+
+- Texte des 36 modèles (9 types × 4 langues, catégorie « utility ») : [templates/whatsapp/templates.json](templates/whatsapp/templates.json). Ne jamais modifier un modèle déjà soumis : créer `<nom>_v2`, puis mettre à jour `notify.whatsapp_templates`.
+- `pnpm whatsapp:templates` contrôle le fichier sans appel réseau : variables, longueur, aucun texte promotionnel ni émoji, toutes les langues. Ces contrôles tournent aussi dans les tests unitaires.
+- Quand le compte WhatsApp Business existera : `pnpm whatsapp:templates --submit` (soumet les modèles absents chez Meta), puis `--status` pour suivre leur validation (24 h au plus). Variables : `WHATSAPP_API_URL`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_ACCESS_TOKEN`.
+
 ## IA et stockage (interfaces, S10)
 
 - [lib/ai](lib/ai) : interface `AiProvider` (transcription, traduction, sortie structurée), `analyze` (sortie validée par un schéma Zod, sinon mode dégradé), `redactForAi` (seule façon de produire le texte envoyé à l'IA : e-mails, téléphones et plaques masqués), `estimateCost`. Adaptateur factice : [lib/ai/adapters/fake.ts](lib/ai/adapters/fake.ts).
