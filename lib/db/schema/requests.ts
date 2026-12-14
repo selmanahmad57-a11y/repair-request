@@ -82,7 +82,12 @@ export const requestAiAnalyses = pgTable(
       .notNull()
       .references(() => requests.id, { onDelete: "cascade" }),
     status: aiAnalysisStatus("status").notNull(),
+    /** Texte saisi, nettoyé des données personnelles ; vide si l'automobiliste n'a envoyé qu'un message vocal ou des photos. */
     description: text("description").notNull(),
+    /** Transcription du message vocal, nettoyée des données personnelles ; null sans message vocal. */
+    transcript: text("transcript"),
+    /** Échec de la transcription du message vocal (le message reste transmis au garage). */
+    transcriptFailure: varchar("transcript_failure", { length: 32 }),
     detectedLanguage: varchar("detected_language", { length: 16 }),
     garageLanguage: varchar("garage_language", { length: 16 }).notNull(),
     garageTranslation: text("garage_translation"),
@@ -109,4 +114,32 @@ export const requestAiAnalyses = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("request_ai_analyses_request_idx").on(table.requestId, table.createdAt)],
+);
+
+export const mediaKind = pgEnum("media_kind", ["photo", "audio"]);
+
+/**
+ * F3 — photos et messages vocaux d'une demande : références au stockage objet (clé sans donnée personnelle).
+ * Photos réencodées sans métadonnées (EXIF, GPS) avant stockage. Supprimées avec la demande (les objets du stockage
+ * sont purgés par préfixe requests/<id>/).
+ */
+export const requestMedia = pgTable(
+  "request_media",
+  {
+    id: uuid("id").primaryKey(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    analysisId: integer("analysis_id").references(() => requestAiAnalyses.id, { onDelete: "set null" }),
+    kind: mediaKind("kind").notNull(),
+    /** Ordre d'envoi dans l'analyse (0, 1, 2…). */
+    position: smallint("position").notNull(),
+    storageKey: varchar("storage_key", { length: 160 }).notNull().unique(),
+    contentType: varchar("content_type", { length: 64 }).notNull(),
+    byteSize: integer("byte_size").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("request_media_request_idx").on(table.requestId, table.createdAt)],
 );

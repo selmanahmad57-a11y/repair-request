@@ -146,9 +146,31 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - Un seul appel (prompt `issue-analysis`, version fixée par `ai.prompt_versions`). Le catalogue filtré selon l'énergie du véhicule est fourni dans la langue du garage, qui est la langue par défaut du pays. La réponse est validée par Zod : langue détectée, traduction pour le garage, propositions, fiche garage, estimation indicative.
 - Propositions : clés inconnues écartées, confiance minimale `ai.min_confidence`, au plus `ai.max_proposals`. Sans proposition, la demande est « à préciser ». Si la réponse est invalide ou l'IA indisponible, c'est le **mode dégradé** : description nettoyée et traduction simple si possible.
 - L'automobiliste coche ou décoche les propositions, puis valide. Les clés retenues sont enregistrées avec l'analyse.
-- Alerte « ne roulez pas si… » quand une proposition relève d'un système listé dans `ai.safety_system_keys`.
+- Alerte « ne roulez pas si… » quand une proposition déclenche un thème du paramètre `safety.alerts` (voir S12).
 - Chaque analyse (table `request_ai_analyses`) enregistre fournisseur, modèle, prompt et version, jetons, coût (tarifs `ai.model_prices`) et durée.
 - Adaptateurs : factice (`AI_ADAPTER=fake`, développement et CI) et Vertex AI (`AI_ADAPTER=vertex`, codé mais pas encore activé : compte Google Cloud à créer). Voix et photos : S12.
+
+**Mise en œuvre — voix et photos (S12, décembre 2026) :**
+- Message vocal : enregistré dans le navigateur, avec arrêt automatique à `media.voice_max_seconds` (60 s) et un débit calculé pour rester sous `media.voice_max_bytes`. On peut aussi choisir un fichier audio : sa durée est contrôlée dans le navigateur, sa taille et son type réel sur le serveur. Consigne affichée : ne dire ni son nom, ni son numéro, ni sa plaque.
+- Transcription : appel séparé (prompt `transcription` v2, qui remplace aussi les données personnelles par `[phone]`, `[email]`, `[plate]` ou `[name]`). La transcription est ensuite nettoyée par le même filtre que le texte, puis analysée avec le texte saisi. Si la transcription échoue, le message reste joint au garage et l'analyse se fait sur le reste.
+- Photos : au plus `media.photos_max` (3).
+  - Dans le navigateur, elles sont réduites à `media.photo_max_dimension` en JPEG, ce qui garde l'envoi léger.
+  - Sur le serveur, chaque photo est contrôlée (`media.photo_max_bytes`, type réel lu dans le contenu), puis **réencodée avant tout stockage et tout envoi à l'IA**. Le réencodage supprime toutes les métadonnées : EXIF (dont la position GPS, l'appareil et la date), XMP, IPTC et profil ICC. L'orientation est appliquée aux pixels avant suppression. Un test unitaire et un test e2e vérifient l'absence de ces données.
+- **Consigne de cadrage** affichée au-dessus du choix des photos : photographier la panne de près, sans la plaque d'immatriculation ni personne.
+- **Floutage automatique des plaques : évalué, non retenu.** Aucune solution gratuite, exécutable sur notre serveur et fiable n'a été trouvée (évaluation du 14/12/2026) :
+  - le meilleur détecteur libre publié (open-image-models, YOLOv9, licence MIT) annonce un rappel de 0,917, soit environ une plaque sur douze non floutée, sans validation publiée sur les plaques européennes ;
+  - la licence est ambiguë : poids sous MIT, mais architecture YOLOv9 de référence sous GPL-3.0 ;
+  - le détecteur européen EULPR est sous une licence « MIT modifiée » avec la mention « All Rights Reserved » ;
+  - il faudrait un moteur ONNX natif sur un hébergement sans serveur.
+  - Un floutage qui oublie des plaques donnerait une fausse garantie. La consigne de cadrage reste donc la mesure retenue ; voir §12.
+- Prompt `issue-analysis` v2 : il annonce la transcription et les photos, et interdit de lire ou de citer une plaque, une personne ou tout autre élément identifiant visible sur une photo.
+- Fichiers dans le stockage objet (`/lib/storage`), sous la clé `requests/<id>/<photo|audio>/<uuid>`, sans donnée personnelle ni nom d'origine. Ils sont référencés dans `request_media` et servis à l'automobiliste par une route protégée par le jeton de la demande (sans cache partagé). Adaptateurs :
+  - `memory` par défaut (développement et CI) ;
+  - `neon` (stockage objet de Neon, compatible S3, signature SigV4, adressage par chemin, liens présignés de 7 jours au plus), **codé mais désactivé** tant que `STORAGE_ADAPTER` n'est pas défini.
+- **Alertes de sécurité** par thème (paramètre `safety.alerts`) :
+  - les thèmes sont le freinage (tout le système), la direction (crémaillère, assistance, rotules, symptômes de direction) et les pneus (pneus, crevaison, jantes, symptômes de pneus) ;
+  - chaque thème a son propre message ;
+  - les alertes s'affichent dans le résultat de l'analyse et dans le catalogue (symptôme ouvert, liste des pièces d'un système).
 
 ### F4 — Demande de devis
 - Contenu : véhicule, plaque (si fournie), panne(s) catalogue et/ou fiche IA, photos, description originale + traduction, ville, disponibilités souhaitées, contact.
@@ -344,7 +366,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - `/lib/ai` : transcription, traduction, sortie structurée (validée par un schéma Zod, sinon mode dégradé), coût et traçabilité de chaque appel. Le texte envoyé à l'IA passe obligatoirement par le masquage des données personnelles.
 - `/lib/storage` : écriture, lecture, suppression, lien temporaire ; vérification du type réel des fichiers. Clés sans donnée personnelle.
 - `/prompts` : un fichier par version.
-- Adaptateurs factices pour l'IA et le stockage. IA : adaptateur Vertex AI (Gemini, point d'accès multirégion `eu`, compte de service, sortie JSON contrainte par schéma) codé en S11, activé par `AI_ADAPTER=vertex` une fois le compte créé. Stockage réel : S12 (annexe A).
+- Adaptateurs factices pour l'IA et le stockage. IA : adaptateur Vertex AI (Gemini, point d'accès multirégion `eu`, compte de service, sortie JSON contrainte par schéma) codé en S11, activé par `AI_ADAPTER=vertex` une fois le compte créé. Stockage : adaptateur du stockage objet de Neon codé en S12 (`STORAGE_ADAPTER=neon`), désactivé par défaut (stockage en mémoire).
 
 ---
 
@@ -374,8 +396,8 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `requests` | Demande : véhicule, plaque (chiffrée), statut, langue, ville, dates, empreinte du jeton d'accès, garage choisi depuis sa page publique |
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
 | `request_items` | Pannes du catalogue sélectionnées |
-| `request_media` | Photos et audio (références au stockage objet) |
-| `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date |
+| `request_media` | Photos et messages vocaux : demande, analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |
+| `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date ; transcription nettoyée du message vocal et motif d'échec de la transcription |
 | `request_recipients` | Garages destinataires et statut par garage |
 | `quotes` | Réponse garage : prix, disponibilité pièces, délai, commentaire |
 | `quote_slots` | Créneaux proposés |
@@ -465,7 +487,8 @@ Aucune donnée Google Maps / Places n'est stockée.
 ## 12. Points à valider avant le développement
 - Fournisseur IA : **recommandation en annexe A, à valider** (Gemini Flash-Lite sur Vertex AI, région UE).
 - ~~Fournisseur SMS et coût par message.~~ **Recommandé (décembre 2026)** : WhatsApp Cloud de Meta (≈ 0,025 € par message « utility ») en premier, OVHcloud SMS (0,058 € HT) en secours ; Twilio (0,0798 $) conservé mais jugé trop cher (§6). E-mail : Resend (§6).
-- Stockage objet UE pour les photos et l'audio : **recommandation en annexe A, à valider** (stockage objet de Neon, Francfort).
+- Stockage objet UE pour les photos et l'audio : **recommandation en annexe A, à valider** (stockage objet de Neon, Francfort). Adaptateur codé (S12) ; à activer une fois le compartiment et la clé créés.
+- **Plaques visibles sur les photos** : sans floutage automatique fiable (F3, S12), une photo où la plaque apparaît malgré la consigne de cadrage serait stockée et envoyée à l'IA, ce que la règle « jamais de plaque envoyée à l'IA » interdit. Options : accepter ce risque résiduel avec la consigne seule ; ajouter une case « ma photo ne montre pas la plaque » ; ne pas envoyer les photos à l'IA (le garage les voit, l'IA analyse le texte et la voix) ; payer un service de floutage en UE. **À décider.**
 - Photos et plaques : une photo de voiture peut montrer la plaque, qui ne doit pas être envoyée à l'IA (§8). À décider avant S12 : flouter la plaque avant l'envoi, ou demander à l'automobiliste de cadrer sans la plaque et l'avertir.
 - Région UE du projet Neon et extensions disponibles.
 - ~~Liste initiale des véhicules (source et licence).~~ **Décidé (décembre 2026)** :

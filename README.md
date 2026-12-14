@@ -136,7 +136,18 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Adaptateur IA choisi par `AI_ADAPTER` :
   - `fake` ([lib/ai/adapters/dev-fake.ts](lib/ai/adapters/dev-fake.ts)) : propositions par mots communs avec le catalogue et prix fictifs. Les mots `[ia-indisponible]` et `[ia-invalide]` dans le texte simulent une panne et une réponse invalide ;
   - `vertex` ([lib/ai/adapters/vertex.ts](lib/ai/adapters/vertex.ts)) : Gemini sur Vertex AI (multirégion `eu`), jeton OAuth signé avec la clé du compte de service ([lib/ai/adapters/google-auth.ts](lib/ai/adapters/google-auth.ts)). Variables `VERTEX_*` dans [.env.example](.env.example).
-- Paramètres `ai.*` : longueurs, plafonds, confiance minimale, systèmes de sécurité, versions des prompts, tarifs des modèles.
+- Paramètres `ai.*` : longueurs, plafonds, confiance minimale, versions des prompts, tarifs des modèles.
+
+## Message vocal, photos et alertes de sécurité (F3, S12)
+
+- Formulaire : [components/describe](components/describe). L'enregistreur vocal s'arrête à `media.voice_max_seconds`. Les photos (`media.photos_max` au plus) sont réduites dans le navigateur et précédées de la consigne de cadrage.
+- Serveur : [lib/description/media.ts](lib/description/media.ts) contrôle le nombre, la taille et le type réel, puis [lib/media/photo.ts](lib/media/photo.ts) réencode chaque photo **sans aucune métadonnée** (EXIF, GPS, XMP, IPTC, ICC) avant tout stockage.
+- Stockage : [lib/storage/provider.ts](lib/storage/provider.ts), choisi par `STORAGE_ADAPTER` :
+  - `memory`, par défaut ;
+  - `neon` ([lib/storage/adapters/s3.ts](lib/storage/adapters/s3.ts), signature SigV4 vérifiée par les exemples officiels d'AWS). Variables `NEON_STORAGE_*` dans [.env.example](.env.example). Créer le compartiment et une clé `storage:read` + `storage:write` sur la branche Neon.
+- Fichiers servis par `/<locale>/request/<jeton>/media/<id>` (jeton de la demande obligatoire, sans cache).
+- Alertes « ne roulez pas si… » : paramètre `safety.alerts` (thèmes freinage, direction, pneus → entrées du catalogue), [components/safety/SafetyAlerts.tsx](components/safety/SafetyAlerts.tsx).
+- Tests e2e en local avec Google Chrome : `PLAYWRIGHT_CHANNEL=chrome` ; l'enregistrement vocal utilise le micro simulé de Chrome ([tests/e2e/voice-recording.spec.ts](tests/e2e/voice-recording.spec.ts)).
 
 ## Configuration
 

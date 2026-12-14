@@ -1,25 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import sharp from "sharp";
+import { describeIssue, openDescribe } from "./describe-support";
 import { trackRequests, useOwnIp, WCAG } from "./support";
 
 const requests = trackRequests();
-
-/** Crée une demande (Clio 4 diesel), puis ouvre la description libre depuis le catalogue de pannes. */
-async function openDescribe(page: Page) {
-  await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
-  await page.locator(".vehicle-search__result").first().click();
-  await expect(page.getByRole("status").getByRole("listitem")).not.toHaveCount(0);
-  await page.getByRole("button", { name: "Continuer ma demande" }).click();
-  await requests.tokenFrom(page);
-  await page.getByRole("link", { name: "Choisir la panne" }).click();
-  await page.getByTestId("describe-link").click();
-  await expect(page).toHaveURL(/\/request\/[A-Za-z0-9_-]{43}\/describe$/);
-}
-
-async function describeIssue(page: Page, text: string) {
-  await page.getByLabel("Que se passe-t-il ?").fill(text);
-  await page.getByTestId("describe-submit").click();
-}
+const open = (page: Page) => openDescribe(page, requests);
 
 // Adaptateur IA factice (AI_ADAPTER=fake) : propositions par mots communs avec le catalogue, prix fictifs.
 test.describe("F3 — description libre par texte", () => {
@@ -27,7 +13,7 @@ test.describe("F3 — description libre par texte", () => {
   test.afterAll(async () => requests.cleanup());
 
   test("propositions du catalogue, estimation indicative, alerte sécurité ; données personnelles retirées", async ({ page }) => {
-    await openDescribe(page);
+    await open(page);
     await describeIssue(page, "freins");
     await expect(page.getByTestId("describe-error")).toContainText("au moins 10 caractères");
 
@@ -67,7 +53,7 @@ test.describe("F3 — description libre par texte", () => {
   });
 
   test("texte sans rapport ou en arabe : « à préciser » ; IA indisponible : mode dégradé ; plafond par demande", async ({ page }) => {
-    await openDescribe(page);
+    await open(page);
     await describeIssue(page, "صوت غريب يأتي من السيارة عند الصباح");
     await expect(page.getByTestId("describe-result")).toHaveAttribute("data-status", "to_clarify");
     await expect(page.getByTestId("to-clarify")).toBeVisible();
@@ -85,11 +71,110 @@ test.describe("F3 — description libre par texte", () => {
   });
 
   test("RTL : page en arabe, sens d'écriture et accessibilité", async ({ page }) => {
-    await openDescribe(page);
+    await open(page);
     await page.goto(page.url().replace("/fr/", "/ar/"));
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.getByTestId("describe-input")).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
+  });
+});
+
+/** Photo de téléphone simulée : JPEG avec position GPS, marque d'appareil et date dans l'EXIF. */
+async function phonePhoto(color: string): Promise<Buffer> {
+  return sharp({ create: { width: 1200, height: 900, channels: 3, background: color } })
+    .jpeg()
+    .withExif({
+      IFD0: { Make: "Testphone", DateTime: "2026:12:14 09:30:00" },
+      IFD3: { GPSLatitudeRef: "N", GPSLatitude: "47/1 28/1 12/1", GPSLongitudeRef: "W", GPSLongitude: "0/1 33/1 6/1" },
+    })
+    .toBuffer();
+}
+
+/** Début d'un fichier WebM (en-tête EBML) : reconnu comme audio ; l'IA factice renvoie une transcription fixe. */
+const fakeVoice = Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), Buffer.alloc(2048, 1)]);
+
+test.describe("F3 — message vocal et photos (S12)", () => {
+  test.beforeEach(async ({ page }) => useOwnIp(page));
+  test.afterAll(async () => requests.cleanup());
+
+  test("photos : consigne de cadrage, 3 au plus, métadonnées (GPS) supprimées ; alerte pneus", async ({ page }) => {
+    await open(page);
+    await expect(page.getByTestId("photo-framing")).toContainText("plaque d'immatriculation");
+
+    const photos = await Promise.all(["#aa0000", "#00aa00", "#0000aa", "#aaaa00"].map(phonePhoto));
+    const files = photos.map((buffer, i) => ({ name: `IMG_000${i}.jpg`, mimeType: "image/jpeg", buffer }));
+    await page.getByTestId("photos-input").setInputFiles(files);
+    await expect(page.getByTestId("photos-error")).toContainText("au plus 3 photos");
+
+    await page.getByTestId("photos-input").setInputFiles(files.slice(0, 2));
+    await expect(page.getByTestId("photos-preview").getByRole("img")).toHaveCount(2);
+    await describeIssue(page, "Pneu crevé depuis ce matin.");
+
+    await expect(page.getByTestId("describe-result")).toHaveAttribute("data-status", "analyzed");
+    await expect(page.getByTestId("safety-alert").locator("[data-topic]")).toHaveAttribute("data-topic", "tyres");
+    await page.getByText("Voir ce que le garage recevra").click();
+    const images = page.getByTestId("sheet-photos").getByRole("img");
+    await expect(images).toHaveCount(2);
+
+    for (const src of await images.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("src") ?? ""))) {
+      const response = await page.request.get(src);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toBe("image/jpeg");
+      expect(response.headers()["cache-control"]).toContain("no-store");
+      const body = await response.body();
+      const metadata = await sharp(body).metadata();
+      expect(metadata.exif).toBeUndefined();
+      expect(body.toString("latin1")).not.toMatch(/Exif|Testphone|2026:12:14/);
+    }
+    // Sans le jeton de la demande, le fichier est introuvable.
+    const src = (await images.first().getAttribute("src")) ?? "";
+    expect((await page.request.get(src.replace(/request\/[^/]+\//, `request/${"A".repeat(43)}/`))).status()).toBe(404);
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test("message vocal seul : transcription nettoyée, message joint au garage ; alerte freinage", async ({ page }) => {
+    await open(page);
+    await expect(page.getByText("60 secondes au maximum")).toBeVisible();
+    await page.getByTestId("voice-input").setInputFiles({ name: "message.webm", mimeType: "audio/webm", buffer: fakeVoice });
+    await page.getByTestId("describe-submit").click();
+
+    await expect(page.getByTestId("describe-result")).toHaveAttribute("data-status", "analyzed");
+    await expect(page.getByTestId("safety-alert").locator('[data-topic="brakes"]')).toBeVisible();
+    await page.getByText("Voir ce que le garage recevra").click();
+    const transcript = page.getByTestId("sheet-transcript");
+    await expect(transcript).toContainText("pédale de frein est molle");
+    await expect(transcript).toContainText("[phone]");
+    await expect(transcript).not.toContainText("06 12");
+    await expect(page.getByTestId("sheet-original")).toHaveCount(0);
+    const audio = await page.getByTestId("sheet-voice").getAttribute("src");
+    const response = await page.request.get(audio ?? "");
+    expect(response.headers()["content-type"]).toBe("audio/webm");
+    expect((await response.body()).length).toBe(fakeVoice.length);
+  });
+
+  test("sans texte ni fichier : description trop courte", async ({ page }) => {
+    await open(page);
+    await page.getByTestId("describe-submit").click();
+    await expect(page.getByTestId("describe-error")).toContainText("au moins 10 caractères");
+  });
+});
+
+test.describe("F2 — alertes de sécurité dans le catalogue", () => {
+  test.beforeEach(async ({ page }) => useOwnIp(page));
+  test.afterAll(async () => requests.cleanup());
+
+  test("direction, freinage et pneus signalés ; rien pour l'entretien", async ({ page }) => {
+    await open(page);
+    await page.goBack();
+    const heavy = page.locator('[data-key="heavy_steering"]').first();
+    await heavy.locator("summary").click();
+    await expect(heavy.getByTestId("safety-alert").locator("[data-topic]")).toHaveAttribute("data-topic", "steering");
+    const brakes = page.getByTestId("items-brakes");
+    await brakes.locator("summary").first().click();
+    await expect(brakes.getByTestId("safety-alert").locator('[data-topic="brakes"]')).toBeVisible();
+    await expect(page.getByTestId("items-maintenance").getByTestId("safety-alert")).toHaveCount(0);
   });
 });

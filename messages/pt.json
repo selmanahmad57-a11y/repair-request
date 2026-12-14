@@ -416,8 +416,8 @@
     "formTitle": "A sua descrição",
     "again": "Precisar ou reformular",
     "label": "O que se passa?",
-    "hint": "De {min} a {max} caracteres: desde quando, motor frio ou quente, ruído, luz de aviso acesa…",
-    "privacyHint": "Os endereços de e-mail, números de telefone e matrículas são retirados automaticamente antes da análise.",
+    "hint": "De {min} a {max} caracteres: desde quando, motor frio ou quente, ruído, luz de aviso acesa… O texto é opcional se juntar uma mensagem de voz ou uma fotografia.",
+    "privacyHint": "Os endereços de e-mail, números de telefone e matrículas são removidos automaticamente antes da análise, e as informações ocultas das fotografias (local, data, aparelho) são apagadas.",
     "submit": "Analisar a minha descrição",
     "pending": "A analisar…",
     "errors": {
@@ -425,7 +425,14 @@
       "tooLong": "A sua descrição é demasiado longa: no máximo {max} caracteres.",
       "rateLimited": "Demasiadas análises a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
       "limitReached": "Atingiu o número máximo de análises para este pedido. A sua última descrição será enviada à oficina.",
-      "notFound": "Este pedido não foi encontrado."
+      "notFound": "Este pedido não foi encontrado.",
+      "photosTooMany": "Pode juntar no máximo {photos, plural, one {# fotografia} other {# fotografias}}.",
+      "photoTooLarge": "Uma fotografia é demasiado pesada. Escolha outra ou reduza-a.",
+      "photoUnsupported": "Não foi possível ler uma fotografia. Formatos aceites: JPEG, PNG ou WebP.",
+      "voiceTooLarge": "A mensagem de voz é demasiado pesada. Grave uma mensagem mais curta.",
+      "voiceTooLong": "A mensagem de voz ultrapassa {seconds} segundos. Grave uma mensagem mais curta.",
+      "voiceUnsupported": "Este ficheiro de áudio não é reconhecido.",
+      "microphone": "O microfone não está acessível. Autorize-o no navegador ou escolha um ficheiro de áudio."
     },
     "result": {
       "title": "Estimativa indicativa",
@@ -440,7 +447,6 @@
       "confirmed": "A sua escolha foi registada. Será anexada ao seu pedido.",
       "toClarify": "Não conseguimos associar a sua descrição ao catálogo com certeza suficiente. Será enviada à oficina tal como está, com a sua tradução, marcada «a precisar».",
       "degraded": "A análise automática não está disponível de momento. A sua descrição será enviada à oficina tal como está, com a sua tradução se possível.",
-      "safety": "Segurança: não conduza se os travões, a direção ou os pneus lhe parecerem anormais (pedal mole, carro a puxar para um lado, vibrações fortes, pneu danificado). Mande rebocar o veículo ou peça conselho à oficina.",
       "garagePreview": "Ver o que a oficina vai receber"
     },
     "sheet": {
@@ -456,7 +462,34 @@
         "low": "baixa",
         "medium": "média",
         "high": "elevada"
-      }
+      },
+      "transcript": "Mensagem de voz (transcrição, dados pessoais removidos)",
+      "transcriptFailed": "Mensagem de voz (transcrição indisponível)",
+      "photos": "Fotografias (sem informações de local nem de aparelho)",
+      "photoAlt": "Fotografia {n} enviada pelo automobilista"
+    },
+    "photos": {
+      "label": "Fotografias (opcional)",
+      "hint": "Até {photos, plural, one {# fotografia} other {# fotografias}}: peça danificada, fuga, luz de aviso, pneu…",
+      "framing": "Enquadramento: fotografe a avaria de perto. A matrícula e as pessoas não devem aparecer na fotografia.",
+      "preview": "Pré-visualização da fotografia {n}",
+      "processing": "A preparar as fotografias…"
+    },
+    "voice": {
+      "label": "Mensagem de voz (opcional)",
+      "hint": "{seconds} segundos no máximo. Não diga o seu nome, número de telefone nem matrícula.",
+      "record": "Gravar uma mensagem",
+      "stop": "Parar a gravação",
+      "recording": "A gravar: {elapsed} s de {seconds} s",
+      "remove": "Apagar a mensagem de voz"
+    }
+  },
+  "Safety": {
+    "title": "Segurança: não corra riscos",
+    "topics": {
+      "brakes": "Travões: não conduza se o pedal do travão estiver mole ou for ao fundo, se o carro travar mal ou puxar para um lado ao travar, ou se a luz de aviso dos travões continuar acesa. Mande rebocar o veículo ou peça conselho à oficina.",
+      "steering": "Direção: não conduza se a direção estiver muito pesada, tiver folga, vibrar muito ou se o carro não seguir a direito. Mande rebocar o veículo ou peça conselho à oficina.",
+      "tyres": "Pneus: não conduza com um pneu vazio, uma bolha, um corte ou a tela à vista. Monte a roda sobresselente ou mande rebocar o veículo."
     }
   }
 }

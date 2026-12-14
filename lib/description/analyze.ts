@@ -1,12 +1,14 @@
 import { analyze, redactForAi, renderPrompt } from "@/lib/ai";
-import type { AiCall, AiFailure, AiProvider, Prompt, RedactedText } from "@/lib/ai";
+import type { AiCall, AiFailure, AiProvider, MediaInput, Prompt, RedactedText } from "@/lib/ai";
 import { catalogPromptLines, type CatalogEntry } from "./catalog-context";
 import { issueAnalysisSchema, type CustomerEstimate, type GarageSheet } from "./schema";
 
 /**
- * F3 — Analyse d'une description libre (texte).
+ * F3 — Analyse d'une description libre : texte, message vocal et photos (combinables).
  * 1. Le texte est TOUJOURS nettoyé (e-mails, téléphones, plaques) avant l'envoi à l'IA ; c'est ce texte nettoyé qui
  *    est conservé et transmis au garage (la plaque n'est jamais stockée en clair, §3 des règles).
+ *    Le message vocal est d'abord transcrit (le prompt de transcription remplace aussi les données personnelles), puis
+ *    la transcription est nettoyée de la même façon avant l'analyse ; les photos arrivent déjà sans métadonnées.
  * 2. L'IA propose des entrées du catalogue avec un score de confiance, une fiche garage dans la langue du garage et une
  *    estimation indicative pour l'automobiliste. La réponse est validée par Zod.
  * 3. Statuts :
@@ -24,6 +26,9 @@ export interface Proposal {
 export interface DescriptionAnalysis {
   status: DescriptionStatus;
   description: RedactedText;
+  /** Transcription nettoyée du message vocal ; null sans message vocal ou si la transcription a échoué. */
+  transcript: RedactedText | null;
+  transcriptFailure: AiFailure | null;
   detectedLanguage: string | null;
   garageLanguage: string;
   garageTranslation: string | null;
@@ -35,7 +40,11 @@ export interface DescriptionAnalysis {
 }
 
 export interface DescriptionInput {
+  /** Texte saisi (éventuellement vide si un message vocal ou des photos sont joints). */
   text: string;
+  voice?: MediaInput | null;
+  /** Photos déjà nettoyées (cleanPhoto : réencodées, sans métadonnées). */
+  photos?: MediaInput[];
   vehicle: string;
   customerLanguage: string;
   garageLanguage: string;
@@ -63,8 +72,28 @@ export function selectProposals(raw: Proposal[], known: ReadonlySet<string>, min
     .slice(0, max);
 }
 
+/** Marqueur technique (lu par le prompt) entre le texte saisi et la transcription du message vocal. */
+export const VOICE_MARKER = "Voice message:";
+
+/** Texte envoyé à l'IA : texte saisi puis transcription, tous deux nettoyés ; undefined si les deux sont vides. */
+export function combinedText(description: RedactedText, transcript: RedactedText | null): RedactedText | undefined {
+  const parts = [description, transcript ? `${VOICE_MARKER}\n${transcript}` : ""].filter((part) => part.length > 0);
+  return parts.length > 0 ? (parts.join("\n\n") as RedactedText) : undefined;
+}
+
 export async function analyzeDescription(input: DescriptionInput, deps: DescriptionDeps): Promise<DescriptionAnalysis> {
   const description = redactForAi(input.text.trim(), input.platePattern);
+  const calls: AiCall[] = [];
+  let transcript: RedactedText | null = null;
+  let transcriptFailure: AiFailure | null = null;
+  if (input.voice) {
+    const result = await deps.provider.transcribe({ audio: input.voice, languageHint: input.customerLanguage });
+    if (result.call) calls.push(result.call);
+    if (result.ok) transcript = redactForAi(result.value.text.trim(), input.platePattern);
+    else transcriptFailure = result.reason;
+  }
+  const text = combinedText(description, transcript);
+  const photos = input.photos ?? [];
   const prompt = renderPrompt(deps.prompt, {
     vehicle: input.vehicle,
     garage_language: input.garageLanguage,
@@ -73,37 +102,43 @@ export async function analyzeDescription(input: DescriptionInput, deps: Descript
     max_proposals: String(deps.maxProposals),
     catalog: catalogPromptLines(deps.entries),
   });
-  const result = await analyze(deps.provider, { prompt, schema: issueAnalysisSchema, text: description });
+  const result = await analyze(deps.provider, {
+    prompt,
+    schema: issueAnalysisSchema,
+    text,
+    images: photos.length > 0 ? photos : undefined,
+  });
+  if (result.call) calls.push(result.call);
+  const common = { description, transcript, transcriptFailure, garageLanguage: input.garageLanguage };
 
   if (result.ok) {
     const known = new Set(deps.entries.map((entry) => entry.key));
     const proposals = selectProposals(result.value.proposals, known, deps.minConfidence, deps.maxProposals);
     return {
       status: proposals.length > 0 ? "analyzed" : "to_clarify",
-      description,
+      ...common,
       detectedLanguage: result.value.detectedLanguage,
-      garageLanguage: input.garageLanguage,
       garageTranslation: result.value.garageTranslation,
       proposals,
       garageSheet: result.value.garageSheet,
       customerEstimate: result.value.customerEstimate,
       failure: null,
-      calls: [result.call],
+      calls,
     };
   }
 
   // Mode dégradé : description originale (nettoyée) + traduction simple si l'IA la fournit.
-  const translation = await deps.provider.translate({ text: description, targetLanguage: input.garageLanguage });
+  const translation = text ? await deps.provider.translate({ text, targetLanguage: input.garageLanguage }) : null;
+  if (translation?.call) calls.push(translation.call);
   return {
     status: "degraded",
-    description,
-    detectedLanguage: translation.ok ? translation.value.sourceLanguage : null,
-    garageLanguage: input.garageLanguage,
-    garageTranslation: translation.ok ? translation.value.text : null,
+    ...common,
+    detectedLanguage: translation?.ok ? translation.value.sourceLanguage : null,
+    garageTranslation: translation?.ok ? translation.value.text : null,
     proposals: [],
     garageSheet: null,
     customerEstimate: null,
     failure: result.reason,
-    calls: [result.call, translation.call].filter((call): call is AiCall => call !== null),
+    calls,
   };
 }

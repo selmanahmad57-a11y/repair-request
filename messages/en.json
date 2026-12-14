@@ -416,8 +416,8 @@
     "formTitle": "Your description",
     "again": "Add details or rephrase",
     "label": "What is happening?",
-    "hint": "{min} to {max} characters: since when, cold or warm engine, noise, warning light…",
-    "privacyHint": "Email addresses, phone numbers and number plates are removed automatically before the analysis.",
+    "hint": "{min} to {max} characters: since when, cold or warm engine, noise, warning light… Text is optional if you add a voice message or a photo.",
+    "privacyHint": "Email addresses, phone numbers and number plates are removed automatically before the analysis, and hidden photo information (location, date, device) is deleted.",
     "submit": "Analyse my description",
     "pending": "Analysing…",
     "errors": {
@@ -425,7 +425,14 @@
       "tooLong": "Your description is too long: at most {max} characters.",
       "rateLimited": "Too many analyses from your connection. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
       "limitReached": "You have reached the maximum number of analyses for this request. Your last description will be sent to the garage.",
-      "notFound": "This request cannot be found."
+      "notFound": "This request cannot be found.",
+      "photosTooMany": "You can add at most {photos, plural, one {# photo} other {# photos}}.",
+      "photoTooLarge": "A photo is too large. Choose another one or make it smaller.",
+      "photoUnsupported": "A photo could not be read. Accepted formats: JPEG, PNG or WebP.",
+      "voiceTooLarge": "The voice message is too large. Record a shorter message.",
+      "voiceTooLong": "The voice message is longer than {seconds} seconds. Record a shorter message.",
+      "voiceUnsupported": "This audio file is not recognised.",
+      "microphone": "The microphone is not available. Allow it in your browser or choose an audio file."
     },
     "result": {
       "title": "Indicative estimate",
@@ -440,7 +447,6 @@
       "confirmed": "Your choice has been saved. It will be attached to your request.",
       "toClarify": "We could not match your description to the catalogue with enough certainty. It will be sent to the garage as it is, with its translation, marked “to be clarified”.",
       "degraded": "The automatic analysis is not available at the moment. Your description will be sent to the garage as it is, with its translation if possible.",
-      "safety": "Safety: do not drive if the brakes, steering or tyres seem abnormal (soft pedal, car pulling to one side, strong vibrations, damaged tyre). Have the vehicle towed or ask the garage for advice.",
       "garagePreview": "See what the garage will receive"
     },
     "sheet": {
@@ -456,7 +462,34 @@
         "low": "low",
         "medium": "medium",
         "high": "high"
-      }
+      },
+      "transcript": "Voice message (transcript, personal data removed)",
+      "transcriptFailed": "Voice message (transcript unavailable)",
+      "photos": "Photos (without location or device information)",
+      "photoAlt": "Photo {n} added by the car owner"
+    },
+    "photos": {
+      "label": "Photos (optional)",
+      "hint": "Up to {photos, plural, one {# photo} other {# photos}}: damaged part, leak, warning light, tyre…",
+      "framing": "Framing: take a close-up of the problem. The number plate and people must not appear in the photo.",
+      "preview": "Preview of photo {n}",
+      "processing": "Preparing photos…"
+    },
+    "voice": {
+      "label": "Voice message (optional)",
+      "hint": "{seconds} seconds maximum. Do not say your name, phone number or number plate.",
+      "record": "Record a message",
+      "stop": "Stop recording",
+      "recording": "Recording: {elapsed} s of {seconds} s",
+      "remove": "Delete the voice message"
+    }
+  },
+  "Safety": {
+    "title": "Safety: do not take any risks",
+    "topics": {
+      "brakes": "Brakes: do not drive if the brake pedal feels soft or sinks, if the car brakes poorly or pulls to one side when braking, or if the brake warning light stays on. Have the car towed or ask the garage for advice.",
+      "steering": "Steering: do not drive if the steering is very heavy, has play, vibrates strongly or if the car does not keep a straight line. Have the car towed or ask the garage for advice.",
+      "tyres": "Tyres: do not drive with a flat tyre, a bulge, a cut or visible cords. Fit the spare wheel or have the car towed."
     }
   }
 }
