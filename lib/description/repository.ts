@@ -1,6 +1,6 @@
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
-import { requestAiAnalyses } from "@/lib/db/schema";
+import { requestAiAnalyses, requestMedia } from "@/lib/db/schema";
 import type { DescriptionAnalysis, DescriptionStatus, Proposal } from "./analyze";
 import type { CustomerEstimate, GarageSheet } from "./schema";
 
@@ -14,6 +14,8 @@ export async function saveDescriptionAnalysis(requestId: string, analysis: Descr
       requestId,
       status: analysis.status,
       description: analysis.description,
+      transcript: analysis.transcript,
+      transcriptFailure: analysis.transcriptFailure,
       detectedLanguage: analysis.detectedLanguage,
       garageLanguage: analysis.garageLanguage,
       garageTranslation: analysis.garageTranslation,
@@ -45,6 +47,8 @@ export interface StoredAnalysis {
   id: number;
   status: DescriptionStatus;
   description: string;
+  transcript: string | null;
+  transcriptFailure: string | null;
   detectedLanguage: string | null;
   garageLanguage: string;
   garageTranslation: string | null;
@@ -62,6 +66,8 @@ export async function latestDescriptionAnalysis(requestId: string): Promise<Stor
       id: requestAiAnalyses.id,
       status: requestAiAnalyses.status,
       description: requestAiAnalyses.description,
+      transcript: requestAiAnalyses.transcript,
+      transcriptFailure: requestAiAnalyses.transcriptFailure,
       detectedLanguage: requestAiAnalyses.detectedLanguage,
       garageLanguage: requestAiAnalyses.garageLanguage,
       garageTranslation: requestAiAnalyses.garageTranslation,
@@ -97,4 +103,53 @@ export async function confirmDescriptionAnalysis(requestId: string, analysisId: 
     .where(and(eq(requestAiAnalyses.id, analysisId), eq(requestAiAnalyses.requestId, requestId)))
     .returning({ id: requestAiAnalyses.id });
   return updated.length > 0;
+}
+
+export interface MediaRecord {
+  id: string;
+  kind: "photo" | "audio";
+  position: number;
+  storageKey: string;
+  contentType: string;
+  byteSize: number;
+  width: number | null;
+  height: number | null;
+}
+
+/** Photos et message vocal joints à une analyse (déjà écrits dans le stockage objet). */
+export async function saveRequestMedia(requestId: string, analysisId: number, media: MediaRecord[]): Promise<void> {
+  if (media.length === 0) return;
+  await getDb()
+    .insert(requestMedia)
+    .values(media.map((item) => ({ ...item, requestId, analysisId })));
+}
+
+const mediaColumns = {
+  id: requestMedia.id,
+  kind: requestMedia.kind,
+  position: requestMedia.position,
+  storageKey: requestMedia.storageKey,
+  contentType: requestMedia.contentType,
+  byteSize: requestMedia.byteSize,
+  width: requestMedia.width,
+  height: requestMedia.height,
+};
+
+/** Fichiers d'une analyse, dans l'ordre d'envoi. */
+export async function listAnalysisMedia(requestId: string, analysisId: number): Promise<MediaRecord[]> {
+  return getDb()
+    .select(mediaColumns)
+    .from(requestMedia)
+    .where(and(eq(requestMedia.requestId, requestId), eq(requestMedia.analysisId, analysisId)))
+    .orderBy(requestMedia.position);
+}
+
+/** Un fichier, seulement s'il appartient à la demande. */
+export async function getRequestMedia(requestId: string, mediaId: string): Promise<MediaRecord | null> {
+  const [row] = await getDb()
+    .select(mediaColumns)
+    .from(requestMedia)
+    .where(and(eq(requestMedia.requestId, requestId), eq(requestMedia.id, mediaId)))
+    .limit(1);
+  return row ?? null;
 }

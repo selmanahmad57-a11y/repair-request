@@ -45,6 +45,31 @@
     "value": 3
   },
   {
+    "key": "media.photo_max_bytes",
+    "countryCode": null,
+    "value": 1000000
+  },
+  {
+    "key": "media.photo_max_dimension",
+    "countryCode": null,
+    "value": 1600
+  },
+  {
+    "key": "media.photo_jpeg_quality",
+    "countryCode": null,
+    "value": 80
+  },
+  {
+    "key": "media.voice_max_bytes",
+    "countryCode": null,
+    "value": 1000000
+  },
+  {
+    "key": "media.storage_timeout_ms",
+    "countryCode": null,
+    "value": 10000
+  },
+  {
     "key": "search.min_query_length",
     "countryCode": null,
     "value": 2
@@ -393,12 +418,37 @@
     "value": 60
   },
   {
-    "key": "ai.safety_system_keys",
+    "key": "safety.alerts",
     "countryCode": null,
-    "value": [
-      "brakes",
-      "steering_suspension"
-    ]
+    "value": {
+      "brakes": [
+        "system:brakes"
+      ],
+      "steering": [
+        "item:power_steering",
+        "item:power_steering_pump",
+        "item:power_steering_fluid",
+        "item:steering_rack",
+        "item:steering_column",
+        "item:ball_joint",
+        "item:suspension_arm",
+        "symptom:pulls_to_side",
+        "symptom:heavy_steering",
+        "symptom:steering_play",
+        "symptom:steering_vibration",
+        "symptom:steering_off_center",
+        "symptom:steering_noise"
+      ],
+      "tyres": [
+        "item:tyres",
+        "item:tyre_puncture",
+        "item:rim_repair",
+        "symptom:flat_tyre",
+        "symptom:tyre_bulge",
+        "symptom:uneven_tyre_wear",
+        "symptom:tpms_light"
+      ]
+    }
   },
   {
     "key": "ai.timeout_ms",
@@ -409,9 +459,9 @@
     "key": "ai.prompt_versions",
     "countryCode": null,
     "value": {
-      "issue-analysis": 1,
+      "issue-analysis": 2,
       "translation": 1,
-      "transcription": 1
+      "transcription": 2
     }
   },
   {

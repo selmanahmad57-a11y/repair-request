@@ -3,13 +3,16 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { confirmProposalsAction } from "@/app/[locale]/request/actions";
 import { DescribeForm } from "@/components/describe/DescribeForm";
+import { SafetyAlerts } from "@/components/safety/SafetyAlerts";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { getConfig } from "@/lib/config";
 import { catalogEntries } from "@/lib/description/catalog-context";
-import { countDescriptionAnalyses, latestDescriptionAnalysis } from "@/lib/description/repository";
+import { mediaLimits } from "@/lib/description/media";
+import { countDescriptionAnalyses, latestDescriptionAnalysis, listAnalysisMedia } from "@/lib/description/repository";
+import { safetyTopics } from "@/lib/safety/alerts";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
 
@@ -33,16 +36,21 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
   if (!request) notFound();
 
   const config = getConfig();
-  const [t, analysis, count, minLength, maxLength, maxAnalyses, safetySystems, catalog] = await Promise.all([
+  const [t, analysis, count, minLength, maxLength, maxAnalyses, safetyAlerts, catalog, limits] = await Promise.all([
     getTranslations("Describe"),
     latestDescriptionAnalysis(request.id),
     countDescriptionAnalyses(request.id),
     config.getSetting("ai.description_min_length"),
     config.getSetting("ai.description_max_length"),
     config.getSetting("ai.max_analyses_per_request"),
-    config.getSetting("ai.safety_system_keys"),
+    config.getSetting("safety.alerts"),
     loadCatalog(locale),
+    mediaLimits(),
   ]);
+  const media = analysis ? await listAnalysisMedia(request.id, analysis.id) : [];
+  const photos = media.filter((item) => item.kind === "photo");
+  const voice = media.find((item) => item.kind === "audio");
+  const mediaUrl = (id: string) => `/${locale}/request/${token}/media/${id}`;
   const entries = new Map(catalogEntries(filterCatalog(catalog, request.energy)).map((entry) => [entry.key, entry]));
   const ts = analysis ? await getTranslations({ locale: analysis.garageLanguage as Locale, namespace: "Describe.sheet" }) : null;
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
@@ -51,7 +59,7 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
     const entry = entries.get(p.key);
     return entry ? [{ ...p, label: entry.label, systemKey: entry.systemKey }] : [];
   });
-  const safety = proposals?.some((p) => safetySystems.includes(p.systemKey)) ?? false;
+  const topics = proposals ? safetyTopics(proposals, safetyAlerts) : [];
   const confirmed = analysis?.confirmedKeys ? new Set(analysis.confirmedKeys) : null;
 
   return (
@@ -67,11 +75,7 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
       {analysis && ts && (
         <section aria-labelledby="result-title" className="summary" data-testid="describe-result" data-status={analysis.status}>
           <h2 id="result-title">{t("result.title")}</h2>
-          {safety && (
-            <p className="notice notice--warning" role="alert" data-testid="safety-alert">
-              {t("result.safety")}
-            </p>
-          )}
+          <SafetyAlerts topics={topics} urgent />
           {analysis.status === "to_clarify" && (
             <p className="notice" data-testid="to-clarify">
               {t("result.toClarify")}
@@ -132,8 +136,38 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
               <h3>{ts("title")}</h3>
               {analysis.status !== "analyzed" && <p className="admin-badge">{ts("toClarify")}</p>}
               <dl className="details">
-                <dt>{ts("original")}</dt>
-                <dd data-testid="sheet-original">{analysis.description}</dd>
+                {analysis.description && (
+                  <>
+                    <dt>{ts("original")}</dt>
+                    <dd data-testid="sheet-original">{analysis.description}</dd>
+                  </>
+                )}
+                {voice && (
+                  <>
+                    <dt>{analysis.transcript ? ts("transcript") : ts("transcriptFailed")}</dt>
+                    <dd>
+                      {analysis.transcript && <p data-testid="sheet-transcript">{analysis.transcript}</p>}
+                      <audio controls preload="none" src={mediaUrl(voice.id)} data-testid="sheet-voice" />
+                    </dd>
+                  </>
+                )}
+                {photos.length > 0 && (
+                  <>
+                    <dt>{ts("photos")}</dt>
+                    <dd>
+                      <ul className="media-previews" data-testid="sheet-photos">
+                        {photos.map((photo, index) => (
+                          <li key={photo.id}>
+                            <a href={mediaUrl(photo.id)}>
+                              {/* eslint-disable-next-line @next/next/no-img-element -- photo privée servie par la route de la demande, sans cache */}
+                              <img src={mediaUrl(photo.id)} alt={ts("photoAlt", { n: index + 1 })} width={photo.width ?? undefined} height={photo.height ?? undefined} />
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </>
+                )}
                 {analysis.garageTranslation && (
                   <>
                     <dt>{ts("translation")}</dt>
@@ -169,7 +203,18 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
       <section aria-labelledby="describe-form-title">
         <h2 id="describe-form-title">{analysis ? t("again") : t("formTitle")}</h2>
         {count < maxAnalyses ? (
-          <DescribeForm token={token} minLength={minLength} maxLength={maxLength} />
+          <DescribeForm
+            token={token}
+            limits={{
+              minLength,
+              maxLength,
+              photosMax: limits.photosMax,
+              photoMaxDimension: limits.photoMaxDimension,
+              photoQuality: limits.photoQuality,
+              voiceMaxSeconds: limits.voiceMaxSeconds,
+              voiceMaxBytes: limits.voiceMaxBytes,
+            }}
+          />
         ) : (
           <p className="notice" data-testid="describe-limit">
             {t("errors.limitReached")}

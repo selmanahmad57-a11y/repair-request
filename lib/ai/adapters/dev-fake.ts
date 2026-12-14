@@ -7,8 +7,13 @@ import type { AiCall, AiProvider, Prompt } from "../types";
  * - Analyse : propose les entrées du catalogue (lues dans le prompt) dont des mots du libellé figurent dans la
  *   description ; confiance croissante avec le nombre de mots communs. Aucun mot commun → aucune proposition.
  * - Traduction : « [langue] texte ». Langue détectée : « ar » si le texte contient de l'arabe, sinon « fr ».
- * - Scénarios des tests : « [ia-indisponible] » → indisponible ; « [ia-invalide] » → réponse hors schéma.
+ * - Transcription : texte fixe (avec un numéro de téléphone, pour vérifier le nettoyage de la transcription).
+ * - Photos : comptées dans le contexte de la fiche garage.
+ * - Scénarios des tests : « [ia-indisponible] » → indisponible ; « [ia-invalide] » → réponse hors schéma ; un fichier
+ *   audio qui contient « [ia-indisponible] » → transcription indisponible.
  */
+export const FAKE_TRANSCRIPT = "Message vocal : bruit au freinage, la pédale de frein est molle. Rappelez-moi au 06 12 34 56 78.";
+const UNAVAILABLE = "[ia-indisponible]";
 // hardcode-ok: valeurs factices (confiance de départ, pas par mot commun, plafond), sans signification métier
 const BASE_CONFIDENCE = 0.4;
 // hardcode-ok: valeur factice
@@ -46,15 +51,16 @@ function call(prompt?: Prompt): AiCall {
 export function createDevFakeAiProvider(): AiProvider {
   return {
     name: "fake",
-    async transcribe() {
-      return { ok: true, value: { text: "", language: null }, call: call() };
+    async transcribe({ audio }) {
+      if (Buffer.from(audio.data).toString("latin1").includes(UNAVAILABLE)) return { ok: false, reason: "unavailable", call: null };
+      return { ok: true, value: { text: FAKE_TRANSCRIPT, language: "fr" }, call: call() };
     },
     async translate({ text, targetLanguage }) {
-      if (text.includes("[ia-indisponible]")) return { ok: false, reason: "unavailable", call: null };
+      if (text.includes(UNAVAILABLE)) return { ok: false, reason: "unavailable", call: null };
       return { ok: true, value: { text: `[${targetLanguage}] ${text}`, sourceLanguage: detectLanguage(text) }, call: call() };
     },
-    async generateStructured({ prompt, text = "" }) {
-      if (text.includes("[ia-indisponible]")) return { ok: false, reason: "unavailable", call: null };
+    async generateStructured({ prompt, text = "", images = [] }) {
+      if (text.includes(UNAVAILABLE)) return { ok: false, reason: "unavailable", call: null };
       if (text.includes("[ia-invalide]")) return { ok: true, value: { proposals: "invalide" }, call: call(prompt) };
       const described = words(text);
       const proposals = parseCatalogPromptLines(prompt.text)
@@ -71,7 +77,7 @@ export function createDevFakeAiProvider(): AiProvider {
           proposals: proposals.map(({ key, confidence }) => ({ key, confidence })),
           garageSheet: {
             symptoms: [text],
-            context: [],
+            context: images.length > 0 ? [`Photos : ${images.length}`] : [],
             probableParts: proposals.slice(0, 1).map((p) => p.label),
             urgency: "medium",
           },

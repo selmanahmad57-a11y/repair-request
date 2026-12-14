@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHANNELS, NOTIFICATION_TYPES } from "@/lib/notify/channels";
+import { SAFETY_TOPICS } from "@/lib/safety/topics";
 
 /**
  * Registre des paramètres métier : uniquement les clés et la forme attendue.
@@ -27,6 +28,17 @@ export const settingSchemas = {
   "media.voice_max_seconds": positiveInteger,
   /** F3 — nombre maximal de photos. */
   "media.photos_max": positiveInteger,
+  /** F3 — taille maximale d'une photo reçue (octets, après réduction dans le navigateur). */
+  "media.photo_max_bytes": positiveInteger,
+  /** F3 — plus grand côté d'une photo (pixels), dans le navigateur puis à l'enregistrement. */
+  "media.photo_max_dimension": positiveInteger,
+  /** F3 — qualité JPEG des photos enregistrées (1 à 100). */
+  // hardcode-ok: borne de l'échelle de qualité JPEG
+  "media.photo_jpeg_quality": positiveInteger.max(100),
+  /** F3 — taille maximale d'un message vocal reçu (octets). */
+  "media.voice_max_bytes": positiveInteger,
+  /** F3 — délai maximal d'un appel au stockage objet, en millisecondes. */
+  "media.storage_timeout_ms": positiveInteger,
   /** F2 — longueur minimale avant suggestions. */
   "search.min_query_length": positiveInteger,
   /** F1 — nombre maximal de suggestions de la recherche véhicule. */
@@ -134,8 +146,11 @@ export const settingSchemas = {
   /** F3 — anti-abus : analyses IA par adresse IP dans la fenêtre ci-dessous. */
   "ai.analysis_limit_per_ip": positiveInteger,
   "ai.analysis_limit_window_minutes": positiveInteger,
-  /** F3 — systèmes du catalogue qui déclenchent le message de sécurité « ne roulez pas si… » (freinage, direction, pneus). */
-  "ai.safety_system_keys": z.array(z.string().min(1)).min(1),
+  /**
+   * F2, F3 — alertes de sécurité « ne roulez pas si… », par thème (freinage, direction, pneus) : entrées du catalogue qui
+   * déclenchent chaque alerte (« system:<clé> » pour tout un système, « item:<clé> », « symptom:<clé> »).
+   */
+  "safety.alerts": z.record(z.enum(SAFETY_TOPICS), z.array(z.string().regex(/^(system|item|symptom):[a-z0-9_]+$/)).min(1)),
   /** F3 — délai maximal d'un appel au fournisseur d'IA, en millisecondes. */
   "ai.timeout_ms": positiveInteger,
   /** §8 — version utilisée de chaque prompt de /prompts (changer de version = changer ce paramètre). */

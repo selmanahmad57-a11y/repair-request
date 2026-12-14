@@ -1,20 +1,43 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { describeIssueAction, type DescribeState } from "@/app/[locale]/request/actions";
+import { PhotoPicker } from "./PhotoPicker";
+import { VoiceRecorder } from "./VoiceRecorder";
+
+export interface DescribeLimits {
+  minLength: number;
+  maxLength: number;
+  photosMax: number;
+  photoMaxDimension: number;
+  photoQuality: number;
+  voiceMaxSeconds: number;
+  voiceMaxBytes: number;
+}
 
 interface Props {
   token: string;
-  minLength: number;
-  maxLength: number;
+  limits: DescribeLimits;
 }
 
-/** F3 — description libre par texte. Fonctionne sans JavaScript ; la saisie est réaffichée après une erreur. */
-export function DescribeForm({ token, minLength, maxLength }: Props) {
+/**
+ * F3 — description libre : texte, message vocal, photos (combinables). Fonctionne sans JavaScript (champs de fichier
+ * simples) ; le texte est réaffiché après une erreur, les fichiers sont à choisir de nouveau.
+ */
+export function DescribeForm({ token, limits }: Props) {
   const t = useTranslations("Describe");
   const [state, action, pending] = useActionState<DescribeState, FormData>(describeIssueAction, {});
+  const [preparing, setPreparing] = useState(false);
   const error = state.error;
+  const textError = error === "tooShort" || error === "tooLong";
+  const messageArgs = {
+    minutes: state.retryMinutes ?? 0,
+    min: limits.minLength,
+    max: limits.maxLength,
+    photos: limits.photosMax,
+    seconds: limits.voiceMaxSeconds,
+  };
 
   return (
     <form action={action} className="form" aria-busy={pending || undefined}>
@@ -22,25 +45,34 @@ export function DescribeForm({ token, minLength, maxLength }: Props) {
       <div className="field">
         <label htmlFor="description">{t("label")}</label>
         <p id="description-hint" className="field__hint">
-          {t("hint", { min: minLength, max: maxLength })} {t("privacyHint")}
+          {t("hint", { min: limits.minLength, max: limits.maxLength })} {t("privacyHint")}
         </p>
         <textarea
           id="description"
           name="description"
-          maxLength={maxLength}
+          maxLength={limits.maxLength}
           defaultValue={state.description}
-          aria-invalid={error === "tooShort" || error === "tooLong" || undefined}
-          aria-describedby={error ? "description-hint description-error" : "description-hint"}
+          aria-invalid={textError || undefined}
+          aria-describedby={textError ? "description-hint describe-error" : "description-hint"}
           data-testid="describe-input"
         />
-        {error && (
-          <p id="description-error" className="field__error" role="alert" data-testid="describe-error">
-            {t(`errors.${error}`, { minutes: state.retryMinutes ?? 0, min: minLength, max: maxLength })}
-          </p>
-        )}
       </div>
-      <button type="submit" className="button" disabled={pending} data-testid="describe-submit">
-        {pending ? t("pending") : t("submit")}
+      {/* Recréés après chaque envoi : le formulaire est vidé, les aperçus aussi. */}
+      <VoiceRecorder key={`voice-${state.attempt ?? 0}`} maxSeconds={limits.voiceMaxSeconds} maxBytes={limits.voiceMaxBytes} />
+      <PhotoPicker
+        key={`photos-${state.attempt ?? 0}`}
+        max={limits.photosMax}
+        maxDimension={limits.photoMaxDimension}
+        quality={limits.photoQuality}
+        onBusyChange={setPreparing}
+      />
+      {error && (
+        <p id="describe-error" className="field__error" role="alert" data-testid="describe-error">
+          {t(`errors.${error}`, messageArgs)}
+        </p>
+      )}
+      <button type="submit" className="button" disabled={pending || preparing} data-testid="describe-submit">
+        {pending ? t("pending") : preparing ? t("photos.processing") : t("submit")}
       </button>
     </form>
   );

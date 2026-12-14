@@ -37,7 +37,7 @@ Début : lundi 4 janvier 2027 — Lancement à Angers : lundi 31 mai 2027 — D�
 |---|---|---|---|
 | **S10** | 8 mars | Choisir les fournisseurs (IA, stockage de fichiers UE, SMS). Interfaces `/lib/ai`, `/lib/storage`, `/lib/notify`. Prompts versionnés dans `/prompts`. ✅ Préparé en décembre 2026 : Resend et Twilio retenus et codés ; comparatif IA et stockage (cahier des charges, annexe A) en attente de décision. | Fournisseurs choisis, interfaces testées avec des faux |
 | **S11** | 15 mars | **F3** Description par texte : détection de langue, propositions du catalogue, fiche garage en français, estimation indicative, validation Zod, mode dégradé. ✅ Fait en décembre 2026 avec l'adaptateur IA factice ; adaptateur Vertex AI (Gemini Flash-Lite, UE) codé, à activer une fois le compte créé. | Une description en arabe donne une fiche garage en français |
-| **S12** | 22 mars | **F3** Voix (transcription, 60 s max) et photos (3 max). Messages d'alerte pour freinage, direction et pneus. | Message vocal + photo → fiche garage |
+| **S12** | 22 mars | **F3** Voix (transcription, 60 s max) et photos (3 max). Messages d'alerte pour freinage, direction et pneus. ✅ Fait en décembre 2026 : EXIF et GPS supprimés avant stockage, consigne de cadrage (floutage automatique évalué, non retenu : aucune solution gratuite fiable), adaptateur du stockage objet de Neon codé et désactivé par défaut. | Message vocal + photo → fiche garage |
 | **S13** | 29 mars | **F3** Jeu de test de 100 descriptions, mesure de la qualité, plafonds de coût par demande et par jour. | Rapport de qualité ; coût moyen par demande |
 
 > **🚦 Porte de décision S13 :** au moins **5 garages engagés**. Sinon, mettre le développement en pause et démarcher avant de coder la mise en relation.

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogSearch } from "@/components/CatalogSearch";
+import { SafetyAlerts } from "@/components/safety/SafetyAlerts";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
@@ -13,6 +14,7 @@ import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
+import { safetyTopics } from "@/lib/safety/alerts";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]/repair">): Promise<Metadata> {
   const { locale } = await params;
@@ -40,6 +42,7 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   const tv = await getTranslations("Vehicle");
   const systems = filterCatalog(await loadCatalog(locale), request.energy);
   const minQueryLength = await getConfig().getSetting("search.min_query_length");
+  const safetyAlerts = await getConfig().getSetting("safety.alerts");
   const outcome = query ? await searchCatalog(query, locale, request.energy) : null;
   if (outcome && !outcome.tooShort && outcome.results.length === 0) {
     await recordSearchMiss(
@@ -89,6 +92,7 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
                 <li key={symptom.key} data-key={symptom.key}>
                   <details className="catalog__entry">
                     <summary>{symptom.label}</summary>
+                    <SafetyAlerts topics={safetyTopics([{ key: `symptom:${symptom.key}`, systemKey: system.key }], safetyAlerts)} />
                     <p className="catalog__probable-title">{t("probableItems")}</p>
                     <ul>
                       {symptom.probableItems.map((item) => (
@@ -110,6 +114,12 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
         {systems.map((system) => (
           <details key={system.key} className="catalog__system catalog__entry" data-testid={`items-${system.key}`}>
             <summary>{t("systemCount", { system: system.label, count: system.items.length })}</summary>
+            <SafetyAlerts
+              topics={safetyTopics(
+                system.items.map((item) => ({ key: `item:${item.key}`, systemKey: system.key })),
+                safetyAlerts,
+              )}
+            />
             <ul className="catalog__list">
               {system.items.map((item) => (
                 <li key={item.key} data-key={item.key}>

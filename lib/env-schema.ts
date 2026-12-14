@@ -164,6 +164,17 @@ export const integrationEnvSchema = z.object({
   VERTEX_LOCATION: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9-]+$/, "emplacement Vertex AI (ex. « eu »)").optional()),
   VERTEX_MODEL: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9.-]+$/, "identifiant de modèle (ex. gemini-3.5-flash-lite)").optional()),
   VERTEX_SERVICE_ACCOUNT_KEY: z.preprocess(emptyToUndefined, serviceAccountKey.optional()),
+  // Stockage des photos et messages vocaux (lib/storage) : « memory » par défaut (développement et tests : en mémoire,
+  // perdu au redémarrage) ou « neon » (stockage objet de Neon, compatible S3 ; cahier des charges, annexe A).
+  STORAGE_ADAPTER: z.preprocess(emptyToUndefined, z.enum(["memory", "neon"]).default("memory")),
+  // Neon : point d'accès S3 de la branche (https://<branche>.storage.<…>.aws.neon.tech), région de signature (valeur
+  // « region » de l'API Neon), compartiment, clé d'accès (token_id) et secret (s3_secret_access_key), droits
+  // storage:read et storage:write.
+  NEON_STORAGE_ENDPOINT: optionalUrl,
+  NEON_STORAGE_REGION: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z]{2}-[a-z]+-\d$/, "région (ex. eu-central-1)").optional()),
+  NEON_STORAGE_BUCKET: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "nom de compartiment S3").optional()),
+  NEON_STORAGE_ACCESS_KEY_ID: optionalText,
+  NEON_STORAGE_SECRET_ACCESS_KEY: optionalText,
   // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
   NOTIFY_OUTBOX_DIR: optionalText,
 }).superRefine((env, ctx) => {
@@ -173,8 +184,10 @@ export const integrationEnvSchema = z.object({
     twilio: ["NOTIFY_SMS_SENDER", "TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET"],
     meta: ["WHATSAPP_API_URL", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"],
     vertex: ["VERTEX_API_URL", "VERTEX_PROJECT_ID", "VERTEX_LOCATION", "VERTEX_MODEL", "VERTEX_SERVICE_ACCOUNT_KEY"],
+    neon: ["NEON_STORAGE_ENDPOINT", "NEON_STORAGE_REGION", "NEON_STORAGE_BUCKET", "NEON_STORAGE_ACCESS_KEY_ID", "NEON_STORAGE_SECRET_ACCESS_KEY"],
   };
-  for (const adapter of [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER, env.AI_ADAPTER]) {
+  const adapters = [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER, env.AI_ADAPTER, env.STORAGE_ADAPTER];
+  for (const adapter of adapters) {
     for (const key of required[adapter] ?? []) {
       if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `obligatoire avec l'adaptateur « ${adapter} »` });
     }

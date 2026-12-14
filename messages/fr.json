@@ -416,8 +416,8 @@
     "formTitle": "Votre description",
     "again": "Préciser ou reformuler",
     "label": "Que se passe-t-il ?",
-    "hint": "De {min} à {max} caractères : depuis quand, à froid ou à chaud, bruit, voyant allumé…",
-    "privacyHint": "Les adresses e-mail, numéros de téléphone et plaques d'immatriculation sont retirés automatiquement avant l'analyse.",
+    "hint": "De {min} à {max} caractères : depuis quand, à froid ou à chaud, bruit, voyant allumé… Le texte est facultatif si vous joignez un message vocal ou une photo.",
+    "privacyHint": "Les adresses e-mail, numéros de téléphone et plaques d'immatriculation sont retirés automatiquement avant l'analyse, et les informations cachées des photos (lieu, date, appareil) sont supprimées.",
     "submit": "Analyser ma description",
     "pending": "Analyse en cours…",
     "errors": {
@@ -425,7 +425,14 @@
       "tooLong": "Votre description est trop longue : au plus {max} caractères.",
       "rateLimited": "Trop d'analyses depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
       "limitReached": "Vous avez atteint le nombre maximal d'analyses pour cette demande. Votre dernière description sera transmise au garage.",
-      "notFound": "Cette demande est introuvable."
+      "notFound": "Cette demande est introuvable.",
+      "photosTooMany": "Vous pouvez joindre au plus {photos, plural, one {# photo} other {# photos}}.",
+      "photoTooLarge": "Une photo est trop lourde. Choisissez-en une autre ou réduisez-la.",
+      "photoUnsupported": "Une photo n'a pas pu être lue. Formats acceptés : JPEG, PNG ou WebP.",
+      "voiceTooLarge": "Le message vocal est trop lourd. Enregistrez un message plus court.",
+      "voiceTooLong": "Le message vocal dépasse {seconds} secondes. Enregistrez un message plus court.",
+      "voiceUnsupported": "Ce fichier audio n'est pas reconnu.",
+      "microphone": "Le micro n'est pas accessible. Autorisez-le dans votre navigateur ou choisissez un fichier audio."
     },
     "result": {
       "title": "Estimation indicative",
@@ -440,7 +447,6 @@
       "confirmed": "Votre choix est enregistré. Il sera joint à votre demande.",
       "toClarify": "Nous n'avons pas pu rattacher votre description au catalogue avec assez de certitude. Elle sera transmise au garage telle quelle, avec sa traduction, marquée « à préciser ».",
       "degraded": "L'analyse automatique n'est pas disponible pour le moment. Votre description sera transmise au garage telle quelle, avec sa traduction si possible.",
-      "safety": "Sécurité : ne roulez pas si le freinage, la direction ou les pneus vous semblent anormaux (pédale molle, voiture qui tire d'un côté, fortes vibrations, pneu abîmé). Faites remorquer le véhicule ou demandez conseil au garage.",
       "garagePreview": "Voir ce que le garage recevra"
     },
     "sheet": {
@@ -456,7 +462,34 @@
         "low": "faible",
         "medium": "moyenne",
         "high": "élevée"
-      }
+      },
+      "transcript": "Message vocal (transcription, données personnelles retirées)",
+      "transcriptFailed": "Message vocal (transcription indisponible)",
+      "photos": "Photos (sans informations de lieu ni d'appareil)",
+      "photoAlt": "Photo {n} jointe par l'automobiliste"
+    },
+    "photos": {
+      "label": "Photos (facultatif)",
+      "hint": "Jusqu'à {photos, plural, one {# photo} other {# photos}} : pièce abîmée, fuite, voyant allumé, pneu…",
+      "framing": "Cadrage : photographiez la panne de près. La plaque d'immatriculation et les personnes ne doivent pas apparaître sur la photo.",
+      "preview": "Aperçu de la photo {n}",
+      "processing": "Préparation des photos…"
+    },
+    "voice": {
+      "label": "Message vocal (facultatif)",
+      "hint": "{seconds} secondes au maximum. Ne dites ni votre nom, ni votre numéro de téléphone, ni votre plaque d'immatriculation.",
+      "record": "Enregistrer un message",
+      "stop": "Arrêter l'enregistrement",
+      "recording": "Enregistrement en cours : {elapsed} s sur {seconds} s",
+      "remove": "Supprimer le message vocal"
+    }
+  },
+  "Safety": {
+    "title": "Sécurité : ne prenez pas de risque",
+    "topics": {
+      "brakes": "Freinage : ne roulez pas si la pédale de frein est molle ou s'enfonce, si la voiture freine mal ou tire d'un côté au freinage, ou si le voyant de frein reste allumé. Faites remorquer le véhicule ou demandez conseil au garage.",
+      "steering": "Direction : ne roulez pas si la direction est très dure, a du jeu, vibre fortement ou si la voiture ne tient pas sa ligne. Faites remorquer le véhicule ou demandez conseil au garage.",
+      "tyres": "Pneus : ne roulez pas avec un pneu à plat, une hernie, une coupure ou la toile visible. Montez la roue de secours ou faites remorquer le véhicule."
     }
   }
 }

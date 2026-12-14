@@ -772,3 +772,36 @@ textarea {
   block-size: 10rem;
   background: #ffffff;
 }
+
+/* F3 — photos et message vocal ; alertes de sécurité. Propriétés logiques (sens RTL). */
+.media-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-previews img {
+  display: block;
+  max-inline-size: 8rem;
+  block-size: auto;
+}
+
+.voice__controls,
+.voice__preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.voice__preview audio {
+  max-inline-size: 100%;
+}
+
+.safety__list {
+  margin-block: 0;
+  padding-inline-start: var(--space-2);
+}
