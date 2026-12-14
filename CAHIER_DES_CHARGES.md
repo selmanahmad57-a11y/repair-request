@@ -480,7 +480,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 - **Arrêt** : moins de 5 garages actifs ou moins de 30 demandes.
 - **Feu vert** : au moins 10 garages actifs et au moins 30 % des demandes avec un devis en moins de 24 h.
 
-**Condition avant de coder la mise en relation (F4 à F6) :** au moins 5 garages engagés.
+**Condition avant le lancement :** au moins 5 garages engagés à la bêta (S20), sinon pas de lancement. (Décision de décembre 2026 : cette condition ne bloque plus le développement de la mise en relation F4 à F6, codée avec l'IA factice en attendant les tests de qualité de l'IA.)
 
 ---
 
