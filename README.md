@@ -177,6 +177,12 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 - Règles pures testées : [lib/appointments/appointment.ts](lib/appointments/appointment.ts) ; notifications (confirmation, rappel, annulation) : [lib/appointments/service.ts](lib/appointments/service.ts).
 - Rappel : `POST /api/jobs/appointment-reminders` avec `Authorization: Bearer $CRON_SECRET`, à programmer chez l'hébergeur (par exemple toutes les 15 minutes) ; délai : `appointment.reminder_hours_before`.
 
+## Sécurité (§9)
+
+- En-têtes : [lib/security/headers.ts](lib/security/headers.ts). La CSP des pages, avec un nonce propre à chaque requête, est posée par [proxy.ts](proxy.ts) ; Next.js applique le nonce à ses scripts et styles, ce qui suppose des pages rendues à la demande (c'est le cas de toutes, sauf la 404 générique). Les en-têtes communs et la politique des API sont dans [next.config.ts](next.config.ts). Les routes de fichiers (photos, messages vocaux, justificatifs) posent leur propre politique (`sandbox`).
+- Un script ou un style ajouté doit passer par Next.js (nonce automatique) : aucun attribut `style` ni script en ligne, aucune origine externe sans modifier la politique. Le test [tests/e2e/security.spec.ts](tests/e2e/security.spec.ts) échoue à la moindre violation.
+- Tâches planifiées : secret comparé en temps constant ([lib/jobs/secret.ts](lib/jobs/secret.ts)).
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

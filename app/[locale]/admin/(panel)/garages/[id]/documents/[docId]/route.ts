@@ -1,3 +1,4 @@
+import { CSP_HEADER, FILE_CONTENT_SECURITY_POLICY } from "@/lib/security/headers";
 import { currentAdmin } from "@/lib/admin/session";
 import { getProof } from "@/lib/garages/proof";
 import { getStorage } from "@/lib/storage/provider";
@@ -21,8 +22,7 @@ export async function GET(_: Request, { params }: RouteContext<"/[locale]/admin/
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": "inline",
       "Referrer-Policy": "no-referrer",
-      // Un PDF reçu ne peut ni exécuter de script ni charger de ressource dans la page de l'administration.
-      "Content-Security-Policy": "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+      [CSP_HEADER]: FILE_CONTENT_SECURITY_POLICY,
     },
   });
 }
