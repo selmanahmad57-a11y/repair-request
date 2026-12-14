@@ -7,9 +7,10 @@ import type { GarageKind, Specialty } from "./capabilities";
  * Une demande compte une ou plusieurs pannes : entrées du catalogue (« item:<clé> », « symptom:<clé> ») ou panne
  * « à préciser » (description libre non rattachée au catalogue, clé null).
  *
- * Un garage est proposé s'il est compatible avec le véhicule ET couvre au moins une panne :
+ * Un garage est proposé si son profil est complet (lib/garages/completeness.ts), s'il est compatible avec le véhicule
+ * ET couvre au moins une panne :
  * - compatible : énergie du véhicule parmi ses énergies acceptées, type de véhicule parmi ses types acceptés
- *   (null côté garage : profil pas encore renseigné, tout est accepté ; null côté demande : type non précisé) ;
+ *   (null côté garage : profil jamais enregistré, rien n'est accepté ; null côté demande : type non précisé) ;
  * - couvre une panne du catalogue : il propose au moins une des prestations concernées (la pièce elle-même, ou une
  *   des pièces probables du symptôme) ET, s'il est spécialiste, la panne relève d'un de ses domaines ;
  * - couvre une panne « à préciser » : seulement s'il est généraliste (le domaine ne peut pas être vérifié).
@@ -39,7 +40,8 @@ export interface MatchRequest {
 
 export interface GarageCapabilities {
   id: number;
-  kind: GarageKind;
+  /** Null : profil jamais enregistré (jamais proposé). */
+  kind: GarageKind | null;
   specialties: readonly string[];
   acceptedEnergies: readonly Energy[] | null;
   acceptedVehicleTypes: readonly string[] | null;
@@ -82,12 +84,15 @@ export function specialtiesOf(key: string, catalog: CatalogRefs, specialties: Sp
 }
 
 export function isCompatible(garage: GarageCapabilities, request: Pick<MatchRequest, "energy" | "vehicleType">): boolean {
-  if (garage.acceptedEnergies && !garage.acceptedEnergies.includes(request.energy)) return false;
-  if (garage.acceptedVehicleTypes && request.vehicleType && !garage.acceptedVehicleTypes.includes(request.vehicleType)) return false;
+  // Profil jamais enregistré : rien n'est accepté (un garage incomplet n'est jamais proposé).
+  if (!garage.acceptedEnergies?.includes(request.energy)) return false;
+  if (!garage.acceptedVehicleTypes) return false;
+  if (request.vehicleType && !garage.acceptedVehicleTypes.includes(request.vehicleType)) return false;
   return true;
 }
 
 export function coversIssue(garage: GarageCapabilities, issue: string | null, catalog: CatalogRefs, specialties: SpecialtyEntries): boolean {
+  if (garage.kind === null) return false;
   if (issue === null) return garage.kind === "general";
   if (!relatedItems(issue, catalog).some((item) => garage.serviceItems.has(item))) return false;
   if (garage.kind === "general") return true;

@@ -71,12 +71,13 @@ export const garages = pgTable(
     /** Rayon d'intervention en km (null : valeur par défaut garage.radius_default_km). */
     radiusKm: smallint("radius_km"),
     /** F8 — généraliste ou spécialiste ; un spécialiste ne reçoit que les demandes de ses domaines (specialties). */
-    kind: garageKind("kind").notNull().default("general"),
+    /** Null : profil jamais enregistré (garage incomplet, non proposé, page publique masquée). */
+    kind: garageKind("kind"),
     /** Domaines de spécialité (clés du paramètre garage.specialties) ; vide pour un généraliste. */
     specialties: text("specialties").array().notNull().default([]),
-    /** Énergies acceptées ; null : profil pas encore renseigné (toutes acceptées). */
+    /** Énergies acceptées ; null : profil jamais enregistré (garage incomplet). */
     acceptedEnergies: vehicleEnergy("accepted_energies").array(),
-    /** Types de véhicules acceptés (paramètre vehicle.types) ; null : profil pas encore renseigné (tous acceptés). */
+    /** Types de véhicules acceptés (paramètre vehicle.types) ; null : profil jamais enregistré (garage incomplet). */
     acceptedVehicleTypes: text("accepted_vehicle_types").array(),
     /** Certifications déclarées par le garage (paramètre garage.certifications), non vérifiées par la plateforme. */
     certifications: text("certifications").array().notNull().default([]),

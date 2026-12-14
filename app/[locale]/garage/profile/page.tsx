@@ -62,9 +62,9 @@ export default async function GarageProfilePage({ params, searchParams }: PagePr
         initial={{
           ...profile,
           radiusKm: profile.radiusKm ?? radiusDefault,
-          // Jamais renseigné : tout est accepté, donc tout est coché.
-          acceptedEnergies: profile.acceptedEnergies ?? [...options.energies],
-          acceptedVehicleTypes: profile.acceptedVehicleTypes ?? [...options.vehicleTypes],
+          // Jamais renseigné : rien n'est accepté tant que le garage ne l'a pas choisi.
+          acceptedEnergies: profile.acceptedEnergies ?? [],
+          acceptedVehicleTypes: profile.acceptedVehicleTypes ?? [],
           brandMakeIds: profile.brands.map((brand) => brand.id),
         }}
       />

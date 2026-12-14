@@ -41,6 +41,7 @@ export type HoursError = "invalid" | "incomplete" | "order" | "overlap";
 export interface ProfileErrors {
   hours?: Partial<Record<Weekday, HoursError>>;
   radius?: "invalid" | "range";
+  kind?: "required";
   specialties?: "required";
   energies?: "required";
   vehicleTypes?: "required";
@@ -148,7 +149,9 @@ export function parseProfileForm(
   const languages = among(fields, "languages", options.spokenLanguages);
 
   const rawKind = text(fields, "kind");
-  const kind: GarageKind = (GARAGE_KINDS as readonly string[]).includes(rawKind) ? (rawKind as GarageKind) : "general";
+  // Choix obligatoire (profil complet) : aucune valeur par défaut.
+  const kind = (GARAGE_KINDS as readonly string[]).includes(rawKind) ? (rawKind as GarageKind) : null;
+  if (kind === null) errors.kind = "required";
   const specialties = kind === "specialist" ? among(fields, "specialties", options.specialties) : [];
   if (kind === "specialist" && specialties.length === 0) errors.specialties = "required";
   const acceptedEnergies = among(fields, "energies", options.energies);
@@ -158,7 +161,7 @@ export function parseProfileForm(
   const brandMakeIds = ids(fields, "brands", options.makeIds);
   const certifications = among(fields, "certifications", options.certifications);
 
-  if (Object.keys(errors).length > 0) return { ok: false, errors };
+  if (Object.keys(errors).length > 0 || kind === null) return { ok: false, errors };
   return {
     ok: true,
     value: { hours, serviceIds, languages, radiusKm, kind, specialties, acceptedEnergies, acceptedVehicleTypes, brandMakeIds, certifications },

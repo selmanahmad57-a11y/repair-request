@@ -1,5 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db/client";
+import { visibleToCustomers } from "@/lib/garages/visibility";
 import { garageBrands, garageHours, garageLanguages, garages, garageServices, vehicleMakes } from "@/lib/db/schema";
 import type { Energy } from "@/lib/vehicles/selection";
 import type { Certification, GarageKind, Specialty, VehicleType } from "./capabilities";
@@ -11,11 +12,12 @@ export interface GarageProfile {
   languages: string[];
   /** Null : jamais enregistré (valeur par défaut garage.radius_default_km). */
   radiusKm: number | null;
-  kind: GarageKind;
+  /** Null : profil jamais enregistré (incomplet). */
+  kind: GarageKind | null;
   specialties: Specialty[];
-  /** Null : jamais renseigné (toutes acceptées). */
+  /** Null : jamais renseigné (profil incomplet). */
   acceptedEnergies: Energy[] | null;
-  /** Null : jamais renseigné (tous acceptés). */
+  /** Null : jamais renseigné (profil incomplet). */
   acceptedVehicleTypes: VehicleType[] | null;
   brands: { id: number; name: string }[];
   certifications: Certification[];
@@ -64,7 +66,7 @@ export async function getGarageProfile(garageId: number): Promise<GarageProfile>
     serviceIds: services.map((row) => row.itemId),
     languages: languages.map((row) => row.language),
     radiusKm: garage?.radiusKm ?? null,
-    kind: garage?.kind ?? "general",
+    kind: garage?.kind ?? null,
     // Colonnes texte : valeurs contrôlées à l'enregistrement (parseProfileForm).
     specialties: (garage?.specialties ?? []) as Specialty[],
     acceptedEnergies: garage?.acceptedEnergies ?? null,
@@ -124,7 +126,7 @@ export async function getPublicGarage(slug: string) {
       locationSource: garages.locationSource,
     })
     .from(garages)
-    .where(and(eq(garages.slug, slug), eq(garages.status, "validated")))
+    .where(and(eq(garages.slug, slug), visibleToCustomers()))
     .limit(1);
   if (!garage) return null;
   return { ...garage, profile: await getGarageProfile(garage.id) };

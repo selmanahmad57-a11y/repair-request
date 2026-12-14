@@ -23,7 +23,7 @@ interface Props {
     serviceIds: number[];
     languages: string[];
     radiusKm: number;
-    kind: GarageKind;
+    kind: GarageKind | null;
     specialties: Specialty[];
     acceptedEnergies: Energy[];
     acceptedVehicleTypes: VehicleType[];
@@ -33,6 +33,7 @@ interface Props {
 }
 
 type ChoiceError = Extract<keyof ProfileErrors, "specialties" | "energies" | "vehicleTypes">;
+const KIND_ERROR_ID = "kind-error";
 
 /** Formulaire du profil (fonctionne sans JavaScript). Après une erreur, la saisie est réaffichée. */
 export function ProfileForm(props: Props) {
@@ -44,7 +45,7 @@ export function ProfileForm(props: Props) {
   const submitted = state.values;
   const checkedIn = (name: ProfileList, initialValues: readonly (string | number)[]) =>
     new Set(submitted ? submitted.lists[name] : initialValues.map(String));
-  const kind = submitted ? (submitted.fields.kind ?? "general") : initial.kind;
+  const kind = submitted ? (submitted.fields.kind ?? null) : initial.kind;
   const specialties = checkedIn("specialties", initial.specialties);
   const energies = checkedIn("energies", initial.acceptedEnergies);
   const vehicleTypes = checkedIn("vehicleTypes", initial.acceptedVehicleTypes);
@@ -194,7 +195,7 @@ export function ProfileForm(props: Props) {
         </ul>
       </fieldset>
 
-      <fieldset>
+      <fieldset aria-describedby={state.errors?.kind ? KIND_ERROR_ID : undefined}>
         <legend>{t("kind.legend")}</legend>
         {GARAGE_KINDS.map((value) => (
           <div key={value} className="choice-inline">
@@ -205,6 +206,7 @@ export function ProfileForm(props: Props) {
               value={value}
               defaultChecked={kind === value}
               aria-describedby={`kind-${value}-hint`}
+              required
             />
             <label htmlFor={`kind-${value}`}>{options(`kinds.${value}`)}</label>
             <p id={`kind-${value}-hint`} className="field__hint">
@@ -212,6 +214,11 @@ export function ProfileForm(props: Props) {
             </p>
           </div>
         ))}
+        {state.errors?.kind && (
+          <p id={KIND_ERROR_ID} className="field__error">
+            {t(`errors.kind.${state.errors.kind}`)}
+          </p>
+        )}
       </fieldset>
 
       <fieldset>

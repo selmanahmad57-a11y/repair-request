@@ -22,9 +22,15 @@ const fillHours = async (page: Page, day: number, slot: number, open: string, cl
   await page.locator(`#hours-${day}-${slot}-close`).fill(close);
 };
 
-/** Profil type : lundi avec pause de midi, samedi matin, deux prestations du premier système, anglais et arabe, 25 km. */
+/**
+ * Profil type (complet) : généraliste, diesel et électrique, voitures, lundi avec pause de midi, samedi matin,
+ * deux prestations du premier système, anglais et arabe, 25 km.
+ */
 async function fillProfile(page: Page): Promise<string[]> {
   await page.goto("/fr/garage/profile");
+  await page.locator("#kind-general").check();
+  for (const energy of ["diesel", "electric"]) await page.locator(`#energies-${energy}`).check();
+  await page.locator("#vehicleTypes-car").check();
   await fillHours(page, 1, 0, "08:00", "12:00");
   await fillHours(page, 1, 1, "14:00", "18:30");
   await fillHours(page, 6, 0, "09:00", "12:00");
@@ -46,15 +52,35 @@ async function fillProfile(page: Page): Promise<string[]> {
 }
 
 test.describe("Profil et page publique du garage (F8)", () => {
+  test("profil jamais enregistré : incomplet, ce qui manque est indiqué, jamais visible des automobilistes", async ({ page }) => {
+    const { siret } = await signUpAndSignIn(page, run);
+    const { slug } = await garageBySiret(siret);
+    await expect(page.getByTestId("garage-status")).toHaveText("Validée");
+    await expect(page.getByTestId("profile-incomplete")).toContainText("Complétez votre profil pour recevoir des demandes");
+    await expect(page.getByTestId("profile-missing").locator("li")).toHaveText([
+      "le type de garage (généraliste ou spécialiste)",
+      "les énergies acceptées",
+      "les types de véhicules acceptés",
+      "les horaires d'ouverture",
+    ]);
+    await expect(page.getByTestId("public-page-pending")).toContainText("dès que votre profil sera complet");
+    await expect(page.locator("#share-url")).toHaveCount(0);
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+    expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
+    await page.goto("/ar/garage");
+    await expect(page.getByTestId("profile-missing").locator("li")).toHaveCount(4);
+    expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+  });
+
   test("profil enregistré, géocodage BAN, page publique dans chaque langue, partage", async ({ page }) => {
+    // Parcours long (inscription, profil, trois langues, contrôles d'accessibilité) : limite de temps triplée.
+    test.slow();
     const { siret } = await signUpAndSignIn(page, run);
     const garage = await garageBySiret(siret);
     // Géocodage de l'adresse à l'inscription (service factice : Angers).
     expect(garage).toMatchObject({ location_source: "geocoder", latitude: 47.4739, longitude: -0.5545 });
     expect(garage.slug).toMatch(/^garage-des-essais-angers(-[0-9a-f]{8})?$/);
     await expect(page.getByTestId("garage-location")).toContainText("Base Adresse Nationale");
-    await expect(page.getByTestId("garage-qr")).toBeVisible();
-    await expect(page.locator("#share-url")).toHaveValue(new RegExp(`/garages/${garage.slug}$`));
 
     // Profil : erreur conservant la saisie, puis enregistrement.
     await page.goto("/fr/garage/profile");
@@ -66,14 +92,23 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await expect(page.locator("#radiusKm")).toHaveAttribute("aria-invalid", "true");
     await expect(page.locator("#hours-2-0-open")).toHaveValue("12:00");
     await expect(page.locator("#radiusKm")).toHaveValue("500");
+    await expect(page.locator("#kind-error")).toBeVisible();
+    await expect(page.locator("#energies-error")).toBeVisible();
     await fillHours(page, 2, 0, "", "");
 
     const services = await fillProfile(page);
     await expect(page.locator("#hours-1-1-close")).toHaveValue("18:30");
+    await expect(page.locator("#kind-general")).toBeChecked();
     await expect(page.locator("#language-ar")).toBeChecked();
     await expect(page.locator("#radiusKm")).toHaveValue("25");
     expect((await garageBySiret(siret)).radius_km).toBe(25);
     expect((await new AxeBuilder({ page }).withTags(WCAG).analyze()).violations).toEqual([]);
+
+    // Profil complet : plus de message, lien et QR code de la page publique.
+    await page.goto("/fr/garage");
+    await expect(page.getByTestId("profile-incomplete")).toHaveCount(0);
+    await expect(page.getByTestId("garage-qr")).toBeVisible();
+    await expect(page.locator("#share-url")).toHaveValue(new RegExp(`/garages/${garage.slug}$`));
 
     // Page publique (français).
     const response = await page.goto(`/fr/garages/${garage.slug}`);
@@ -111,10 +146,10 @@ test.describe("Profil et page publique du garage (F8)", () => {
   test("spécialiste : domaines, énergies et véhicules acceptés, marques, certifications « déclarées par le garage »", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
     await page.goto("/fr/garage/profile");
-    // Profil jamais renseigné : toutes les énergies et tous les types de véhicules acceptés.
-    await expect(page.getByRole("radio", { name: "Généraliste" })).toBeChecked();
-    await expect(page.locator("#energies-electric")).toBeChecked();
-    await expect(page.locator("#vehicleTypes-motorhome")).toBeChecked();
+    // Profil jamais renseigné : rien n'est présélectionné (aucune valeur « tout accepter »).
+    await expect(page.getByRole("radio", { name: "Généraliste" })).not.toBeChecked();
+    await expect(page.getByRole("radio", { name: "Spécialiste" })).not.toBeChecked();
+    await expect(page.locator("input[name=energies]:checked, input[name=vehicleTypes]:checked")).toHaveCount(0);
 
     // Erreurs : spécialiste sans domaine, aucune énergie, aucun type de véhicule ; la saisie est conservée.
     await page.getByRole("radio", { name: "Spécialiste" }).check();
@@ -152,6 +187,15 @@ test.describe("Profil et page publique du garage (F8)", () => {
       brands: 1,
     });
 
+    // Enregistré sans horaires : toujours incomplet, seul ce qui manque est indiqué ; page publique masquée.
+    await page.goto("/fr/garage");
+    await expect(page.getByTestId("profile-missing").locator("li")).toHaveText(["les horaires d'ouverture"]);
+    expect((await page.goto(`/fr/garages/${row!.slug}`))?.status()).toBe(404);
+    await page.goto("/fr/garage/profile");
+    await fillHours(page, 3, 0, "08:30", "17:30");
+    await page.locator("form button[type=submit]").click();
+    await expect(page.getByTestId("profile-saved")).toBeVisible();
+
     // Page publique : la certification est affichée comme déclarée par le garage, dans chaque langue.
     await page.goto(`/fr/garages/${row!.slug}`);
     await expect(page.getByTestId("garage-kind")).toHaveText("Spécialiste : Injection et Turbo");
@@ -169,6 +213,9 @@ test.describe("Profil et page publique du garage (F8)", () => {
   test("« Demander un devis » : parcours avec le garage choisi, enregistré dans la demande", async ({ page }) => {
     const { siret } = await signUpAndSignIn(page, run);
     const { id, slug } = await garageBySiret(siret);
+    // Profil incomplet : pas de page publique, donc pas de « Demander un devis ».
+    expect((await page.goto(`/fr/garages/${slug}`))?.status()).toBe(404);
+    await fillProfile(page);
     await page.context().clearCookies();
 
     await page.goto(`/fr/garages/${slug}`);

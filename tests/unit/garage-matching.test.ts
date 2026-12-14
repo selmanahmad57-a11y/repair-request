@@ -36,8 +36,8 @@ function garage(id: number, overrides: Partial<GarageCapabilities> = {}): Garage
     id,
     kind: "general",
     specialties: [],
-    acceptedEnergies: null,
-    acceptedVehicleTypes: null,
+    acceptedEnergies: ENERGIES,
+    acceptedVehicleTypes: VEHICLE_TYPES,
     serviceItems: everything,
     brandMakeIds: [],
     distanceKm: id,
@@ -60,7 +60,9 @@ describe("F4 — garages proposés : énergies et types de véhicules acceptés"
       garage(1, { acceptedEnergies: noElectric }),
       garage(2, { acceptedEnergies: noElectric, kind: "specialist", specialties: ["ev_hybrid"] }),
       garage(3, { acceptedEnergies: ["electric"] }),
-      garage(4, { acceptedEnergies: null }),
+      garage(4),
+      // Profil jamais enregistré : jamais proposé.
+      garage(5, { acceptedEnergies: null }),
     ];
     // Pour toutes les pannes du catalogue, même celles que les garages 1 et 2 couvriraient.
     for (const issue of [...raw.items.map((i) => `item:${i.key}`), ...raw.symptoms.map((s) => `symptom:${s.key}`), null]) {
@@ -71,11 +73,25 @@ describe("F4 — garages proposés : énergies et types de véhicules acceptés"
     expect(ids(matchGarages(request({ energy: "electric" }), garages, catalog, specialties))).toEqual([3, 4]);
   });
 
-  it("type de véhicule : un camping-car n'est proposé qu'aux garages qui l'acceptent ; profil non renseigné = tout accepté", () => {
+  it("type de véhicule : un camping-car n'est proposé qu'aux garages qui l'acceptent", () => {
     const garages = [garage(1, { acceptedVehicleTypes: ["car", "van"] }), garage(2, { acceptedVehicleTypes: ["motorhome"] }), garage(3)];
     expect(ids(matchGarages(request({ vehicleType: "motorhome" }), garages, catalog, specialties))).toEqual([2, 3]);
     // Demande ancienne sans type : pas de filtre sur le type.
     expect(ids(matchGarages(request({ vehicleType: null }), garages, catalog, specialties))).toEqual([1, 2, 3]);
+  });
+
+  it("profil jamais enregistré (type, énergies ou types de véhicules absents) : jamais proposé, pour aucune panne", () => {
+    const incomplete = [
+      garage(1, { kind: null }),
+      garage(2, { acceptedEnergies: null }),
+      garage(3, { acceptedVehicleTypes: null }),
+      garage(4, { kind: null, acceptedEnergies: null, acceptedVehicleTypes: null }),
+    ];
+    for (const issue of [...raw.items.map((i) => `item:${i.key}`), ...raw.symptoms.map((s) => `symptom:${s.key}`), null]) {
+      for (const vehicleType of [...VEHICLE_TYPES, null]) {
+        expect(matchGarages(request({ issues: [issue], vehicleType }), incomplete, catalog, specialties), String(issue)).toEqual([]);
+      }
+    }
   });
 });
 

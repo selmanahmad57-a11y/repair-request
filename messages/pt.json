@@ -334,7 +334,17 @@
       "publicTitle": "A sua página pública",
       "publicText": "Gratuita. Partilhe-a com os seus clientes: poderão pedir-lhe um orçamento diretamente.",
       "viewPublic": "Ver a minha página pública",
-      "publicPending": "A sua página pública ficará visível assim que a sua inscrição for validada pela nossa equipa."
+      "publicPending": "A sua página pública ficará visível assim que a sua inscrição for validada pela nossa equipa.",
+      "incomplete": "Complete o seu perfil para receber pedidos",
+      "incompleteIntro": "Enquanto o seu perfil estiver incompleto, a sua oficina não é proposta a nenhum automobilista e a sua página pública não é visível. Falta:",
+      "missing": {
+        "kind": "o tipo de oficina (generalista ou especialista)",
+        "energies": "as energias aceites",
+        "vehicleTypes": "os tipos de veículo aceites",
+        "hours": "o horário de funcionamento"
+      },
+      "completeProfile": "Completar o meu perfil",
+      "publicIncomplete": "A sua página pública ficará visível assim que o seu perfil estiver completo."
     },
     "profile": {
       "back": "Voltar ao meu espaço",
@@ -410,6 +420,9 @@
         },
         "vehicleTypes": {
           "required": "Assinale pelo menos um tipo de veículo."
+        },
+        "kind": {
+          "required": "Escolha o tipo de oficina: generalista ou especialista."
         }
       }
     }
