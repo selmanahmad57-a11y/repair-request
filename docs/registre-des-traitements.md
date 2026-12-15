@@ -27,7 +27,7 @@
 | Données | Nom, e-mail et/ou téléphone, accord WhatsApp, langue ; véhicule (marque, modèle, génération, énergie, type) ; plaque (facultative, chiffrée) ; pannes choisies ; description libre (nettoyée des coordonnées), message vocal et sa transcription, photos sans métadonnées ; position arrondie ou ville ; disponibilités ; devis reçus ; rendez-vous ; motifs d'annulation |
 | Destinataires | Garages choisis par l'automobiliste (coordonnées, plaque, demande) ; sous-traitants : hébergement et stockage (Neon), e-mail (Resend), SMS (OVHcloud ; Twilio en secours), WhatsApp (Meta), géocodage (Base Adresse Nationale, sans donnée d'identification) |
 | Transferts hors UE | Resend : métadonnées des e-mails stockées aux États-Unis (clauses contractuelles types, Data Privacy Framework) ; Meta (WhatsApp) : selon son DPA ; Twilio : support hors UE possible (BCR) |
-| Durées | Brouillon abandonné : 7 jours ; photos et messages vocaux : jusqu'à l'expiration de la demande ; demande non aboutie (expirée, annulée ou sans rendez-vous) : 6 mois, avec toutes ses données ; plaque : 30 jours après le rendez-vous ; demande aboutie : **durée à fixer** |
+| Durées | Brouillon abandonné : 7 jours ; photos et messages vocaux : jusqu'à l'expiration de la demande ; demande non aboutie (expirée, annulée ou sans rendez-vous) : 6 mois, avec toutes ses données ; plaque : 30 jours après le rendez-vous ; demande aboutie : **durée à fixer** (proposition : 3 ans après le rendez-vous, soumise au juriste) |
 
 ## 2. Analyse de la description par l'IA (F3)
 

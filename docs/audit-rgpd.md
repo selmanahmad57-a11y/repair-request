@@ -25,7 +25,7 @@
 ## Points à décider ou à faire (hors logiciel)
 
 1. **Responsable du traitement** : raison sociale, adresse, contact → paramètre `legal.controller`, registre, politique.
-2. **Durée de conservation des demandes abouties** (rendez-vous confirmé) : aucune suppression automatique aujourd'hui. Proposition à valider : alignée sur la durée des demandes non abouties, ou sur une durée de preuve (ex. litiges) fixée avec le juriste ; puis un paramètre `retention.*` et la purge.
+2. **Durée de conservation des demandes abouties** (rendez-vous confirmé) : aucune suppression automatique aujourd'hui. Proposition : **3 ans après le rendez-vous**, soumise au juriste (`docs/juriste/README.md`, question 11) ; puis un paramètre `retention.*` et la purge.
 3. **Relecture juridique** de la politique de confidentialité et des conditions d'utilisation (S19), puis `legal.privacy_policy_reviewed = true`.
 4. **Contrats de sous-traitance** (DPA) à accepter lors de la création de chaque compte fournisseur.
 5. **Procédure écrite** de traitement des demandes d'exercice des droits (délai d'un mois, vérification d'identité, commandes ci-dessus).

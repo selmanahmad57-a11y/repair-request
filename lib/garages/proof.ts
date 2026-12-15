@@ -30,8 +30,15 @@ export async function saveProof(garageId: number, bytes: Uint8Array, options: { 
   }
   const id = randomUUID();
   const storageKey = proofKey(garageId, id);
-  await (await getStorage()).put(storageKey, body, contentType);
-  await getDb().insert(garageDocuments).values({ id, garageId, storageKey, contentType, byteSize: body.byteLength });
+  const storage = await getStorage();
+  await storage.put(storageKey, body, contentType);
+  try {
+    await getDb().insert(garageDocuments).values({ id, garageId, storageKey, contentType, byteSize: body.byteLength });
+  } catch (error) {
+    // Sans ligne en base, la purge ne retrouverait jamais ce fichier : il est supprimé aussitôt.
+    await storage.delete(storageKey).catch(() => undefined);
+    throw error;
+  }
   return null;
 }
 

@@ -35,6 +35,9 @@ interface Fixture {
 let data: Fixture;
 
 test.describe.configure({ mode: "parallel" });
+// Bureau seulement (la largeur de 320 px est vérifiée dans chaque test) : déclaré ici, les données ne sont pas
+// préparées pour le projet mobile.
+test.skip(({ isMobile }) => isMobile, "audit sur le projet desktop ; 320 px vérifiés dans chaque test");
 
 test.beforeAll(async () => {
   const garage = await seedGarage(run, { profile: "general" });
@@ -111,8 +114,7 @@ const focused = (page: Page) =>
 
 for (const locale of locales) {
   for (const group of Object.keys(GROUPS)) {
-    test(`WCAG 2.1 AA — ${group}, « ${locale} » : axe, langue, titre, 320 px`, async ({ page }, testInfo) => {
-      test.skip(testInfo.project.name !== "desktop", "largeur étroite vérifiée dans le test lui-même");
+    test(`WCAG 2.1 AA — ${group}, « ${locale} » : axe, langue, titre, 320 px`, async ({ page }) => {
       await useOwnIp(page);
       await signIn(page, group);
       for (const path of GROUPS[group]!()) {
@@ -136,8 +138,7 @@ for (const locale of locales) {
 }
 
 for (const group of Object.keys(GROUPS)) {
-  test(`clavier — ${group} : chaque élément atteint par Tab a un focus visible`, async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== "desktop", "clavier : un seul projet");
+  test(`clavier — ${group} : chaque élément atteint par Tab a un focus visible`, async ({ page }) => {
     await useOwnIp(page);
     await signIn(page, group);
     for (const path of GROUPS[group]!()) {

@@ -6,7 +6,7 @@
 
 | Document | Objet | Où il apparaît |
 |---|---|---|
-| [conditions-utilisation-projet.md](conditions-utilisation-projet.md) | Conditions d'utilisation : partie commune, automobilistes, garages | Case « J'accepte les conditions d'utilisation » (demande de devis, inscription garage) — **pas encore de page publiée** |
+| [conditions-utilisation-projet.md](conditions-utilisation-projet.md) | Conditions d'utilisation : partie commune, automobilistes, garages | Page `/fr/terms`, affichée telle quelle avec le bandeau « projet », liée depuis les cases d'acceptation (demande de devis, inscription garage) et le pied de page |
 | Politique de confidentialité | Version en ligne, 4 langues, marquée « projet » | `/fr/privacy` ; texte source : `messages/fr.json`, espace `Privacy` |
 | [Registre des traitements](../registre-des-traitements.md) | Article 30 | interne |
 | [Audit RGPD](../audit-rgpd.md) | Ce que fait le logiciel, ce qui reste à décider | interne |
@@ -28,12 +28,17 @@
 5. **Responsabilité** de la plateforme en cas d'annulation, de retard, de malfaçon ou de différence de prix chez le garage ; clauses limitatives opposables aux consommateurs.
 6. **Médiation de la consommation** : obligatoire pour la plateforme, gratuite pour l'automobiliste ? Et pour les garages (chacun son médiateur) ?
 7. **Estimation indicative de l'IA** : formulation suffisante pour écarter toute qualification de diagnostic ou de conseil ? Mentions sur l'usage de l'IA (règlement européen sur l'IA, obligation de transparence) ?
-8. **Données personnelles** : responsable unique ou responsables conjoints avec les garages pour les données des automobilistes qu'ils reçoivent ? Durée de conservation des demandes abouties (non fixée aujourd'hui) ; AIPD nécessaire ou non.
+8. **Données personnelles** : responsable unique ou responsables conjoints avec les garages pour les données des automobilistes qu'ils reçoivent ? AIPD nécessaire ou non ? (Durée de conservation des demandes abouties : question 11.)
 9. **Langues** : la version française fait-elle foi ? Les traductions des conditions doivent-elles être relues par un traducteur juré ?
 10. **Mentions légales** (LCEN) : éditeur, directeur de la publication, hébergeur — l'entité exploitante reste à créer ou à désigner.
+11. **Durée de conservation des demandes abouties** (rendez-vous confirmé). Aujourd'hui, aucune suppression automatique : ces demandes sont conservées sans limite, ce qui doit être corrigé avant le lancement.
+    - **Proposition de l'équipe : 3 ans après la date du rendez-vous**, puis suppression automatique de la demande et de tout ce qui s'y rattache (coordonnées, véhicule, description, photos et messages vocaux, devis, rendez-vous, historique des notifications).
+    - Finalité invoquée : preuve en cas de litige entre l'automobiliste et le garage (devis ferme, créneau confirmé, annulation et son motif). La plaque est déjà supprimée 30 jours après le rendez-vous ; les photos et messages vocaux à l'expiration de la demande.
+    - Questions : la durée est-elle proportionnée au regard des délais de prescription applicables (action d'un consommateur contre un professionnel, garantie légale de conformité des services, droit commun) ? Faut-il conserver plus longtemps une version réduite (ex. sans coordonnées, pour les statistiques ou la preuve) et moins longtemps le reste ? Une archive intermédiaire (accès restreint) est-elle nécessaire ?
+    - Une fois la durée validée : paramètre `retention.*` et purge automatique (une PR), puis mise à jour de la politique de confidentialité et du registre.
 
 ## Après la relecture
 
-- Les textes validés deviennent les traductions de l'interface (4 langues) et une page `/<langue>/terms`.
+- Les textes validés deviennent les traductions de l'interface (4 langues), à la place du projet affiché aujourd'hui en français sur `/<langue>/terms` ; paramètre `legal.terms_reviewed` à `true` (le bandeau « projet » disparaît).
 - La version acceptée est enregistrée avec chaque demande et chaque inscription (`customer.terms_version`, `garage.terms_version`) : toute modification incrémente la version.
 - Politique de confidentialité : paramètre `legal.privacy_policy_reviewed` à `true` (le bandeau « projet » disparaît).

@@ -8,7 +8,8 @@
     "skipToContent": "Aller au contenu",
     "languageNav": "Choix de la langue",
     "disclaimer": "La plateforme ne fait ni diagnostic ni réparation. Le devis engage le garage.",
-    "privacy": "Politique de confidentialité"
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation"
   },
   "Home": {
     "title": "Faites réparer votre voiture à un prix ferme",
@@ -309,7 +310,8 @@
         "emailTaken": "Cette adresse e-mail est déjà utilisée par un garage.",
         "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
       },
-      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)"
+      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)",
+      "termsLink": "Lire les conditions d'utilisation (nouvel onglet)"
     },
     "sent": {
       "title": "Vérifiez votre boîte e-mail",
@@ -778,7 +780,8 @@
           "required": "Cochez cette case pour envoyer la demande."
         }
       },
-      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)"
+      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)",
+      "termsLink": "Lire les conditions d'utilisation (nouvel onglet)"
     },
     "tracking": {
       "title": "Votre demande est envoyée",
@@ -1144,5 +1147,11 @@
       "customer": "Le lien de suivi de votre demande vous permet aussi de la consulter et de l'annuler.",
       "complaint": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés)."
     }
+  },
+  "Terms": {
+    "title": "Conditions d'utilisation",
+    "draftNotice": "Projet en attente de relecture par un juriste : ce texte peut encore changer avant le lancement.",
+    "frenchOnly": "Ce projet n'existe encore qu'en français ; les traductions suivront sa validation.",
+    "privacyLink": "Voir aussi la politique de confidentialité"
   }
 }

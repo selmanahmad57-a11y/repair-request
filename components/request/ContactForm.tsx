@@ -84,11 +84,18 @@ export function ContactForm({ token, limits }: { token: string; limits: { name: 
         <label htmlFor="terms">{t("terms")}</label>
       </div>
       {error("terms")}
-      <p className="field__hint">
-        <Link href="/privacy" target="_blank" rel="noopener">
-          {t("privacyLink")}
-        </Link>
-      </p>
+      <ul className="field__hint legal-links">
+        <li>
+          <Link href="/terms" target="_blank" rel="noopener">
+            {t("termsLink")}
+          </Link>
+        </li>
+        <li>
+          <Link href="/privacy" target="_blank" rel="noopener">
+            {t("privacyLink")}
+          </Link>
+        </li>
+      </ul>
       <button type="submit" className="button" disabled={pending} data-testid="send-request">
         {t("submit")}
       </button>
