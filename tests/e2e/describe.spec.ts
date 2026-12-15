@@ -177,12 +177,13 @@ test.describe("F2 — alertes de sécurité dans le catalogue", () => {
   test("direction, freinage et pneus signalés ; rien pour l'entretien", async ({ page }) => {
     await open(page);
     await page.goBack();
-    const heavy = page.locator('[data-key="heavy_steering"]').first();
-    await heavy.locator("summary").click();
-    await expect(heavy.getByTestId("safety-alert").locator("[data-topic]")).toHaveAttribute("data-topic", "steering");
-    const brakes = page.getByTestId("items-brakes");
-    await brakes.locator("summary").first().click();
+    // Alertes en tête du thème ouvert (symptômes et pièces du système).
+    const steering = page.getByTestId("theme-steering_suspension");
+    await steering.locator(":scope > summary").click();
+    await expect(steering.getByTestId("safety-alert").locator('[data-topic="steering"]')).toBeVisible();
+    const brakes = page.getByTestId("theme-brakes");
+    await brakes.locator(":scope > summary").click();
     await expect(brakes.getByTestId("safety-alert").locator('[data-topic="brakes"]')).toBeVisible();
-    await expect(page.getByTestId("items-maintenance").getByTestId("safety-alert")).toHaveCount(0);
+    await expect(page.getByTestId("theme-maintenance").getByTestId("safety-alert")).toHaveCount(0);
   });
 });

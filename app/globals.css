@@ -476,29 +476,7 @@ input[aria-invalid="true"] {
   overflow-wrap: anywhere;
 }
 
-/* Catalogue de pannes (F2) */
-.catalog {
-  margin-block: var(--space-3);
-  max-inline-size: 44rem;
-}
-
-.catalog__system {
-  margin-block: var(--space-2);
-}
-
-.catalog__system h3 {
-  font-size: 1.125rem;
-  margin-block: var(--space-2) var(--space-1);
-}
-
-.catalog__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-1);
-}
-
+/* Fiche repliable (description : pannes rattachées) */
 .catalog__entry {
   border: 2px solid var(--color-muted);
   border-radius: var(--radius);
@@ -524,65 +502,284 @@ input[aria-invalid="true"] {
   padding-inline-start: var(--space-3);
 }
 
-.catalog__entry > .catalog__list {
-  padding-inline-start: 0;
-  padding-block-end: var(--space-1);
+/* Choix des pannes (F2, F4 étape 1) : recherche, sélection, symptômes fréquents, thèmes */
+.issue-picker {
+  max-inline-size: 48rem;
 }
 
-.catalog__probable-title {
-  margin-block: 0 0.25rem;
-  color: var(--color-muted);
-  font-size: 1rem;
+.issue-picker h2 {
+  margin-block: var(--space-3) var(--space-1);
 }
 
-/* Recherche dans le catalogue (F2) */
 .catalog-search {
-  margin-block: var(--space-3) var(--space-4);
-  max-inline-size: 44rem;
+  margin-block: var(--space-2);
 }
 
-.catalog-search__results {
+.issue-picker__empty {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.issue-picker__describe {
+  margin-block: var(--space-2) 0;
+  font-weight: 600;
+}
+
+/* Sélection : étiquettes retirables */
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: var(--target-size);
+  max-inline-size: 100%;
+  padding-inline: var(--space-2) 0.25rem;
+  border: 2px solid var(--color-primary);
+  border-radius: 999px;
+  background: var(--color-surface);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.chip__remove {
+  flex: none;
+  inline-size: var(--target-size);
+  block-size: var(--target-size);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip__remove::before {
+  content: "×";
+}
+
+.chip__remove:hover {
+  background: #dfe6ee;
+}
+
+/* Cartes cliquables : la carte entière est le <label> de sa case */
+.issue-cards {
   list-style: none;
   margin: var(--space-1) 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: var(--space-1);
 }
 
-.catalog-search__result {
+.issue-card {
+  display: flex;
+}
+
+.issue-card__body {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-block-size: var(--target-size);
+  padding: 0.625rem var(--space-2);
   border: 2px solid var(--color-muted);
   border-radius: var(--radius);
-  padding: var(--space-1) var(--space-2);
+  background: var(--color-bg);
 }
 
-.catalog-search__result ul {
-  margin: 0;
-  padding-inline-start: var(--space-3);
+label.issue-card__body {
+  cursor: pointer;
 }
 
-.catalog-search__head {
+.issue-card__body input {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--color-primary);
+}
+
+.issue-card__body:has(input:checked) {
+  border-color: var(--color-primary);
+  background: #e8f0f8;
+}
+
+.issue-card__body:has(input:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Le contour est porté par la carte, pas par la petite case. */
+.issue-card__body input:focus-visible {
+  outline: none;
+}
+
+.issue-card__text {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem var(--space-2);
-  margin: 0;
+  gap: 0 var(--space-1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
-.catalog-search__label {
+.issue-card__label {
   font-weight: 600;
 }
 
-.catalog-search__type {
-  margin-inline-start: auto;
+.issue-card__badge {
   color: var(--color-primary);
-  font-weight: 600;
   font-size: 1rem;
+  font-weight: 600;
 }
 
-.catalog-search__meta {
-  margin: 0;
+.issue-card__hint {
+  flex-basis: 100%;
   color: var(--color-muted);
   font-size: 1rem;
+}
+
+/* Thèmes : tuiles repliées ; le thème ouvert occupe toute la ligne */
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: var(--space-1);
+}
+
+.theme {
+  border: 2px solid var(--color-muted);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.theme[open] {
+  grid-column: 1 / -1;
+  border-color: var(--color-primary);
+  background: var(--color-bg);
+}
+
+.theme__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 3.5rem;
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+.theme__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron (sens d'écriture respecté : il pointe vers la fin de ligne, puis vers le bas une fois ouvert). */
+.theme__summary::after {
+  content: "";
+  flex: none;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  margin-inline-start: auto;
+  border-block-end: 3px solid currentColor;
+  border-inline-end: 3px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+[dir="rtl"] .theme__summary::after {
+  transform: rotate(45deg);
+}
+
+.theme[open] > .theme__summary::after {
+  transform: rotate(45deg);
+}
+
+.theme__label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.theme__count {
+  padding: 0 var(--space-1);
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-size: 1rem;
+  white-space: nowrap;
+  flex: none;
+}
+
+.theme__panel {
+  padding: 0 var(--space-2) var(--space-2);
+}
+
+.theme__panel > .notice {
+  margin-block: 0 var(--space-1);
+}
+
+.theme__items {
+  margin-block-start: var(--space-2);
+}
+
+.theme__items > summary {
+  min-block-size: var(--target-size);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+/* Barre d'envoi : reste visible en bas de l'écran pendant le choix */
+.issue-picker__bar {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-block-start: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border-block-start: 2px solid var(--color-primary);
+  background: var(--color-bg);
+  box-shadow: 0 -0.25rem 0.75rem rgb(0 0 0 / 0.08);
+}
+
+.issue-picker__count {
+  margin: 0;
+  font-weight: 600;
+}
+
+.issue-picker__bar .button {
+  flex: none;
+}
+
+@media (max-width: 30rem) {
+  .issue-picker__bar {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .issue-picker__count {
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+
+  .issue-picker__bar .button {
+    padding-inline: var(--space-2);
+  }
 }
 
 /* Administration (F9) */

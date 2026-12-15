@@ -178,7 +178,7 @@ La validation (clés uniques, références, langues, énergies) est testée par 
 
 ## Parcours de la demande et notifications (F4, F7, S14)
 
-- Étapes : pannes (cases à cocher dans [la page du catalogue](app/[locale]/request/[token]/repair/page.tsx)) → [lieu](app/[locale]/request/[token]/location/page.tsx) → [garages](app/[locale]/request/[token]/garages/page.tsx) → [coordonnées et envoi](app/[locale]/request/[token]/contact/page.tsx). Actions serveur : [journey-actions.ts](app/[locale]/request/journey-actions.ts) ; règles pures testées : [lib/requests/journey.ts](lib/requests/journey.ts).
+- Étapes : pannes ([page](app/[locale]/request/[token]/repair/page.tsx) et [IssuePicker](components/request/IssuePicker.tsx) : recherche, symptômes fréquents `catalog.frequent_symptoms`, thèmes repliés, cartes cliquables, sélection en étiquettes ; données préparées par [lib/catalog/picker.ts](lib/catalog/picker.ts)) → [lieu](app/[locale]/request/[token]/location/page.tsx) → [garages](app/[locale]/request/[token]/garages/page.tsx) → [coordonnées et envoi](app/[locale]/request/[token]/contact/page.tsx). Actions serveur : [journey-actions.ts](app/[locale]/request/journey-actions.ts) ; règles pures testées : [lib/requests/journey.ts](lib/requests/journey.ts).
 - Notifications : [lib/notify/send.ts](lib/notify/send.ts) rédige le message (espace de traduction `Notifications`) et [lib/notify/deliver.ts](lib/notify/deliver.ts) l'envoie avec bascule ; chaque tentative est journalisée dans `notifications_log`. Envoi après la réponse (`after()`).
 - Côté garage : `/<langue>/garage/requests` (lecture seule en S14 ; la réponse arrive en S15).
 - Expiration : à l'ouverture de la demande, et par la tâche planifiée `/api/jobs/expire-requests` (voir « Tâches planifiées »).

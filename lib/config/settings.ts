@@ -112,6 +112,14 @@ export const settingSchemas = {
   "media.storage_bucket": bucketName,
   /** F2 — longueur minimale avant suggestions. */
   "search.min_query_length": positiveInteger,
+  /**
+   * F2 — symptômes fréquents affichés d'emblée à l'étape « panne », par ordre de priorité (clés du catalogue). Ceux qui
+   * ne conviennent pas au véhicule sont sautés ; on en garde au plus catalog.frequent_symptoms_max.
+   */
+  "catalog.frequent_symptoms": z.array(z.string().regex(/^[a-z0-9_]+$/)).min(1),
+  "catalog.frequent_symptoms_max": positiveInteger,
+  /** F2 — pièces probables citées sur la carte d'un symptôme (les plus probables d'abord). */
+  "catalog.probable_items_shown": positiveInteger,
   /** F1 — nombre maximal de suggestions de la recherche véhicule. */
   "search.max_suggestions": positiveInteger,
   /** F1 — similarité minimale (pg_trgm word_similarity, entre 0 et 1) pour proposer un véhicule. */

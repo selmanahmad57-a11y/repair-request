@@ -50,3 +50,16 @@ export function trackRequests() {
     },
   };
 }
+
+/**
+ * Étape « panne » : coche une pièce ou prestation du catalogue comme le ferait le client (thème, puis « Pièces et
+ * prestations », puis la carte).
+ */
+export async function chooseCatalogItem(page: Page, key: string) {
+  const card = page.locator(`[data-testid^="items-"] li[data-key="${key}"]`);
+  const theme = page.getByTestId("themes").locator(":scope > details", { has: card });
+  await theme.locator(":scope > summary").click();
+  await theme.locator('[data-testid^="items-"] > summary').click();
+  await card.locator("label").click();
+  await expect(card.locator("input")).toBeChecked();
+}

@@ -3,7 +3,7 @@ import { expect, type Browser, type Page } from "@playwright/test";
 import { seedGarage, signInGarage } from "./fixtures";
 import type { garageRun } from "./garage-support";
 // useOwnIp n'est pas un hook React (nom hérité) : alias pour la règle react-hooks.
-import { sha256, sql, type trackRequests, useOwnIp as ownIp } from "./support";
+import { chooseCatalogItem, sha256, sql, type trackRequests, useOwnIp as ownIp } from "./support";
 
 /**
  * Garage au profil complet à Angers (généraliste diesel, voitures), préparé en base et connecté dans `page` ;
@@ -44,9 +44,7 @@ export async function sendRequest(
   }
 
   await client.goto(`/${locale}/request/${token}/repair`);
-  const box = client.locator(`[id="issue-item:${garage.item}"]`);
-  await client.locator("details", { has: box }).last().locator("summary").first().click();
-  await box.check();
+  await chooseCatalogItem(client, garage.item);
   await client.getByTestId("issues-submit").click();
   await expect(client).toHaveURL(new RegExp(`/${locale}/request/${token}/location$`));
   await client.locator("#city").fill("Angers");

@@ -172,7 +172,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 - **Alertes de sécurité** par thème (paramètre `safety.alerts`) :
   - les thèmes sont le freinage (tout le système), la direction (crémaillère, assistance, rotules, symptômes de direction) et les pneus (pneus, crevaison, jantes, symptômes de pneus) ;
   - chaque thème a son propre message ;
-  - les alertes s'affichent dans le résultat de l'analyse et dans le catalogue (symptôme ouvert, liste des pièces d'un système).
+  - les alertes s'affichent dans le résultat de l'analyse et dans le catalogue (en tête du thème ouvert, pour ses symptômes et ses pièces).
 
 ### F4 — Demande de devis
 - Contenu : véhicule, plaque (si fournie), panne(s) catalogue et/ou fiche IA, photos, description originale + traduction, ville, disponibilités souhaitées, contact.
@@ -185,7 +185,14 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
   - **Tri** : d'abord les spécialistes d'un domaine demandé, puis le nombre de pannes couvertes, puis les garages dont la marque du véhicule est une marque de spécialité (sans exclure les autres), puis la distance.
   - **Mise en œuvre** : moteur de sélection en fonctions pures (`lib/garages/matching.ts`, testé) et chargement depuis la base (`lib/garages/candidates.ts`), branchés sur l'écran de choix des garages.
 - **Parcours (S14)**, depuis la page de la demande (lien personnel) ; chaque étape n'est accessible que si les précédentes sont faites, et une demande envoyée ne se modifie plus :
-  1. **Pannes** : cases à cocher dans le catalogue filtré et dans les résultats de recherche (au plus `request.max_issues`) ; les propositions de l'IA confirmées s'y ajoutent ; une description analysée sans entrée du catalogue devient une panne « à préciser ».
+  1. **Pannes** (au plus `request.max_issues`) ; les propositions de l'IA confirmées s'y ajoutent ; une description analysée sans entrée du catalogue devient une panne « à préciser ». Présentation de l'étape, de haut en bas :
+     - **sélection** : les pannes choisies en étiquettes retirables, avec le plafond ;
+     - **recherche** du catalogue (fautes, synonymes, 4 langues) qui filtre en direct : tant qu'elle a des résultats, ils remplacent les symptômes fréquents et les thèmes ;
+     - lien **« Je ne trouve pas mon problème »** vers la description libre (texte, voix, photo), toujours visible sous la recherche, et rappelé en bas de page ;
+     - **symptômes fréquents** : 6 à 8 symptômes affichés d'emblée, dans l'ordre du paramètre `catalog.frequent_symptoms`, ceux qui ne conviennent pas au véhicule étant sautés (au plus `catalog.frequent_symptoms_max`) ;
+     - **thèmes** : les systèmes du catalogue en tuiles fermées ; un appui ouvre le thème (alertes de sécurité, symptômes, puis « Pièces et prestations » repliées) ; sur écran étroit, un seul thème ouvert à la fois ; chaque tuile indique le nombre de pannes choisies dans son thème ;
+     - **cartes** : la carte entière est le `<label>` de sa case (même ligne que le libellé, focus visible sur la carte) ; un symptôme cite ses pièces les plus probables (`catalog.probable_items_shown`) ;
+     - barre d'envoi qui reste visible en bas de l'écran (nombre de pannes choisies, « Continuer »).
   2. **Lieu** : ville ou code postal (géocodage, F8) ou position du navigateur, avec son accord. Seule une position **arrondie** est enregistrée (`request.location_decimals`, 2 décimales ≈ 1 km).
   3. **Garages** : liste des garages proposés (distance, couverture « couvre 1 sur 2 » et pannes couvertes, spécialiste, marque, langue, lien vers la page publique) ; 1 à `request.max_garages` garages cochés ; le garage choisi depuis sa page publique est précoché, ou un message dit pourquoi il ne peut pas recevoir la demande. Changer de pannes ou de lieu efface le choix.
   4. **Coordonnées** : récapitulatif, nom, e-mail et/ou téléphone (format international E.164 ; numéro national complété par l'indicatif du pays `phone.calling_code`), accord WhatsApp (seulement avec un téléphone), disponibilités facultatives (données personnelles masquées), acceptation des conditions (`customer.terms_version`). Avant l'envoi, les garages choisis sont vérifiés de nouveau ; limite d'envois par IP (`request.send_limit_per_ip` sur `request.send_limit_window_minutes`).
