@@ -492,6 +492,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 
 **Performance**
 - Pages principales utilisables sur mobile 4G ; suggestions de recherche en moins de 300 ms côté serveur.
+- Mesure rejouée (S19) : 4G lente émulée, processeur ralenti 4 fois, sans cache ; budgets LCP < 4 s et JavaScript < 350 Ko par page ; durée serveur des suggestions exposée par l'en-tête `Server-Timing`. Rapport : `docs/performance-mobile.md`.
 
 **Sécurité**
 - Secrets uniquement en variables d'environnement.
