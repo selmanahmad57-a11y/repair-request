@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createConsoleNotifier } from "@/lib/notify/adapters/console";
 import { createOvhSmsSender, ovhSignature } from "@/lib/notify/adapters/ovh";
 import { createMetaWhatsAppSender } from "@/lib/notify/adapters/whatsapp-meta";
-import { NOTIFICATION_TYPES, usableChannels, type ChannelSettings } from "@/lib/notify/channels";
+import { disabledChannels, NOTIFICATION_TYPES, usableChannels, type ChannelSettings } from "@/lib/notify/channels";
 import { withSmsSegmentLimit } from "@/lib/notify/sms-limit";
 import { countSmsSegments } from "@/lib/notify/sms-segments";
 import { readSeedData } from "@/scripts/seed/data";
@@ -79,6 +79,19 @@ describe("canaux par type de notification", () => {
     expect(usableChannels("customer.new_quote", { email: true, phone: true, whatsappOptIn: false }, settings)).toEqual(["sms", "email"]);
     expect(usableChannels("customer.new_quote", { email: true, phone: false, whatsappOptIn: true }, settings)).toEqual(["email"]);
     expect(usableChannels("customer.new_quote", { email: false, phone: false, whatsappOptIn: false }, settings)).toEqual([]);
+  });
+
+  it("canaux désactivés (NOTIFY_*_ADAPTER=disabled) : toujours sautés", () => {
+    const reach = { email: true, phone: true, whatsappOptIn: true };
+    expect(usableChannels("customer.new_quote", reach, { ...settings, disabled: ["whatsapp"] })).toEqual(["sms", "email"]);
+    expect(usableChannels("customer.new_quote", reach, { ...settings, disabled: ["sms", "whatsapp"] })).toEqual(["email"]);
+    expect(usableChannels("customer.new_quote", { ...reach, email: false }, { ...settings, disabled: ["sms", "whatsapp"] })).toEqual([]);
+  });
+
+  it("disabledChannels : l'e-mail n'est jamais désactivable", () => {
+    expect(disabledChannels({ NOTIFY_SMS_ADAPTER: "disabled", NOTIFY_WHATSAPP_ADAPTER: "disabled" })).toEqual(["sms", "whatsapp"]);
+    expect(disabledChannels({ NOTIFY_SMS_ADAPTER: "ovh", NOTIFY_WHATSAPP_ADAPTER: "disabled" })).toEqual(["whatsapp"]);
+    expect(disabledChannels({ NOTIFY_SMS_ADAPTER: "console", NOTIFY_WHATSAPP_ADAPTER: "meta" })).toEqual([]);
   });
 
   it("sans modèle WhatsApp approuvé pour ce type, WhatsApp est sauté", () => {

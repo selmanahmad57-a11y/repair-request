@@ -6,6 +6,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { getConfig } from "@/lib/config";
+import { contactChannels } from "@/lib/notify";
 import { issueLabel } from "@/lib/requests/journey-repository";
 import { loadJourney } from "@/lib/requests/journey-service";
 import { isAcceptableToken } from "@/lib/requests/token";
@@ -52,7 +53,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/reque
           <dd>{format.list(recipients.map((recipient) => recipient.name))}</dd>
         </dl>
       </section>
-      <ContactForm token={token} limits={{ name: nameMax, availability: availabilityMax }} />
+      <ContactForm token={token} limits={{ name: nameMax, availability: availabilityMax }} channels={contactChannels()} />
       <p className="field__hint">{t("contact.privacy")}</p>
     </>
   );

@@ -747,6 +747,7 @@
       "name": "Votre nom ou prénom",
       "contactLegend": "Comment vous joindre",
       "contactHint": "Indiquez un e-mail, un téléphone, ou les deux.",
+      "contactHintEmail": "Indiquez votre e-mail : c'est par là que vous recevrez les devis. Le téléphone est facultatif.",
       "email": "E-mail",
       "phone": "Téléphone",
       "phoneHint": "Par exemple : 06 12 34 56 78.",
@@ -768,7 +769,8 @@
           "required": "Indiquez un e-mail ou un téléphone."
         },
         "email": {
-          "invalid": "Adresse e-mail invalide."
+          "invalid": "Adresse e-mail invalide.",
+          "required": "Indiquez votre e-mail."
         },
         "phone": {
           "invalid": "Numéro de téléphone invalide."

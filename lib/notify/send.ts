@@ -3,7 +3,9 @@ import templatesFile from "@/templates/whatsapp/templates.json";
 import type { Locale } from "@/i18n/locales.generated";
 import { getConfig } from "@/lib/config";
 import { getDb } from "@/lib/db/client";
+import { getIntegrationEnv } from "@/lib/env";
 import { notificationsLog } from "@/lib/db/schema";
+import { disabledChannels } from "./channels";
 import { deliver, type NotificationTarget } from "./deliver";
 import { getNotifier } from "./index";
 
@@ -65,7 +67,7 @@ export async function sendNotification(type: MessageType, recipient: Notificatio
     },
     {
       notifier: getNotifier(),
-      settings: { channels, whatsappTemplates },
+      settings: { channels, whatsappTemplates, disabled: disabledChannels(getIntegrationEnv()) },
       log: async (attempt) => {
         await getDb()
           .insert(notificationsLog)

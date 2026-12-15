@@ -136,7 +136,12 @@ export interface ContactOptions {
   nameMaxLength: number;
   availabilityMaxLength: number;
   callingCode: string;
+  /** Canaux actifs (lib/notify : disabledChannels). Sans SMS ni WhatsApp, l'e-mail est le seul moyen de suivi. */
+  channels: { sms: boolean; whatsapp: boolean };
 }
+
+/** L'e-mail est obligatoire quand aucune notification ne peut partir par téléphone. */
+export const emailRequired = (channels: ContactOptions["channels"]) => !channels.sms && !channels.whatsapp;
 
 const text = (fields: FormFields, name: string) => {
   const value = fields.get(name);
@@ -144,8 +149,9 @@ const text = (fields: FormFields, name: string) => {
 };
 
 /**
- * Étape contact : nom, e-mail et/ou téléphone (au moins un), accord WhatsApp (seulement avec un téléphone),
- * disponibilités facultatives, conditions acceptées.
+ * Étape contact : nom, e-mail et/ou téléphone (au moins un ; l'e-mail seul si SMS et WhatsApp sont désactivés),
+ * accord WhatsApp (seulement avec un téléphone et si WhatsApp est actif), disponibilités facultatives, conditions
+ * acceptées.
  */
 export function parseContact(fields: FormFields, options: ContactOptions): { ok: true; value: ContactInput } | { ok: false; errors: ContactErrors } {
   const errors: ContactErrors = {};
@@ -160,7 +166,9 @@ export function parseContact(fields: FormFields, options: ContactOptions): { ok:
   const rawPhone = text(fields, "phone");
   const phone = rawPhone ? normalizePhone(rawPhone, options.callingCode) : null;
   if (rawPhone && !phone) errors.phone = "invalid";
-  if (!rawEmail && !rawPhone) errors.contact = "required";
+  if (emailRequired(options.channels)) {
+    if (!rawEmail) errors.email = "required";
+  } else if (!rawEmail && !rawPhone) errors.contact = "required";
 
   const availability = text(fields, "availability") || null;
   if (availability && availability.length > options.availabilityMaxLength) errors.availability = "tooLong";
@@ -169,6 +177,6 @@ export function parseContact(fields: FormFields, options: ContactOptions): { ok:
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, email, phone, whatsappOptIn: phone !== null && fields.get("whatsapp") === "on", availability },
+    value: { name, email, phone, whatsappOptIn: options.channels.whatsapp && phone !== null && fields.get("whatsapp") === "on", availability },
   };
 }

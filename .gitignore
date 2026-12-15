@@ -15,3 +15,4 @@ next-env.d.ts
 
 # Fichiers de relecture des traductions (pnpm i18n:review export) : envoyés aux relecteurs, jamais commités
 translation-review/
+.neon

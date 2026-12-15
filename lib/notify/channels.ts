@@ -36,11 +36,14 @@ export interface ChannelSettings {
   channels: Record<NotificationType, readonly Channel[]>;
   /** Modèle WhatsApp approuvé par Meta pour ce type ; sans modèle, WhatsApp est sauté. */
   whatsappTemplates: Partial<Record<NotificationType, string>>;
+  /** Canaux désactivés par l'exploitant (NOTIFY_SMS_ADAPTER / NOTIFY_WHATSAPP_ADAPTER=disabled) : toujours sautés. */
+  disabled?: readonly Channel[];
 }
 
 /** Canaux utilisables pour ce type et ce destinataire, dans l'ordre de préférence (vide : personne à joindre). */
 export function usableChannels(type: NotificationType, reach: Reach, settings: ChannelSettings): Channel[] {
   return settings.channels[type].filter((channel) => {
+    if (settings.disabled?.includes(channel)) return false;
     switch (channel) {
       case "email":
         return reach.email;
@@ -50,4 +53,15 @@ export function usableChannels(type: NotificationType, reach: Reach, settings: C
         return reach.phone && reach.whatsappOptIn && settings.whatsappTemplates[type] !== undefined;
     }
   });
+}
+
+/**
+ * Canaux désactivés par l'exploitant (NOTIFY_SMS_ADAPTER / NOTIFY_WHATSAPP_ADAPTER = « disabled ») : l'e-mail est
+ * toujours actif ; SMS et WhatsApp peuvent l'être pour ouvrir le service avant d'avoir les comptes des fournisseurs.
+ */
+export function disabledChannels(env: { NOTIFY_SMS_ADAPTER: string; NOTIFY_WHATSAPP_ADAPTER: string }): Channel[] {
+  const disabled: Channel[] = [];
+  if (env.NOTIFY_SMS_ADAPTER === "disabled") disabled.push("sms");
+  if (env.NOTIFY_WHATSAPP_ADAPTER === "disabled") disabled.push("whatsapp");
+  return disabled;
 }

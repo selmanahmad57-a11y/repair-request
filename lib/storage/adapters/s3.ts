@@ -12,6 +12,11 @@ export interface S3StorageOptions {
   region: string;
   bucket: string;
   credentials: SigV4Credentials;
+  /**
+   * Adressage par chemin (https://point-d-acces/compartiment/clé), l'équivalent de `forcePathStyle: true` du SDK AWS.
+   * Seule valeur possible : Neon refuse l'adressage par sous-domaine (son certificat ne couvre qu'un niveau).
+   */
+  forcePathStyle: true;
   timeoutMs: number;
   fetch?: typeof fetch;
   now?: () => Date;

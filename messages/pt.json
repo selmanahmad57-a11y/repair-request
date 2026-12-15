@@ -747,6 +747,7 @@
       "name": "O seu nome",
       "contactLegend": "Como o contactar",
       "contactHint": "Indique um e-mail, um telefone, ou ambos.",
+      "contactHintEmail": "Indique o seu e-mail: é por aí que vai receber os orçamentos. O telefone é opcional.",
       "email": "E-mail",
       "phone": "Telefone",
       "phoneHint": "Por exemplo: +351 912 345 678.",
@@ -768,7 +769,8 @@
           "required": "Indique um e-mail ou um telefone."
         },
         "email": {
-          "invalid": "Endereço de e-mail inválido."
+          "invalid": "Endereço de e-mail inválido.",
+          "required": "Indique o seu e-mail."
         },
         "phone": {
           "invalid": "Número de telefone inválido."

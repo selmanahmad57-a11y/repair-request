@@ -3,6 +3,11 @@ import { appEnvironment, ProductionConfigError, productionProblems } from "@/lib
 
 const ready = {
   STORAGE_ADAPTER: "neon",
+  // Noms écrits par `neon deploy` (repli des NEON_STORAGE_*).
+  AWS_ENDPOINT_URL_S3: "https://br-x.storage.c-9.eu-central-1.aws.neon.tech",
+  AWS_REGION: "eu-central-1",
+  AWS_ACCESS_KEY_ID: "id",
+  AWS_SECRET_ACCESS_KEY: "secret",
   AI_ADAPTER: "vertex",
   NOTIFY_EMAIL_ADAPTER: "resend",
   NOTIFY_SMS_ADAPTER: "ovh",
@@ -46,6 +51,19 @@ describe("garde-fous de production", () => {
       expect(problems, JSON.stringify(override)).toHaveLength(1);
       expect(problems[0]).toMatch(expected);
     }
+  });
+
+  it("stockage « neon » incomplet : le message nomme la variable attendue et son équivalent AWS_*", () => {
+    expect(check({ ...ready, AWS_REGION: undefined })).toEqual([expect.stringMatching(/^NEON_STORAGE_REGION \(ou AWS_REGION\) : absente/)]);
+    expect(check({ ...ready, AWS_SECRET_ACCESS_KEY: "", NEON_STORAGE_SECRET_ACCESS_KEY: " " })).toEqual([
+      expect.stringMatching(/^NEON_STORAGE_SECRET_ACCESS_KEY \(ou AWS_SECRET_ACCESS_KEY\) : absente/),
+    ]);
+    expect(check({ ...ready, AWS_ENDPOINT_URL_S3: undefined, NEON_STORAGE_ENDPOINT: "https://br-x.storage.neon.tech" })).toEqual([]);
+  });
+
+  it("SMS et WhatsApp « disabled » : ouverture permise sans ces comptes (l'e-mail reste obligatoire)", () => {
+    expect(check({ ...ready, NOTIFY_SMS_ADAPTER: "disabled", NOTIFY_WHATSAPP_ADAPTER: "disabled" })).toEqual([]);
+    expect(check({ ...ready, NOTIFY_SMS_ADAPTER: "console" })).toEqual([expect.stringMatching(/« disabled » pour ouvrir sans SMS/)]);
   });
 
   it("responsable du traitement vide : champs nommés ; base illisible : pas de faux signalement", () => {

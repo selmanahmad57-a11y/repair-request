@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { locales } from "@/i18n/locales.generated";
+import { expectedName, NEON_STORAGE_VARIABLES, resolveNeonStorage } from "@/lib/storage/neon-env";
 
 export const publicEnvSchema = z.object({
   NEXT_PUBLIC_DEFAULT_LOCALE: z.enum(locales),
@@ -82,6 +83,9 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
  */
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 const optionalText = z.preprocess(emptyToUndefined, z.string().trim().min(1).optional());
+// Région de signature S3 (ex. eu-central-1) et nom de compartiment S3.
+const storageRegion = z.preprocess(emptyToUndefined, z.string().regex(/^[a-z]{2}-[a-z]+-\d$/, "région (ex. eu-central-1)").optional());
+export const bucketName = z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "nom de compartiment S3");
 const optionalUrl = z.preprocess(
   emptyToUndefined,
   z.url({ protocol: /^https?$/ }).transform((value) => value.replace(/\/+$/, "")).optional(),
@@ -133,8 +137,9 @@ export const integrationEnvSchema = z.object({
   // Resend : adresse de l'API (https://api.resend.com) et clé d'API (droit « envoi » seulement).
   RESEND_API_URL: optionalUrl,
   RESEND_API_KEY: optionalText,
-  // Envoi des SMS : « console » (développement et tests), « ovh » (OVHcloud SMS, France) ou « twilio » (région IE1).
-  NOTIFY_SMS_ADAPTER: z.enum(["console", "ovh", "twilio"]),
+  // Envoi des SMS : « console » (développement et tests), « ovh » (OVHcloud SMS, France), « twilio » (région IE1) ou
+  // « disabled » (aucun SMS : ouverture sans compte SMS ; l'e-mail devient obligatoire si WhatsApp est aussi désactivé).
+  NOTIFY_SMS_ADAPTER: z.enum(["console", "ovh", "twilio", "disabled"]),
   // Expéditeur alphanumérique des SMS (France : obligatoire pour les SMS d'entreprise, sans caractère spécial).
   NOTIFY_SMS_SENDER: z.preprocess(emptyToUndefined, smsSender.optional()),
   // OVHcloud : adresse de l'API (Europe : https://eu.api.ovh.com/1.0), clés d'application et de consommateur
@@ -149,8 +154,9 @@ export const integrationEnvSchema = z.object({
   TWILIO_ACCOUNT_SID: z.preprocess(emptyToUndefined, z.string().regex(/^AC[0-9a-f]{32}$/, "identifiant de compte Twilio (AC…)").optional()),
   TWILIO_API_KEY_SID: z.preprocess(emptyToUndefined, z.string().regex(/^SK[0-9a-f]{32}$/, "identifiant de clé d'API Twilio (SK…)").optional()),
   TWILIO_API_KEY_SECRET: optionalText,
-  // Envoi WhatsApp : « console » (développement et tests) ou « meta » (API WhatsApp Cloud de Meta, modèles « utility »).
-  NOTIFY_WHATSAPP_ADAPTER: z.enum(["console", "meta"]),
+  // Envoi WhatsApp : « console » (développement et tests), « meta » (API WhatsApp Cloud de Meta, modèles « utility »)
+  // ou « disabled » (aucun message WhatsApp, case d'accord masquée dans le formulaire de contact).
+  NOTIFY_WHATSAPP_ADAPTER: z.enum(["console", "meta", "disabled"]),
   // Meta : adresse de l'API Graph avec sa version (ex. https://graph.facebook.com/v23.0), identifiant du numéro
   // WhatsApp Business, jeton d'accès d'un utilisateur système (droit whatsapp_business_messaging).
   WHATSAPP_API_URL: optionalUrl,
@@ -169,14 +175,20 @@ export const integrationEnvSchema = z.object({
   // Stockage des photos et messages vocaux (lib/storage) : « memory » par défaut (développement et tests : en mémoire,
   // perdu au redémarrage) ou « neon » (stockage objet de Neon, compatible S3 ; cahier des charges, annexe A).
   STORAGE_ADAPTER: z.preprocess(emptyToUndefined, z.enum(["memory", "neon"]).default("memory")),
-  // Neon : point d'accès S3 de la branche (https://<branche>.storage.<…>.aws.neon.tech), région de signature (valeur
-  // « region » de l'API Neon), compartiment, clé d'accès (token_id) et secret (s3_secret_access_key), droits
-  // storage:read et storage:write.
+  // Neon : point d'accès S3 de la branche (https://<branche>.storage.<…>.aws.neon.tech), région de signature, clé
+  // d'accès et secret (droits storage:read et storage:write). Chaque valeur peut aussi venir du nom AWS_* standard
+  // que `neon deploy` écrit dans .env.local (AWS_ENDPOINT_URL_S3, AWS_REGION, AWS_ACCESS_KEY_ID,
+  // AWS_SECRET_ACCESS_KEY) ; NEON_STORAGE_* est prioritaire (lib/storage/neon-env.ts).
   NEON_STORAGE_ENDPOINT: optionalUrl,
-  NEON_STORAGE_REGION: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z]{2}-[a-z]+-\d$/, "région (ex. eu-central-1)").optional()),
-  NEON_STORAGE_BUCKET: z.preprocess(emptyToUndefined, z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, "nom de compartiment S3").optional()),
+  NEON_STORAGE_REGION: storageRegion,
+  // Compartiment : facultatif, paramètre media.storage_bucket par défaut (compartiment déclaré dans neon.ts).
+  NEON_STORAGE_BUCKET: z.preprocess(emptyToUndefined, bucketName.optional()),
   NEON_STORAGE_ACCESS_KEY_ID: optionalText,
   NEON_STORAGE_SECRET_ACCESS_KEY: optionalText,
+  AWS_ENDPOINT_URL_S3: optionalUrl,
+  AWS_REGION: storageRegion,
+  AWS_ACCESS_KEY_ID: optionalText,
+  AWS_SECRET_ACCESS_KEY: optionalText,
   // Facultatif (tests e2e) : dossier où l'adaptateur « console » écrit aussi chaque message (un fichier JSON).
   NOTIFY_OUTBOX_DIR: optionalText,
 }).superRefine((env, ctx) => {
@@ -186,12 +198,16 @@ export const integrationEnvSchema = z.object({
     twilio: ["NOTIFY_SMS_SENDER", "TWILIO_API_URL", "TWILIO_ACCOUNT_SID", "TWILIO_API_KEY_SID", "TWILIO_API_KEY_SECRET"],
     meta: ["WHATSAPP_API_URL", "WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"],
     vertex: ["VERTEX_API_URL", "VERTEX_PROJECT_ID", "VERTEX_LOCATION", "VERTEX_MODEL", "VERTEX_SERVICE_ACCOUNT_KEY"],
-    neon: ["NEON_STORAGE_ENDPOINT", "NEON_STORAGE_REGION", "NEON_STORAGE_BUCKET", "NEON_STORAGE_ACCESS_KEY_ID", "NEON_STORAGE_SECRET_ACCESS_KEY"],
   };
   const adapters = [env.NOTIFY_EMAIL_ADAPTER, env.NOTIFY_SMS_ADAPTER, env.NOTIFY_WHATSAPP_ADAPTER, env.AI_ADAPTER, env.STORAGE_ADAPTER];
   for (const adapter of adapters) {
     for (const key of required[adapter] ?? []) {
       if (env[key] === undefined) ctx.addIssue({ code: "custom", path: [key], message: `obligatoire avec l'adaptateur « ${adapter} »` });
+    }
+  }
+  if (env.STORAGE_ADAPTER === "neon") {
+    for (const field of resolveNeonStorage(env).missing) {
+      ctx.addIssue({ code: "custom", path: [NEON_STORAGE_VARIABLES[field][0]], message: `obligatoire avec l'adaptateur « neon » : ${expectedName(field)}` });
     }
   }
 });

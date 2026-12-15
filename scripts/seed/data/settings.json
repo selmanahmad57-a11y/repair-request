@@ -246,6 +246,11 @@
     "value": 10000
   },
   {
+    "key": "media.storage_bucket",
+    "countryCode": null,
+    "value": "uploads"
+  },
+  {
     "key": "search.min_query_length",
     "countryCode": null,
     "value": 2
