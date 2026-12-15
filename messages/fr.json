@@ -7,7 +7,8 @@
     "brand": "repair-request",
     "skipToContent": "Aller au contenu",
     "languageNav": "Choix de la langue",
-    "disclaimer": "La plateforme ne fait ni diagnostic ni réparation. Le devis engage le garage."
+    "disclaimer": "La plateforme ne fait ni diagnostic ni réparation. Le devis engage le garage.",
+    "privacy": "Politique de confidentialité"
   },
   "Home": {
     "title": "Faites réparer votre voiture à un prix ferme",
@@ -290,7 +291,8 @@
         "alreadyRegistered": "Ce garage est déjà inscrit.",
         "emailTaken": "Cette adresse e-mail est déjà utilisée par un garage.",
         "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}."
-      }
+      },
+      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)"
     },
     "sent": {
       "title": "Vérifiez votre boîte e-mail",
@@ -754,7 +756,8 @@
         "terms": {
           "required": "Cochez cette case pour envoyer la demande."
         }
-      }
+      },
+      "privacyLink": "Comment vos données sont utilisées : politique de confidentialité (nouvel onglet)"
     },
     "tracking": {
       "title": "Votre demande est envoyée",
@@ -1058,5 +1061,67 @@
     "missesTop": "Les plus fréquentes",
     "query": "Recherche",
     "missesLink": "Traiter les recherches sans résultat"
+  },
+  "Privacy": {
+    "title": "Politique de confidentialité",
+    "draftNotice": "Projet en attente de relecture par un juriste : ce texte peut encore changer avant le lancement.",
+    "updated": "Dernière mise à jour : {date}",
+    "intro": "Cette page explique quelles données la plateforme utilise pour transmettre une demande de réparation à des garages, pourquoi, combien de temps elles sont conservées et comment exercer vos droits.",
+    "toComplete": "à compléter",
+    "controller": {
+      "title": "Responsable du traitement",
+      "name": "Nom : {name}",
+      "address": "Adresse : {address}",
+      "contact": "Contact pour vos données :"
+    },
+    "data": {
+      "title": "Données utilisées",
+      "customer": "Automobilistes : nom, e-mail ou téléphone, accord pour WhatsApp, langue ; véhicule ; plaque d'immatriculation (facultative, chiffrée) ; pannes choisies, description, message vocal et photos ; ville ou position approximative ; disponibilités ; devis reçus et rendez-vous.",
+      "garage": "Garages : SIRET, nom, adresse, e-mail de connexion, langue, profil (horaires, prestations, langues parlées) et, si une vérification manuelle est nécessaire, le justificatif envoyé.",
+      "technical": "Données techniques : l'adresse IP est transformée en empreinte non réversible pour limiter les abus ; elle n'est jamais stockée en clair."
+    },
+    "purposes": {
+      "title": "Pourquoi et sur quelle base",
+      "text": "Vos données servent à transmettre votre demande aux garages que vous choisissez, à recevoir leurs devis, à confirmer un rendez-vous et à vous prévenir de chaque étape. Base légale : les mesures prises à votre demande avant un éventuel contrat de réparation. La vérification des garages et la protection contre les abus reposent sur l'intérêt légitime de la plateforme."
+    },
+    "ai": {
+      "title": "Usage de l'intelligence artificielle",
+      "text": "Une intelligence artificielle propose des pannes probables et une estimation indicative à partir de votre description, et traduit les échanges entre vous et les garages. Ce n'est jamais un diagnostic : seul le garage établit un devis. Avant tout envoi, votre texte est nettoyé de vos coordonnées et de votre plaque ; votre nom, votre téléphone, votre e-mail, votre plaque et vos photos ne sont jamais transmis au fournisseur d'IA."
+    },
+    "recipients": {
+      "title": "Qui reçoit vos données",
+      "text": "Seuls les garages que vous choisissez reçoivent votre demande, vos coordonnées et votre plaque. La page d'un garage est publique. Des prestataires traitent des données pour le compte de la plateforme, uniquement pour leur mission : hébergement et stockage des fichiers, envoi des e-mails, des SMS et des messages WhatsApp (seulement avec votre accord), intelligence artificielle. La plateforme ne vend aucune donnée."
+    },
+    "transfers": {
+      "title": "Transferts hors de l'Union européenne",
+      "text": "Les données sont hébergées dans l'Union européenne. Certains prestataires d'envoi de messages peuvent traiter des informations hors de l'Union européenne ; ces transferts sont encadrés par des garanties reconnues (clauses contractuelles types de la Commission européenne ou décision d'adéquation)."
+    },
+    "security": {
+      "title": "Sécurité",
+      "text": "Connexion chiffrée, plaque chiffrée en base, liens de suivi impossibles à deviner et limités dans le temps, aucune donnée personnelle dans les journaux techniques."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "La plateforme n'utilise que des cookies indispensables à son fonctionnement : mémoriser la langue choisie et garder un garage ou un administrateur connecté. Aucun cookie de mesure d'audience ni de publicité : aucun consentement n'est donc demandé."
+    },
+    "retention": {
+      "title": "Durées de conservation",
+      "intro": "Une suppression automatique a lieu chaque jour selon ces durées :",
+      "draft": "Demande commencée mais jamais envoyée : supprimée après {days, plural, one {# jour} other {# jours}}.",
+      "media": "Photos et messages vocaux : supprimés à l'expiration de la demande.",
+      "unfinished": "Demande sans rendez-vous (expirée, annulée ou restée sans suite) : supprimée avec toutes ses données après {months} mois.",
+      "completed": "Demande ayant abouti à un rendez-vous : {value}.",
+      "plate": "Plaque d'immatriculation : supprimée {days, plural, one {# jour} other {# jours}} après le rendez-vous.",
+      "garage": "Compte d'un garage : conservé tant que le garage reste inscrit ; supprimé sur demande, avec ses fichiers.",
+      "proofs": "Justificatif d'un garage : supprimé {days, plural, one {# jour} other {# jours}} après la décision de vérification ; seuls la date et le résultat de la vérification sont conservés.",
+      "searches": "Recherches sans résultat (texte sans coordonnées) : supprimées après {days, plural, one {# jour} other {# jours}}.",
+      "sessions": "Liens de connexion et sessions : supprimés dès leur expiration."
+    },
+    "rights": {
+      "title": "Vos droits",
+      "text": "Vous pouvez accéder à vos données, les faire rectifier ou effacer, limiter leur utilisation, vous y opposer ou les récupérer : écrivez au contact indiqué plus haut.",
+      "customer": "Le lien de suivi de votre demande vous permet aussi de la consulter et de l'annuler.",
+      "complaint": "Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l'informatique et des libertés)."
+    }
   }
 }

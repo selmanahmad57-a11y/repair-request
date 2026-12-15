@@ -480,7 +480,8 @@ Aucune donnée Google Maps / Places n'est stockée.
   - liens de connexion et sessions : à expiration.
 
   Les demandes abouties (rendez-vous confirmé) n'ont pas encore de durée de conservation : à fixer.
-- Registre des traitements, politique de confidentialité, mentions sur l'usage de l'IA.
+- Registre des traitements (`docs/registre-des-traitements.md`), politique de confidentialité, mentions sur l'usage de l'IA.
+- **Politique de confidentialité** : page `/<langue>/privacy` dans toutes les langues actives, liée depuis le pied de page et depuis les cases d'acceptation (demande, inscription garage). Les durées affichées sont lues dans les paramètres appliqués par la purge ; le responsable du traitement vient du paramètre `legal.controller` (« à compléter » tant qu'il est vide) ; la page s'annonce comme un projet tant que `legal.privacy_policy_reviewed` est faux (relecture juridique, S19).
 - Hébergement et sous-traitants en UE, ou garanties équivalentes.
 
 **Accessibilité**

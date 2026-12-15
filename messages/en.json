@@ -7,7 +7,8 @@
     "brand": "repair-request",
     "skipToContent": "Skip to content",
     "languageNav": "Choose a language",
-    "disclaimer": "This platform does not diagnose or repair vehicles. The quote is binding on the garage."
+    "disclaimer": "This platform does not diagnose or repair vehicles. The quote is binding on the garage.",
+    "privacy": "Privacy policy"
   },
   "Home": {
     "title": "Get your car repaired at a firm price",
@@ -290,7 +291,8 @@
         "alreadyRegistered": "This garage is already registered.",
         "emailTaken": "This email address is already used by a garage.",
         "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
-      }
+      },
+      "privacyLink": "How your data is used: privacy policy (new tab)"
     },
     "sent": {
       "title": "Check your inbox",
@@ -754,7 +756,8 @@
         "terms": {
           "required": "Tick this box to send the request."
         }
-      }
+      },
+      "privacyLink": "How your data is used: privacy policy (new tab)"
     },
     "tracking": {
       "title": "Your request has been sent",
@@ -1058,5 +1061,67 @@
     "missesTop": "Most frequent",
     "query": "Search",
     "missesLink": "Handle searches without results"
+  },
+  "Privacy": {
+    "title": "Privacy policy",
+    "draftNotice": "Draft awaiting legal review: this text may still change before launch.",
+    "updated": "Last updated: {date}",
+    "intro": "This page explains what data the platform uses to send a repair request to garages, why, how long it is kept and how to exercise your rights.",
+    "toComplete": "to be completed",
+    "controller": {
+      "title": "Data controller",
+      "name": "Name: {name}",
+      "address": "Address: {address}",
+      "contact": "Contact about your data:"
+    },
+    "data": {
+      "title": "Data used",
+      "customer": "Drivers: name, email or phone number, WhatsApp consent, language; vehicle; registration plate (optional, encrypted); selected faults, description, voice message and photos; town or approximate location; availability; quotes received and appointments.",
+      "garage": "Garages: SIRET number, name, address, login email, language, profile (opening hours, services, languages spoken) and, when a manual check is needed, the document sent.",
+      "technical": "Technical data: the IP address is turned into a non-reversible fingerprint to prevent abuse; it is never stored in clear."
+    },
+    "purposes": {
+      "title": "Why, and on what basis",
+      "text": "Your data is used to send your request to the garages you choose, receive their quotes, confirm an appointment and keep you informed at each step. Legal basis: steps taken at your request before a possible repair contract. Checking garages and preventing abuse rely on the platform's legitimate interest."
+    },
+    "ai": {
+      "title": "Use of artificial intelligence",
+      "text": "An artificial intelligence suggests likely faults and an indicative estimate from your description, and translates messages between you and the garages. It is never a diagnosis: only the garage issues a quote. Before anything is sent, your contact details and plate are removed from your text; your name, phone number, email, plate and photos are never sent to the AI provider."
+    },
+    "recipients": {
+      "title": "Who receives your data",
+      "text": "Only the garages you choose receive your request, contact details and plate. A garage's page is public. Service providers process data on the platform's behalf, only for their task: hosting and file storage, sending emails, text messages and WhatsApp messages (only with your consent), artificial intelligence. The platform sells no data."
+    },
+    "transfers": {
+      "title": "Transfers outside the European Union",
+      "text": "Data is hosted in the European Union. Some messaging providers may process information outside the European Union; these transfers are covered by recognised safeguards (European Commission standard contractual clauses or an adequacy decision)."
+    },
+    "security": {
+      "title": "Security",
+      "text": "Encrypted connection, plate encrypted in the database, tracking links that cannot be guessed and expire, no personal data in technical logs."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "The platform only uses cookies it needs to work: remembering the chosen language and keeping a garage or an administrator signed in. No analytics or advertising cookies, so no consent is requested."
+    },
+    "retention": {
+      "title": "Retention periods",
+      "intro": "Data is deleted automatically every day according to these periods:",
+      "draft": "Request started but never sent: deleted after {days, plural, one {# day} other {# days}}.",
+      "media": "Photos and voice messages: deleted when the request expires.",
+      "unfinished": "Request without an appointment (expired, cancelled or not followed up): deleted with all its data after {months, plural, one {# month} other {# months}}.",
+      "completed": "Request that led to an appointment: {value}.",
+      "plate": "Registration plate: deleted {days, plural, one {# day} other {# days}} after the appointment.",
+      "garage": "Garage account: kept while the garage stays registered; deleted on request, together with its files.",
+      "proofs": "Garage supporting document: deleted {days, plural, one {# day} other {# days}} after the verification decision; only the date and result of the verification are kept.",
+      "searches": "Searches with no result (text without contact details): deleted after {days, plural, one {# day} other {# days}}.",
+      "sessions": "Sign-in links and sessions: deleted as soon as they expire."
+    },
+    "rights": {
+      "title": "Your rights",
+      "text": "You can access your data, have it corrected or erased, restrict its use, object to it or receive a copy: write to the contact given above.",
+      "customer": "The tracking link of your request also lets you view and cancel it.",
+      "complaint": "If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority."
+    }
   }
 }

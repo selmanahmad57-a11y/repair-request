@@ -237,6 +237,12 @@ La tâche `/api/jobs/purge` ([lib/retention/purge.ts](lib/retention/purge.ts)) s
 
 Un fichier stocké est toujours supprimé avant la ligne qui permet de le retrouver. Une demande ou un garage supprimés directement en base laissent leurs fichiers référencés sans propriétaire (`request_id` ou `garage_id` vide) : la purge suivante les supprime. Le registre des traitements est dans [docs/registre-des-traitements.md](docs/registre-des-traitements.md).
 
+La politique de confidentialité (`/<langue>/privacy`, [app/[locale]/privacy/page.tsx](app/[locale]/privacy/page.tsx)) affiche ces mêmes durées, lues dans les paramètres : modifier un paramètre met la page à jour. Avant le lancement, renseigner :
+
+- `legal.controller` (`name`, `address`, `email`) : responsable du traitement et contact, affichés « à compléter » tant qu'ils sont vides ;
+- `legal.privacy_policy_updated` : date de la dernière modification du texte ;
+- `legal.privacy_policy_reviewed` : passer à `true` une fois le texte relu par un juriste (le bandeau « projet » disparaît).
+
 ## Sécurité (§9)
 
 - En-têtes : [lib/security/headers.ts](lib/security/headers.ts). La CSP des pages, avec un nonce propre à chaque requête, est posée par [proxy.ts](proxy.ts) ; Next.js applique le nonce à ses scripts et styles, ce qui suppose des pages rendues à la demande (c'est le cas de toutes, sauf la 404 générique). Les en-têtes communs et la politique des API sont dans [next.config.ts](next.config.ts). Les routes de fichiers (photos, messages vocaux, justificatifs) posent leur propre politique (`sandbox`).

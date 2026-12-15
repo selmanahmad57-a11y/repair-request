@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { Link } from "@/i18n/navigation";
 import { signupAction, type SignupField, type SignupState } from "@/app/[locale]/garage/actions";
 
 interface Props {
@@ -105,6 +106,11 @@ export function SignupForm({ siret, defaultName, manualAddress, textMaxLength }:
           <label htmlFor="terms">{t("terms")}</label>
         </div>
         {errorFor("terms")}
+        <p className="field__hint">
+          <Link href="/privacy" target="_blank" rel="noopener">
+            {t("privacyLink")}
+          </Link>
+        </p>
       </div>
       <button type="submit" className="button" disabled={pending}>
         {t("submit")}
