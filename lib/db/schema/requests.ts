@@ -157,16 +157,15 @@ export const mediaKind = pgEnum("media_kind", ["photo", "audio"]);
 
 /**
  * F3 — photos et messages vocaux d'une demande : références au stockage objet (clé sans donnée personnelle).
- * Photos réencodées sans métadonnées (EXIF, GPS) avant stockage. Supprimées avec la demande (les objets du stockage
- * sont purgés par préfixe requests/<id>/).
+ * Photos réencodées sans métadonnées (EXIF, GPS) avant stockage. Supprimés (fichier puis ligne) quand la demande
+ * expire ou est supprimée (lib/retention/purge.ts). Une demande supprimée directement en base laisse ses lignes sans
+ * demande (request_id nul) : la purge suivante supprime alors leurs fichiers.
  */
 export const requestMedia = pgTable(
   "request_media",
   {
     id: uuid("id").primaryKey(),
-    requestId: uuid("request_id")
-      .notNull()
-      .references(() => requests.id, { onDelete: "cascade" }),
+    requestId: uuid("request_id").references(() => requests.id, { onDelete: "set null" }),
     analysisId: integer("analysis_id").references(() => requestAiAnalyses.id, { onDelete: "set null" }),
     kind: mediaKind("kind").notNull(),
     /** Ordre d'envoi dans l'analyse (0, 1, 2…). */

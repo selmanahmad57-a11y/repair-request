@@ -192,7 +192,7 @@ Trois routes HTTP sont à appeler régulièrement par un planificateur extérieu
 |---|---|---|
 | `/api/jobs/expire-requests` | Expire les demandes sans réponse (`request.expiry_hours`) et prévient l'automobiliste | toutes les heures |
 | `/api/jobs/appointment-reminders` | Envoie le rappel avant le rendez-vous (`appointment.reminder_hours_before`) | toutes les 15 minutes |
-| `/api/jobs/purge` | Applique les durées de conservation (`retention.*`) : aujourd'hui, les justificatifs des garages | une fois par jour |
+| `/api/jobs/purge` | Applique les durées de conservation (`retention.*`, voir « Durées de conservation ») | une fois par jour |
 
 **Règles communes**
 - Chaque appel envoie l'en-tête `Authorization: Bearer <CRON_SECRET>`. Le secret fait au moins 32 caractères (`openssl rand -base64 32`) et se renseigne dans les variables d'environnement de l'application et dans le planificateur, jamais dans le code.
@@ -219,6 +219,23 @@ curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://<adresse du si
   ```
 - **Service de planification externe**, ou workflow planifié d'un outil d'intégration continue : requête HTTP programmée vers chaque route, avec l'en-tête d'autorisation stocké dans les secrets du service.
 - **Sans planificateur** (développement local) : lancer la commande `curl` à la main au besoin. L'expiration se fait aussi à l'ouverture d'une demande.
+
+## Durées de conservation (§9, S18)
+
+La tâche `/api/jobs/purge` ([lib/retention/purge.ts](lib/retention/purge.ts)) supprime, par lots de `retention.purge_batch_size` :
+
+| Élément | Durée (paramètre) | Défaut |
+|---|---|---|
+| Photos et messages vocaux d'une demande expirée (fichier puis ligne) | dès l'expiration | — |
+| Brouillons de demande abandonnés | `retention.draft_days` après la dernière modification | 7 jours |
+| Demandes non abouties (expirées, annulées, ou envoyées sans rendez-vous), avec client, fichiers, devis et historique | `retention.unfinished_request_months` | 6 mois |
+| Plaque d'immatriculation | `retention.plate_days_after_appointment` après le rendez-vous | 30 jours |
+| Recherches sans résultat | `retention.search_miss_days` | 90 jours |
+| Cache du registre des entreprises / du géocodage | `garage.registry_cache_hours` / `geocoder.cache_days` | — |
+| Liens de connexion des garages utilisés ou expirés, sessions garage et administrateur expirées | à expiration | — |
+| Justificatifs des garages (décision conservée) | `retention.garage_proof_days_after_review` après la décision | 90 jours |
+
+Un fichier stocké est toujours supprimé avant la ligne qui permet de le retrouver. Une demande ou un garage supprimés directement en base laissent leurs fichiers référencés sans propriétaire (`request_id` ou `garage_id` vide) : la purge suivante les supprime. Le registre des traitements est dans [docs/registre-des-traitements.md](docs/registre-des-traitements.md).
 
 ## Sécurité (§9)
 
