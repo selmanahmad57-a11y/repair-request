@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { serverTiming } from "@/lib/http/server-timing";
 import { routing } from "@/i18n/routing";
 import { searchCatalog } from "@/lib/catalog/search";
 import { ENERGIES } from "@/lib/vehicles/selection";
@@ -18,8 +19,9 @@ const paramsSchema = z.object({
  * seulement à la validation du formulaire (page du catalogue).
  */
 export async function GET(request: NextRequest) {
+  const started = performance.now();
   const parsed = paramsSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
   if (!parsed.success) return NextResponse.json({ tooShort: true, results: [] }, { status: 400 });
   const { tooShort, results } = await searchCatalog(parsed.data.q, parsed.data.locale, parsed.data.energy);
-  return NextResponse.json({ tooShort, results }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ tooShort, results }, { headers: { "Cache-Control": "no-store", "Server-Timing": serverTiming(started) } });
 }

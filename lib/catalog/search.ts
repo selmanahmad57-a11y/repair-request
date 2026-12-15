@@ -66,8 +66,9 @@ export async function searchCatalog(raw: string, language: string, energy: Energ
     .from(catalogSearchEntries)
     .where(and(eq(catalogSearchEntries.language, language), ne(catalogSearchEntries.entityType, "system")))
     .as("scored");
-  // Meilleure correspondance par entrée (libellé préféré à égalité de score).
-  const rows = await getDb()
+  // Meilleure correspondance par entrée (libellé préféré à égalité de score). Lancée en même temps que le chargement
+  // du catalogue (indépendants) : un seul aller-retour vers la base au lieu de deux (§9 : suggestions < 300 ms).
+  const matchedRows = getDb()
     .selectDistinctOn([scored.entityType, scored.entityId], {
       entityType: scored.entityType,
       entityId: scored.entityId,
@@ -78,9 +79,10 @@ export async function searchCatalog(raw: string, language: string, energy: Energ
     .from(scored)
     .where(sql`${scored.score} >= ${minSimilarity}`)
     .orderBy(scored.entityType, scored.entityId, sql`${scored.score} desc`, sql`${scored.isLabel} desc`);
+  const [rows, catalog] = await Promise.all([matchedRows, loadCatalog(language)]);
 
   // Filtrage selon le véhicule, sur le catalogue de la langue (mêmes règles que la consultation).
-  const systems = filterCatalog(await loadCatalog(language), energy);
+  const systems = filterCatalog(catalog, energy);
   const applicable = new Map<string, CatalogSearchResult>();
   for (const system of systems) {
     for (const item of system.items) {
