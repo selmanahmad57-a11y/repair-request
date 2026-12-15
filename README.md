@@ -43,6 +43,15 @@ Tests e2e en local, comme en CI et **quelle que soit la configuration de `.env.l
 
 Exception justifiée à `hardcode:check` : commentaire `// hardcode-ok: raison` sur la ligne concernée.
 
+## Relecture des traductions (S19)
+
+Pour les relecteurs natifs (portugais, arabe…) : un fichier CSV par langue, interface et catalogue (libellés et synonymes), à ouvrir dans un tableur.
+
+1. `pnpm i18n:review export` → `translation-review/relecture-pt.csv` et `relecture-ar.csv` (dossier ignoré par Git). Autres langues : `pnpm i18n:review export <dossier> en pt ar`.
+2. Le relecteur remplit seulement les colonnes « correction proposée » et « commentaire » (synonymes séparés par « ; »).
+3. `pnpm i18n:review import <fichier.csv> <langue>` : contrôle chaque correction (clé connue, mêmes variables `{…}` que le français, accolades équilibrées) ; à la moindre erreur, rien n'est écrit. Sinon, `messages/<langue>.json` et `catalog.json` (version incrémentée) sont mis à jour.
+4. Relire le diff, `pnpm check`, puis `pnpm catalog:import` pour charger le catalogue en base.
+
 ## Référentiel véhicules (F1)
 
 Sources : **Wikidata** (CC0) pour marques, modèles et générations ; **ADEME Car Labelling** (Licence Ouverte v2.0) pour les versions des modèles récents. Les données sont en base, jamais dans le code.
