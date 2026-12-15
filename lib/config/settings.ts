@@ -81,6 +81,15 @@ export const settingSchemas = {
   "retention.purge_batch_size": positiveInteger,
   /** §9 — suppression de la plaque après le rendez-vous. */
   "retention.plate_days_after_appointment": positiveInteger,
+  /**
+   * §9 — responsable du traitement affiché dans la politique de confidentialité. Champ vide : « à compléter » est
+   * affiché, tant que l'entité qui exploitera la plateforme n'est pas fixée.
+   */
+  "legal.controller": z.object({ name: z.string(), address: z.string(), email: z.union([z.literal(""), z.email()]) }),
+  /** §9 — date de dernière mise à jour de la politique de confidentialité (AAAA-MM-JJ). */
+  "legal.privacy_policy_updated": z.iso.date(),
+  /** §9 — politique relue par un juriste : tant que ce n'est pas le cas, la page l'indique comme projet. */
+  "legal.privacy_policy_reviewed": z.boolean(),
   /** F3 — durée maximale d'un message vocal. */
   "media.voice_max_seconds": positiveInteger,
   /** F3 — nombre maximal de photos. */

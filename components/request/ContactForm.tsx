@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
+import { Link } from "@/i18n/navigation";
 import { sendRequestAction, type ContactState } from "@/app/[locale]/request/journey-actions";
 import type { ContactField } from "@/lib/requests/journey";
 
@@ -83,6 +84,11 @@ export function ContactForm({ token, limits }: { token: string; limits: { name: 
         <label htmlFor="terms">{t("terms")}</label>
       </div>
       {error("terms")}
+      <p className="field__hint">
+        <Link href="/privacy" target="_blank" rel="noopener">
+          {t("privacyLink")}
+        </Link>
+      </p>
       <button type="submit" className="button" disabled={pending} data-testid="send-request">
         {t("submit")}
       </button>

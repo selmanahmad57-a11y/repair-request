@@ -7,7 +7,8 @@
     "brand": "repair-request",
     "skipToContent": "Ir para o conteúdo",
     "languageNav": "Escolha do idioma",
-    "disclaimer": "A plataforma não faz diagnósticos nem reparações. O orçamento vincula a oficina."
+    "disclaimer": "A plataforma não faz diagnósticos nem reparações. O orçamento vincula a oficina.",
+    "privacy": "Política de privacidade"
   },
   "Home": {
     "title": "Repare o seu carro a um preço firme",
@@ -290,7 +291,8 @@
         "alreadyRegistered": "Esta oficina já está registada.",
         "emailTaken": "Este endereço de e-mail já é usado por uma oficina.",
         "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
-      }
+      },
+      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)"
     },
     "sent": {
       "title": "Consulte o seu e-mail",
@@ -754,7 +756,8 @@
         "terms": {
           "required": "Assinale esta caixa para enviar o pedido."
         }
-      }
+      },
+      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)"
     },
     "tracking": {
       "title": "O seu pedido foi enviado",
@@ -1058,5 +1061,67 @@
     "missesTop": "As mais frequentes",
     "query": "Pesquisa",
     "missesLink": "Tratar as pesquisas sem resultado"
+  },
+  "Privacy": {
+    "title": "Política de privacidade",
+    "draftNotice": "Projeto a aguardar revisão jurídica: este texto ainda pode mudar antes do lançamento.",
+    "updated": "Última atualização: {date}",
+    "intro": "Esta página explica que dados a plataforma utiliza para enviar um pedido de reparação a oficinas, porquê, durante quanto tempo são conservados e como exercer os seus direitos.",
+    "toComplete": "a completar",
+    "controller": {
+      "title": "Responsável pelo tratamento",
+      "name": "Nome: {name}",
+      "address": "Morada: {address}",
+      "contact": "Contacto sobre os seus dados:"
+    },
+    "data": {
+      "title": "Dados utilizados",
+      "customer": "Condutores: nome, e-mail ou telefone, consentimento para WhatsApp, língua; veículo; matrícula (facultativa, cifrada); avarias escolhidas, descrição, mensagem de voz e fotografias; cidade ou localização aproximada; disponibilidade; orçamentos recebidos e marcações.",
+      "garage": "Oficinas: número SIRET, nome, morada, e-mail de acesso, língua, perfil (horário, serviços, línguas faladas) e, quando é necessária uma verificação manual, o documento enviado.",
+      "technical": "Dados técnicos: o endereço IP é transformado numa impressão não reversível para evitar abusos; nunca é guardado em claro."
+    },
+    "purposes": {
+      "title": "Para quê e com que fundamento",
+      "text": "Os seus dados servem para enviar o seu pedido às oficinas que escolher, receber os orçamentos, confirmar uma marcação e informá-lo de cada etapa. Fundamento jurídico: diligências pré-contratuais a seu pedido, antes de um eventual contrato de reparação. A verificação das oficinas e a proteção contra abusos assentam no interesse legítimo da plataforma."
+    },
+    "ai": {
+      "title": "Utilização de inteligência artificial",
+      "text": "Uma inteligência artificial sugere avarias prováveis e uma estimativa indicativa a partir da sua descrição, e traduz as mensagens entre si e as oficinas. Nunca é um diagnóstico: só a oficina emite um orçamento. Antes de qualquer envio, o seu texto é limpo dos seus contactos e da matrícula; o seu nome, telefone, e-mail, matrícula e fotografias nunca são enviados ao fornecedor de IA."
+    },
+    "recipients": {
+      "title": "Quem recebe os seus dados",
+      "text": "Só as oficinas que escolher recebem o seu pedido, os seus contactos e a matrícula. A página de uma oficina é pública. Prestadores de serviços tratam dados por conta da plataforma, apenas para a sua missão: alojamento e armazenamento de ficheiros, envio de e-mails, SMS e mensagens WhatsApp (só com o seu consentimento), inteligência artificial. A plataforma não vende quaisquer dados."
+    },
+    "transfers": {
+      "title": "Transferências para fora da União Europeia",
+      "text": "Os dados estão alojados na União Europeia. Alguns prestadores de envio de mensagens podem tratar informações fora da União Europeia; estas transferências estão abrangidas por garantias reconhecidas (cláusulas contratuais-tipo da Comissão Europeia ou decisão de adequação)."
+    },
+    "security": {
+      "title": "Segurança",
+      "text": "Ligação cifrada, matrícula cifrada na base de dados, ligações de acompanhamento impossíveis de adivinhar e com validade limitada, nenhum dado pessoal nos registos técnicos."
+    },
+    "cookies": {
+      "title": "Cookies",
+      "text": "A plataforma só utiliza cookies indispensáveis ao seu funcionamento: memorizar a língua escolhida e manter uma oficina ou um administrador com sessão iniciada. Nenhum cookie de medição de audiência nem de publicidade, por isso não é pedido consentimento."
+    },
+    "retention": {
+      "title": "Prazos de conservação",
+      "intro": "Os dados são apagados automaticamente todos os dias segundo estes prazos:",
+      "draft": "Pedido iniciado mas nunca enviado: apagado após {days, plural, one {# dia} other {# dias}}.",
+      "media": "Fotografias e mensagens de voz: apagadas quando o pedido expira.",
+      "unfinished": "Pedido sem marcação (expirado, cancelado ou sem seguimento): apagado com todos os seus dados após {months, plural, one {# mês} other {# meses}}.",
+      "completed": "Pedido que deu origem a uma marcação: {value}.",
+      "plate": "Matrícula: apagada {days, plural, one {# dia} other {# dias}} após a marcação.",
+      "garage": "Conta de uma oficina: conservada enquanto a oficina estiver inscrita; apagada a pedido, juntamente com os seus ficheiros.",
+      "proofs": "Documento comprovativo de uma oficina: apagado {days, plural, one {# dia} other {# dias}} após a decisão de verificação; só a data e o resultado da verificação são conservados.",
+      "searches": "Pesquisas sem resultado (texto sem contactos): apagadas após {days, plural, one {# dia} other {# dias}}.",
+      "sessions": "Ligações de acesso e sessões: apagadas assim que expiram."
+    },
+    "rights": {
+      "title": "Os seus direitos",
+      "text": "Pode aceder aos seus dados, pedir a sua retificação ou apagamento, limitar a sua utilização, opor-se a ela ou receber uma cópia: escreva para o contacto indicado acima.",
+      "customer": "A ligação de acompanhamento do seu pedido também lhe permite consultá-lo e cancelá-lo.",
+      "complaint": "Se considerar que os seus direitos não são respeitados, pode apresentar uma reclamação à CNIL, a autoridade francesa de proteção de dados."
+    }
   }
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LanguageSwitcher, type LanguageOption } from "@/components/LanguageSwitcher";
+import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getConfig } from "@/lib/config";
 import "../globals.css";
@@ -50,7 +51,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             {children}
           </main>
           <footer className="site-footer">
-            <p className="container">{t("disclaimer")}</p>
+            <div className="container site-footer__inner">
+              <p>{t("disclaimer")}</p>
+              <Link href="/privacy">{t("privacy")}</Link>
+            </div>
           </footer>
         </NextIntlClientProvider>
       </body>

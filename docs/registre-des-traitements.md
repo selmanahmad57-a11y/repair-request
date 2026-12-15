@@ -2,7 +2,7 @@
 
 > **Projet à compléter et à faire relire par un juriste avant le lancement** (S19). Les champs marqués « à compléter » dépendent de l'entité qui exploitera la plateforme. Les durées indiquées sont les valeurs par défaut des paramètres (`settings`) : en cas de modification d'un paramètre, mettre ce registre à jour.
 
-**Responsable du traitement** : à compléter (raison sociale, adresse, SIREN).
+**Responsable du traitement** : à compléter (raison sociale, adresse, SIREN), puis le reporter dans le paramètre `legal.controller` affiché par la politique de confidentialité (`/<langue>/privacy`).
 **Contact pour les données personnelles** : à compléter (adresse e-mail dédiée).
 **Délégué à la protection des données** : non désigné (à confirmer selon l'activité).
 **Dernière mise à jour** : décembre 2026.
