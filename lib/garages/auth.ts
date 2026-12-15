@@ -95,6 +95,19 @@ export async function closeGarageSession() {
   store.delete(GARAGE_SESSION_COOKIE);
 }
 
+/**
+ * « Se déconnecter de tous les appareils » (§9) : supprime toutes les sessions du garage et ses liens de connexion
+ * pas encore utilisés (un lien reçu par e-mail ne doit pas rouvrir une session), puis le cookie de cet appareil.
+ */
+export async function closeAllGarageSessions(garageId: number) {
+  const db = getDb();
+  await db.batch([
+    db.delete(garageSessions).where(eq(garageSessions.garageId, garageId)),
+    db.delete(garageLoginTokens).where(eq(garageLoginTokens.garageId, garageId)),
+  ]);
+  (await cookies()).delete(GARAGE_SESSION_COOKIE);
+}
+
 /** Garage de la session courante (session valable, garage ni refusé ni suspendu), ou null. Une lecture par requête. */
 export const currentGarageId = cache(async (): Promise<number | null> => {
   const token = (await cookies()).get(GARAGE_SESSION_COOKIE)?.value;

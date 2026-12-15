@@ -870,3 +870,12 @@ textarea {
 .admin-hint {
   color: var(--color-muted);
 }
+
+/* QR code d'enrôlement de la seconde authentification (administration). */
+.totp-qr {
+  display: block;
+  inline-size: 12rem;
+  block-size: auto;
+  margin-block: var(--space-1);
+  background: #fff;
+}

@@ -8,7 +8,7 @@ import { cachedLookup, lookupCompany } from "@/lib/company-registry";
 import { isValidSiret, normalizeSiret } from "@/lib/company-registry/siret";
 import { getConfig, type Config } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
-import { closeGarageSession, consumeLoginToken, CAN_SIGN_IN, openGarageSession, sendLoginLink } from "@/lib/garages/auth";
+import { closeAllGarageSessions, closeGarageSession, consumeLoginToken, CAN_SIGN_IN, openGarageSession, sendLoginLink } from "@/lib/garages/auth";
 import { evaluateEligibility } from "@/lib/garages/eligibility";
 import { locateGarage } from "@/lib/garages/location";
 import { parseProfileForm, type ProfileErrors } from "@/lib/garages/profile";
@@ -174,6 +174,14 @@ export async function logoutGarageAction(): Promise<void> {
   const locale = await getLocale();
   await closeGarageSession();
   redirect({ href: "/garage/login", locale });
+}
+
+/** §9 — déconnexion de tous les appareils du garage (sessions et liens de connexion en attente). */
+export async function logoutEverywhereGarageAction(): Promise<void> {
+  const locale = await getLocale();
+  const garageId = await requireGarage(locale);
+  await closeAllGarageSessions(garageId);
+  redirect({ href: { pathname: "/garage/login", query: { signedOut: "all" } }, locale });
 }
 
 export interface ProfileState {

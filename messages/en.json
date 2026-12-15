@@ -233,6 +233,23 @@
       "targetInvalid": "Choose an entry and a language.",
       "back": "Back to searches with no results",
       "entryOption": "{label} ({type})"
+    },
+    "totp": {
+      "title": "Verification code",
+      "intro": "Enter the {digits}-digit code shown by your authenticator app.",
+      "enrollTitle": "Turn on two-factor authentication",
+      "enrollSubtitle": "Required for every administrator account",
+      "enrollInstall": "Install an authenticator app on your phone (for example your system's own app or a password manager).",
+      "enrollScan": "In the app, add an account by scanning this QR code:",
+      "qrAlt": "QR code to scan with the authenticator app",
+      "enrollManual": "Or type this key by hand:",
+      "enrollConfirm": "Enter below the {digits}-digit code shown by the app to finish setting it up.",
+      "code": "{digits}-digit code",
+      "codeHint": "The code changes every {seconds} seconds; each code can only be used once.",
+      "submit": "Confirm",
+      "invalid": "Wrong or already used code. Wait for the next code and try again.",
+      "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "cancel": "Cancel and go back to sign-in"
     }
   },
   "Garage": {
@@ -308,7 +325,8 @@
       "sent": "If this address belongs to a registered garage, a sign-in link has just been sent to it. It is valid for {minutes, plural, one {# minute} other {# minutes}}.",
       "invalidEmail": "Invalid email address.",
       "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
-      "signupLink": "Not registered yet? Register my garage"
+      "signupLink": "Not registered yet? Register my garage",
+      "signedOutEverywhere": "You are signed out of all your devices. Request a new link to sign in again."
     },
     "auth": {
       "title": "Sign in to the garage area",
@@ -349,7 +367,10 @@
       },
       "completeProfile": "Complete my profile",
       "publicIncomplete": "Your public page will be visible as soon as your profile is complete.",
-      "receivedRequests": "Requests received"
+      "receivedRequests": "Requests received",
+      "sessionsTitle": "Sessions",
+      "logoutEverywhere": "Sign out of all devices",
+      "logoutEverywhereHint": "If you lost a device or used a shared computer: all your sessions are closed, including this one, and sign-in links not yet used stop working."
     },
     "profile": {
       "back": "Back to my area",
@@ -1098,7 +1119,7 @@
     },
     "security": {
       "title": "Security",
-      "text": "Encrypted connection, plate encrypted in the database, tracking links that cannot be guessed and expire, no personal data in technical logs."
+      "text": "Encrypted connection, plate encrypted in the database, tracking links that cannot be guessed and expire, no personal data in technical logs, two-factor authentication required for administration."
     },
     "cookies": {
       "title": "Cookies",

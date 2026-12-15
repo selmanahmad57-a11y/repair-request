@@ -40,3 +40,15 @@ export function openAccessToken(stored: string): string {
 export function openPlate(stored: string): string {
   return decryptPlate(stored, getPlateKeyring());
 }
+
+/**
+ * Secret de seconde authentification d'un administrateur (TOTP), chiffré avec le même trousseau (AES-256-GCM,
+ * rotation des clés). Jamais loggé.
+ */
+export function sealSecret(secret: Buffer): string {
+  return encryptPlate(secret.toString("base64"), getPlateKeyring());
+}
+
+export function openSecret(stored: string): Buffer {
+  return Buffer.from(decryptPlate(stored, getPlateKeyring()), "base64");
+}

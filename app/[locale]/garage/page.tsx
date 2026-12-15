@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { logoutGarageAction } from "@/app/[locale]/garage/actions";
+import { logoutEverywhereGarageAction, logoutGarageAction } from "@/app/[locale]/garage/actions";
 import { uploadProofAction } from "@/app/[locale]/garage/proof-actions";
 import { getConfig } from "@/lib/config";
 import { listProofs } from "@/lib/garages/proof";
@@ -132,11 +132,20 @@ export default async function GarageDashboardPage({ params, searchParams }: Page
           </p>
         )}
       </section>
-      <form action={logoutGarageAction}>
-        <button type="submit" className="button button--secondary">
-          {t("dashboard.logout")}
-        </button>
-      </form>
+      <section aria-labelledby="sessions-title" className="garage-sessions">
+        <h2 id="sessions-title">{t("dashboard.sessionsTitle")}</h2>
+        <form action={logoutGarageAction}>
+          <button type="submit" className="button button--secondary">
+            {t("dashboard.logout")}
+          </button>
+        </form>
+        <p id="logout-everywhere-hint">{t("dashboard.logoutEverywhereHint")}</p>
+        <form action={logoutEverywhereGarageAction}>
+          <button type="submit" className="button button--secondary" aria-describedby="logout-everywhere-hint">
+            {t("dashboard.logoutEverywhere")}
+          </button>
+        </form>
+      </section>
     </>
   );
 }
