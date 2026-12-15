@@ -891,3 +891,16 @@ textarea {
   margin-block: var(--space-1);
   background: #fff;
 }
+
+/* Liens vers les conditions d'utilisation et la politique de confidentialité. */
+.legal-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.legal-links--inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}

@@ -482,6 +482,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 
   Les demandes abouties (rendez-vous confirmé) n'ont pas encore de durée de conservation : à fixer.
 - Registre des traitements (`docs/registre-des-traitements.md`), politique de confidentialité, mentions sur l'usage de l'IA.
+- **Conditions d'utilisation** : page `/<langue>/terms` affichant le projet de `docs/juriste/conditions-utilisation-projet.md` (en français, avec une mention traduite dans les autres langues), bandeau « projet » tant que `legal.terms_reviewed` est faux ; liée depuis les cases d'acceptation (demande, inscription garage) et le pied de page. Une fois validé, le texte deviendra des traductions de l'interface.
 - **Politique de confidentialité** : page `/<langue>/privacy` dans toutes les langues actives, liée depuis le pied de page et depuis les cases d'acceptation (demande, inscription garage). Les durées affichées sont lues dans les paramètres appliqués par la purge ; le responsable du traitement vient du paramètre `legal.controller` (« à compléter » tant qu'il est vide) ; la page s'annonce comme un projet tant que `legal.privacy_policy_reviewed` est faux (relecture juridique, S19).
 - Hébergement et sous-traitants en UE, ou garanties équivalentes.
 
@@ -500,6 +501,8 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Liens de suivi non devinables et expirants.
 - **En-têtes HTTP** : Content-Security-Policy stricte sur toutes les pages (nonce propre à chaque requête, aucun script ni style en ligne sans nonce, aucune origine externe, `frame-ancestors 'none'`) ; fichiers reçus (photos, messages vocaux, justificatifs) servis dans un bac à sable (`sandbox`) ; API sans contenu exécutable ; HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (aucun Referer depuis les pages à jeton), `Permissions-Policy` (micro et position pour ce site seulement).
 - Tâches planifiées protégées par un secret (`CRON_SECRET`) comparé en temps constant (empreintes SHA-256 comparées par `timingSafeEqual`).
+- **Garde-fous de production** : en production (`APP_ENV`, ou `next start` sans `APP_ENV`), le serveur refuse de démarrer avec une configuration de développement (stockage en mémoire, IA factice, notifications « console », `CRON_SECRET` absent ou trop court, clé des plaques absente, `legal.controller` incomplet) ; le message nomme chaque variable à corriger.
+- Fichiers stockés : si l'enregistrement en base échoue après l'écriture d'un fichier (photo, message vocal, justificatif), le fichier est supprimé aussitôt (sinon, sans ligne qui le référence, la purge ne le retrouverait jamais).
 - **Administrateurs : double authentification obligatoire** (TOTP, RFC 6238, compatible avec les applications d'authentification courantes). Le mot de passe seul n'ouvre qu'une session en attente, limitée dans le temps, qui ne donne accès qu'à la saisie du code ; le code validé la remplace par une session complète sous un nouveau jeton. Enrôlement par QR code à la première connexion ; secret chiffré en base ; chaque code ne sert qu'une fois ; essais limités par compte ; réinitialisation en ligne de commande seulement (`pnpm admin:totp-reset`).
 - **Garages : « Se déconnecter de tous les appareils »** dans l'espace garage : supprime toutes les sessions du garage et ses liens de connexion pas encore utilisés.
 

@@ -31,6 +31,8 @@ const registryMockUrl = `http://localhost:${process.env.COMPANY_REGISTRY_MOCK_PO
  * .env.local pour le serveur lancé par Playwright et pour les tests eux-mêmes.
  */
 const e2eEnv = {
+  // Build de production avec des intégrations factices : environnement « test » (garde-fous de production inactifs).
+  APP_ENV: "test",
   APP_BASE_URL: baseURL,
   CLIENT_IP_HEADER: "x-forwarded-for",
   COMPANY_REGISTRY_FR_URL: registryMockUrl,

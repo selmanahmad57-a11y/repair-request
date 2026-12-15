@@ -267,6 +267,24 @@ Audits S18 : [docs/audit-accessibilite.md](docs/audit-accessibilite.md) (WCAG 2.
 - Un script ou un style ajouté doit passer par Next.js (nonce automatique) : aucun attribut `style` ni script en ligne, aucune origine externe sans modifier la politique. Le test [tests/e2e/security.spec.ts](tests/e2e/security.spec.ts) échoue à la moindre violation.
 - Tâches planifiées : secret comparé en temps constant ([lib/jobs/secret.ts](lib/jobs/secret.ts)).
 
+## Mise en production : garde-fous
+
+Au démarrage, en production, le serveur **refuse de démarrer** si une configuration de développement est active ([lib/production-guards.ts](lib/production-guards.ts), appelé par [instrumentation.ts](instrumentation.ts)). Le message liste chaque variable ou paramètre à corriger, puis le processus s'arrête (code 1) :
+
+| Refusé | À mettre |
+|---|---|
+| `STORAGE_ADAPTER` absent ou `memory` | `neon` + `NEON_STORAGE_*` |
+| `AI_ADAPTER=fake` | `vertex` + `VERTEX_*` |
+| `NOTIFY_EMAIL_ADAPTER`, `NOTIFY_SMS_ADAPTER`, `NOTIFY_WHATSAPP_ADAPTER` à `console` | `resend` ; `ovh` ou `twilio` ; `meta` |
+| `NOTIFY_OUTBOX_DIR` défini | retirer (réservé aux tests) |
+| `CRON_SECRET` absent ou de moins de 32 caractères | `openssl rand -hex 32` |
+| `PLATE_ENCRYPTION_KEY` ou `PLATE_ENCRYPTION_KEY_ID` absente | clé de 32 octets et son identifiant |
+| paramètre `legal.controller` incomplet (nom, adresse, e-mail) | table `settings` |
+
+« Production » : `APP_ENV=production`, ou `APP_ENV` absent sous `next start`. Les tests e2e et la CI déclarent `APP_ENV=test` ; une démonstration avec des intégrations factices doit déclarer `APP_ENV=preview`.
+
+**Stockage** : après avoir renseigné `STORAGE_ADAPTER=neon` et `NEON_STORAGE_*`, `pnpm storage:check` vérifie l'écriture, la lecture, le lien présigné et la suppression d'un fichier de test.
+
 ## Configuration
 
 - **Paramètres métier** (délais, plafonds, nombre de garages, durées de conservation, codes d'activité…) : table `settings`, lus via `getConfig().getSetting(clé, pays?)`. Une valeur par pays surcharge la valeur globale.

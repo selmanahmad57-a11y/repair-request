@@ -53,7 +53,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <footer className="site-footer">
             <div className="container site-footer__inner">
               <p>{t("disclaimer")}</p>
-              <Link href="/privacy">{t("privacy")}</Link>
+              <ul className="legal-links legal-links--inline">
+                <li>
+                  <Link href="/terms">{t("terms")}</Link>
+                </li>
+                <li>
+                  <Link href="/privacy">{t("privacy")}</Link>
+                </li>
+              </ul>
             </div>
           </footer>
         </NextIntlClientProvider>

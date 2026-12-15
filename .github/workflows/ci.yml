@@ -69,6 +69,8 @@ jobs:
             echo "CLIENT_IP_HEADER=x-forwarded-for"
             # Intégrations (F8) : registre des entreprises et géocodage factices (tests/e2e/mocks, lancés par Playwright),
             # e-mails, SMS et WhatsApp écrits par l'adaptateur console dans un dossier lu par les tests. Aucun appel externe.
+            # Build de production avec des intégrations factices : garde-fous de production inactifs.
+            echo "APP_ENV=test"
             echo "APP_BASE_URL=http://localhost:3000"
             echo "COMPANY_REGISTRY_FR_URL=http://localhost:3999"
             echo "COMPANY_REGISTRY_USER_AGENT=repair-request-ci"

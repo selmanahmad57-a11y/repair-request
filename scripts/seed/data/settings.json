@@ -206,6 +206,11 @@
     "value": false
   },
   {
+    "key": "legal.terms_reviewed",
+    "countryCode": null,
+    "value": false
+  },
+  {
     "key": "media.voice_max_seconds",
     "countryCode": null,
     "value": 60

@@ -106,11 +106,18 @@ export function SignupForm({ siret, defaultName, manualAddress, textMaxLength }:
           <label htmlFor="terms">{t("terms")}</label>
         </div>
         {errorFor("terms")}
-        <p className="field__hint">
-          <Link href="/privacy" target="_blank" rel="noopener">
-            {t("privacyLink")}
-          </Link>
-        </p>
+        <ul className="field__hint legal-links">
+          <li>
+            <Link href="/terms" target="_blank" rel="noopener">
+              {t("termsLink")}
+            </Link>
+          </li>
+          <li>
+            <Link href="/privacy" target="_blank" rel="noopener">
+              {t("privacyLink")}
+            </Link>
+          </li>
+        </ul>
       </div>
       <button type="submit" className="button" disabled={pending}>
         {t("submit")}

@@ -26,7 +26,7 @@ async function storeMedia(requestId: string, media: PreparedMedia): Promise<Medi
     ...(media.voice ? [{ kind: "audio" as const, position: 0, ...media.voice, width: null, height: null }] : []),
   ];
   const storage = await getStorage();
-  return Promise.all(
+  const settled = await Promise.allSettled(
     files.map(async ({ data, ...file }) => {
       const id = randomUUID();
       const record: MediaRecord = {
@@ -43,6 +43,14 @@ async function storeMedia(requestId: string, media: PreparedMedia): Promise<Medi
       return record;
     }),
   );
+  // Une écriture refusée : les fichiers déjà écrits sont supprimés (aucune ligne ne les référencerait).
+  const failure = settled.find((result) => result.status === "rejected");
+  if (failure) {
+    const written = settled.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
+    await Promise.all(written.map((record) => storage.delete(record.storageKey).catch(() => undefined)));
+    throw failure.reason;
+  }
+  return settled.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
 }
 
 /**
@@ -68,6 +76,32 @@ export async function describeIssue(
     config.getSetting("ai.min_confidence"),
   ]);
   const stored = await storeMedia(request.id, input.media);
+  try {
+    return await analyzeAndSave(request, input, customerLanguage, stored, { provider, prompt, catalog, maxProposals, minConfidence, garageLanguage, country });
+  } catch (error) {
+    // Fichiers écrits mais jamais référencés en base : la purge ne les retrouverait pas, ils sont supprimés aussitôt.
+    const storage = await getStorage();
+    await Promise.all(stored.map((record) => storage.delete(record.storageKey).catch(() => undefined)));
+    throw error;
+  }
+}
+
+async function analyzeAndSave(
+  request: DescriptionRequest,
+  input: { text: string; media: PreparedMedia },
+  customerLanguage: string,
+  stored: MediaRecord[],
+  context: {
+    provider: Awaited<ReturnType<typeof getAiProvider>>;
+    prompt: Parameters<typeof analyzeDescription>[1]["prompt"];
+    catalog: Parameters<typeof filterCatalog>[0];
+    maxProposals: number;
+    minConfidence: number;
+    garageLanguage: string;
+    country: { currency: string; platePattern: string };
+  },
+): Promise<number> {
+  const { provider, prompt, catalog, maxProposals, minConfidence, garageLanguage, country } = context;
   const analysis = await analyzeDescription(
     {
       text: input.text,

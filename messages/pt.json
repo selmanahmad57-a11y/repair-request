@@ -8,7 +8,8 @@
     "skipToContent": "Ir para o conteúdo",
     "languageNav": "Escolha do idioma",
     "disclaimer": "A plataforma não faz diagnósticos nem reparações. O orçamento vincula a oficina.",
-    "privacy": "Política de privacidade"
+    "privacy": "Política de privacidade",
+    "terms": "Condições de utilização"
   },
   "Home": {
     "title": "Repare o seu carro a um preço firme",
@@ -309,7 +310,8 @@
         "emailTaken": "Este endereço de e-mail já é usado por uma oficina.",
         "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}."
       },
-      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)"
+      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)",
+      "termsLink": "Ler as condições de utilização (novo separador)"
     },
     "sent": {
       "title": "Consulte o seu e-mail",
@@ -778,7 +780,8 @@
           "required": "Assinale esta caixa para enviar o pedido."
         }
       },
-      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)"
+      "privacyLink": "Como os seus dados são utilizados: política de privacidade (novo separador)",
+      "termsLink": "Ler as condições de utilização (novo separador)"
     },
     "tracking": {
       "title": "O seu pedido foi enviado",
@@ -1144,5 +1147,11 @@
       "customer": "A ligação de acompanhamento do seu pedido também lhe permite consultá-lo e cancelá-lo.",
       "complaint": "Se considerar que os seus direitos não são respeitados, pode apresentar uma reclamação à CNIL, a autoridade francesa de proteção de dados."
     }
+  },
+  "Terms": {
+    "title": "Condições de utilização",
+    "draftNotice": "Projeto a aguardar revisão jurídica: este texto ainda pode mudar antes do lançamento.",
+    "frenchOnly": "Enquanto não for revisto, este projeto só está disponível em francês; as traduções virão depois.",
+    "privacyLink": "Ver também a política de privacidade"
   }
 }

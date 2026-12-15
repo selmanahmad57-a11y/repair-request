@@ -90,6 +90,8 @@ export const settingSchemas = {
   "legal.privacy_policy_updated": z.iso.date(),
   /** §9 — politique relue par un juriste : tant que ce n'est pas le cas, la page l'indique comme projet. */
   "legal.privacy_policy_reviewed": z.boolean(),
+  /** §9 — conditions d'utilisation relues par un juriste : tant que ce n'est pas le cas, la page les annonce comme projet. */
+  "legal.terms_reviewed": z.boolean(),
   /** F3 — durée maximale d'un message vocal. */
   "media.voice_max_seconds": positiveInteger,
   /** F3 — nombre maximal de photos. */

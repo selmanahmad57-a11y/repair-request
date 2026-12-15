@@ -7,6 +7,8 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Projet de conditions d'utilisation lu à l'exécution par /[locale]/terms (lib/legal/draft.ts).
+  outputFileTracingIncludes: { "/[locale]/terms": ["./docs/juriste/conditions-utilisation-projet.md"] },
   // F3 — photos et message vocal envoyés par action serveur (1 Mo par défaut) : voir lib/media/transport.ts.
   experimental: { serverActions: { bodySizeLimit: SERVER_ACTION_BODY_LIMIT } },
   // Pages de demande : l'URL contient le jeton d'accès. Jamais indexées, jamais transmises en Referer,

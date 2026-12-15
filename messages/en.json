@@ -8,7 +8,8 @@
     "skipToContent": "Skip to content",
     "languageNav": "Choose a language",
     "disclaimer": "This platform does not diagnose or repair vehicles. The quote is binding on the garage.",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "terms": "Terms of use"
   },
   "Home": {
     "title": "Get your car repaired at a firm price",
@@ -309,7 +310,8 @@
         "emailTaken": "This email address is already used by a garage.",
         "rateLimited": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}."
       },
-      "privacyLink": "How your data is used: privacy policy (new tab)"
+      "privacyLink": "How your data is used: privacy policy (new tab)",
+      "termsLink": "Read the terms of use (new tab)"
     },
     "sent": {
       "title": "Check your inbox",
@@ -778,7 +780,8 @@
           "required": "Tick this box to send the request."
         }
       },
-      "privacyLink": "How your data is used: privacy policy (new tab)"
+      "privacyLink": "How your data is used: privacy policy (new tab)",
+      "termsLink": "Read the terms of use (new tab)"
     },
     "tracking": {
       "title": "Your request has been sent",
@@ -1144,5 +1147,11 @@
       "customer": "The tracking link of your request also lets you view and cancel it.",
       "complaint": "If you believe your rights are not respected, you can lodge a complaint with the CNIL, the French data protection authority."
     }
+  },
+  "Terms": {
+    "title": "Terms of use",
+    "draftNotice": "Draft awaiting legal review: this text may still change before launch.",
+    "frenchOnly": "Until it has been reviewed, this draft is available in French only; translations will follow.",
+    "privacyLink": "See also the privacy policy"
   }
 }
