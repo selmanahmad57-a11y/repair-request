@@ -256,6 +256,32 @@
     "value": 2
   },
   {
+    "key": "catalog.frequent_symptoms",
+    "countryCode": null,
+    "value": [
+      "brake_noise",
+      "no_start",
+      "engine_warning_light",
+      "battery_warning",
+      "pulls_to_side",
+      "ac_not_cold",
+      "suspension_knock",
+      "service_due",
+      "flat_tyre",
+      "windscreen_crack"
+    ]
+  },
+  {
+    "key": "catalog.frequent_symptoms_max",
+    "countryCode": null,
+    "value": 8
+  },
+  {
+    "key": "catalog.probable_items_shown",
+    "countryCode": null,
+    "value": 3
+  },
+  {
     "key": "search.max_suggestions",
     "countryCode": null,
     "value": 8

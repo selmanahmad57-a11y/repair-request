@@ -95,9 +95,9 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
   test("suggestions pendant la frappe, tolérantes aux fautes", async ({ page }) => {
     await openDieselCatalog(page);
     await page.getByRole("searchbox", { name: "Pièce, prestation ou symptôme" }).fill("colecteur dadmision");
-    const first = page.locator(".catalog-search__result").first();
-    await expect(first.locator(".catalog-search__label")).toHaveText("Collecteur d'admission");
-    await expect(first.locator(".catalog-search__type")).toHaveText("Pièce ou prestation");
+    const first = page.getByTestId("search-results").locator("li").first();
+    await expect(first.locator(".issue-card__label")).toHaveText("Collecteur d'admission");
+    await expect(first.locator(".issue-card__badge")).toHaveText("Pièce ou prestation");
     await expect(page.getByRole("status")).toContainText("résultat");
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
@@ -111,7 +111,7 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill("pipe d'admission");
     await page.getByRole("button", { name: "Rechercher" }).click();
-    const first = page.locator(".catalog-search__result").first();
+    const first = page.getByTestId("search-results").locator("li").first();
     await expect(first).toContainText("Collecteur d'admission");
     await expect(first).toContainText("trouvé avec « pipe d'admission »");
     await context.close();
@@ -165,7 +165,7 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     await page.getByRole("link", { name: "اختيار العطل" }).click();
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await page.getByRole("searchbox").fill("الفرامل");
-    await expect(page.locator(".catalog-search__result").first()).toContainText("الفرامل");
+    await expect(page.getByTestId("search-results").locator("li").first()).toContainText("الفرامل");
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
   });

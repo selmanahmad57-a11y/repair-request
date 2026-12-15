@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { garageRun, inbox } from "./garage-support";
 import { seedGarage, seedSentRequest } from "./fixtures";
 import { readyGarage } from "./journey-support";
-import { sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
+import { chooseCatalogItem, sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 /**
  * F4 (S14) — parcours de la demande : pannes → lieu → garages → coordonnées → envoi ; notifications (F7) ;
@@ -31,11 +31,9 @@ async function startRequest(page: Page): Promise<string> {
   return token;
 }
 
-/** Étape 1 : la prestation du garage, dans la section repliée de son système (ouverte comme le ferait le client). */
+/** Étape 1 : la prestation du garage, dans le thème replié de son système (ouvert comme le ferait le client). */
 async function chooseIssue(page: Page, token: string, item: string) {
-  const box = page.locator(`[id="issue-item:${item}"]`);
-  await page.locator("details", { has: box }).last().locator("summary").first().click();
-  await box.check();
+  await chooseCatalogItem(page, item);
   await page.getByTestId("issues-submit").click();
   await expect(page).toHaveURL(new RegExp(`/fr/request/${token}/location$`));
 }
@@ -173,7 +171,7 @@ test.describe("Parcours de la demande (F4, F7)", () => {
   test("aucun garage possible : message et lien pour changer de lieu", async ({ page }) => {
     const token = await startRequest(page);
     await page.goto(`/fr/request/${token}/repair`);
-    await page.locator("input[name=issue]").first().check();
+    await page.getByTestId("frequent").locator("label").first().click();
     await page.getByTestId("issues-submit").click();
     await expect(page).toHaveURL(new RegExp(`/fr/request/${token}/location$`));
     // Position loin de tout garage (océan Atlantique), envoyée comme par la géolocalisation.
@@ -205,7 +203,7 @@ test.describe("Parcours de la demande (F4, F7)", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await axe(page);
     await page.goto(`/ar/request/${token}/repair`);
-    await page.locator("input[name=issue]").first().check();
+    await page.getByTestId("frequent").locator("label").first().click();
     await page.getByTestId("issues-submit").click();
     await expect(page).toHaveURL(new RegExp(`/ar/request/${token}/location$`));
     await axe(page);

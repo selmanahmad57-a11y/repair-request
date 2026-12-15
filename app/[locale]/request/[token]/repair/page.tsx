@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CatalogSearch } from "@/components/CatalogSearch";
+import { IssuePicker } from "@/components/request/IssuePicker";
 import { SafetyAlerts } from "@/components/safety/SafetyAlerts";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
+import { frequentEntries, pickerThemes } from "@/lib/catalog/picker";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { recordSearchMiss, searchCatalog } from "@/lib/catalog/search";
 import { getConfig } from "@/lib/config";
@@ -25,11 +26,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/request/
 }
 
 /**
- * F2 — Catalogue de pannes, filtré selon le véhicule de la demande (énergie).
- * Par symptôme (avec ses pièces probables) ou par pièce / prestation, groupés par système.
- * Recherche (fautes, accents, synonymes, symptômes), filtrée de la même façon ; une recherche validée sans résultat
- * est enregistrée (search_misses) pour enrichir le catalogue.
- * Sans JavaScript : formulaire GET et sections repliables natives (<details>), utilisables au clavier.
+ * F2, F4 étape 1 — choix des pannes dans le catalogue filtré selon le véhicule (énergie) : recherche qui filtre en
+ * direct, symptômes fréquents (paramètre catalog.frequent_symptoms), thèmes repliés (systèmes du catalogue), sélection
+ * en étiquettes retirables ; lien vers la description libre toujours visible. Une recherche validée sans résultat est
+ * enregistrée (search_misses) pour enrichir le catalogue.
+ * Sans JavaScript : formulaire GET et thèmes repliables natifs (<details>), utilisables au clavier.
  */
 export default async function RepairPage({ params, searchParams }: PageProps<"/[locale]/request/[token]/repair">) {
   const { locale, token } = await params;
@@ -42,26 +43,19 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   if (!request) notFound();
 
   const t = await getTranslations("Repair");
-  const tj = await getTranslations("Journey");
-  const draft = request.status === "draft";
-  const [selected, maxIssues] = await Promise.all([
-    listRequestItems(request.id).then((keys) => new Set(keys)),
-    getConfig().getSetting("request.max_issues"),
-  ]);
-  /** Case « choisir cette panne » (formulaire issues-form, y compris depuis les résultats de recherche). */
-  const choose = (key: string, label: string) =>
-    draft && (
-      <span className="catalog__choose">
-        <input type="checkbox" form="issues-form" name="issue" value={key} id={`issue-${key}`} defaultChecked={selected.has(key)} />
-        <label htmlFor={`issue-${key}`} className="visually-hidden">
-          {tj("issues.choose", { label })}
-        </label>
-      </span>
-    );
   const tv = await getTranslations("Vehicle");
-  const systems = filterCatalog(await loadCatalog(locale), request.energy);
-  const minQueryLength = await getConfig().getSetting("search.min_query_length");
-  const safetyAlerts = await getConfig().getSetting("safety.alerts");
+  const config = getConfig();
+  const [selected, maxIssues, catalog, minQueryLength, safetyAlerts, frequentKeys, frequentMax, probableShown] = await Promise.all([
+    listRequestItems(request.id),
+    config.getSetting("request.max_issues"),
+    loadCatalog(locale),
+    config.getSetting("search.min_query_length"),
+    config.getSetting("safety.alerts"),
+    config.getSetting("catalog.frequent_symptoms"),
+    config.getSetting("catalog.frequent_symptoms_max"),
+    config.getSetting("catalog.probable_items_shown"),
+  ]);
+  const systems = filterCatalog(catalog, request.energy);
   const outcome = query ? await searchCatalog(query, locale, request.energy) : null;
   if (outcome && !outcome.tooShort && outcome.results.length === 0) {
     await recordSearchMiss(
@@ -76,7 +70,20 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
       clientIp(await headers(), getServerEnv().CLIENT_IP_HEADER),
     );
   }
-  const withSymptoms = systems.filter((system) => system.symptoms.length > 0);
+  const themes = pickerThemes(systems, probableShown);
+  // Alertes « ne roulez pas si… » de chaque thème (symptômes et pièces), affichées en tête du thème ouvert.
+  const safety = Object.fromEntries(
+    systems.map((system) => [
+      system.key,
+      <SafetyAlerts
+        key={system.key}
+        topics={safetyTopics(
+          [...system.symptoms.map((symptom) => `symptom:${symptom.key}`), ...system.items.map((item) => `item:${item.key}`)].map((key) => ({ key, systemKey: system.key })),
+          safetyAlerts,
+        )}
+      />,
+    ]),
+  );
   const vehicle = [request.makeName, request.modelName, request.generationName, tv(`energies.${request.energy}`)]
     .filter((part): part is string => Boolean(part))
     .join(" ");
@@ -86,96 +93,27 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro", { vehicle })}</p>
       <p>
-        <Link href={`/request/${token}`} className="button button--secondary">
-          {t("backToRequest")}
-        </Link>
+        <Link href={`/request/${token}`}>{t("backToRequest")}</Link>
       </p>
 
-      <CatalogSearch
+      <IssuePicker
         key={query}
+        token={token}
         locale={locale}
         energy={request.energy}
+        themes={themes}
+        frequent={frequentEntries(themes, frequentKeys, frequentMax)}
+        safety={safety}
+        initialSelected={selected}
+        max={maxIssues}
+        draft={request.status === "draft"}
+        action={saveIssuesAction}
+        error={error}
         initialQuery={query}
         initialResults={outcome && !outcome.tooShort ? outcome.results : null}
+        probableShown={probableShown}
         minQueryLength={minQueryLength}
-        selectForm={draft ? "issues-form" : undefined}
-        selectedKeys={[...selected]}
       />
-
-      {draft && (
-        <form id="issues-form" action={saveIssuesAction} className="journey-select" aria-describedby="issues-hint">
-          <input type="hidden" name="token" value={token} />
-          <p id="issues-hint" className="field__hint">
-            {tj("issues.hint", { max: maxIssues })}
-          </p>
-          {error && (
-            <p className="field__error" role="alert" data-testid="issues-error">
-              {tj(`issues.errors.${error}`, { max: maxIssues })}
-            </p>
-          )}
-          <button type="submit" className="button" data-testid="issues-submit">
-            {tj("issues.submit")}
-          </button>
-        </form>
-      )}
-
-      <section aria-labelledby="by-symptom" className="catalog">
-        <h2 id="by-symptom">{t("bySymptom")}</h2>
-        <p className="field__hint">{t("bySymptomHint")}</p>
-        {withSymptoms.map((system) => (
-          <section key={system.key} aria-labelledby={`symptoms-${system.key}`} className="catalog__system">
-            <h3 id={`symptoms-${system.key}`}>{system.label}</h3>
-            <ul className="catalog__list" data-testid={`symptoms-${system.key}`}>
-              {system.symptoms.map((symptom) => (
-                <li key={symptom.key} data-key={symptom.key}>
-                  {choose(`symptom:${symptom.key}`, symptom.label)}
-                  <details className="catalog__entry">
-                    <summary>{symptom.label}</summary>
-                    <SafetyAlerts topics={safetyTopics([{ key: `symptom:${symptom.key}`, systemKey: system.key }], safetyAlerts)} />
-                    <p className="catalog__probable-title">{t("probableItems")}</p>
-                    <ul>
-                      {symptom.probableItems.map((item) => (
-                        <li key={item.key} data-key={item.key}>
-                          {item.label}
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </section>
-
-      <section aria-labelledby="by-item" className="catalog">
-        <h2 id="by-item">{t("byItem")}</h2>
-        {systems.map((system) => (
-          <details key={system.key} className="catalog__system catalog__entry" data-testid={`items-${system.key}`}>
-            <summary>{t("systemCount", { system: system.label, count: system.items.length })}</summary>
-            <SafetyAlerts
-              topics={safetyTopics(
-                system.items.map((item) => ({ key: `item:${item.key}`, systemKey: system.key })),
-                safetyAlerts,
-              )}
-            />
-            <ul className="catalog__list">
-              {system.items.map((item) => (
-                <li key={item.key} data-key={item.key}>
-                  {draft ? (
-                    <>
-                      <input type="checkbox" form="issues-form" name="issue" value={`item:${item.key}`} id={`issue-item:${item.key}`} defaultChecked={selected.has(`item:${item.key}`)} />
-                      <label htmlFor={`issue-item:${item.key}`}>{item.label}</label>
-                    </>
-                  ) : (
-                    item.label
-                  )}
-                </li>
-              ))}
-            </ul>
-          </details>
-        ))}
-      </section>
 
       <p className="field__hint">{t("filteredFor", { energy: tv(`energies.${request.energy}`) })}</p>
 

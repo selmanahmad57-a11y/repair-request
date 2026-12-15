@@ -99,22 +99,30 @@ async function signIn(page: Page, group: string) {
   if (group === "admin") await data.admin.signIn(page);
 }
 
-/** Élément actif : description courte et présence d'un indicateur de focus (contour ou ombre). */
+/**
+ * Élément actif : description courte et présence d'un indicateur de focus (contour ou ombre), sur l'élément ou sur le
+ * <label> qui l'entoure (cartes cliquables de l'étape « panne » : la carte entière porte le contour).
+ */
 const focused = (page: Page) =>
   page.evaluate(() => {
     const element = document.activeElement as HTMLElement | null;
     if (!element || element === document.body) return null;
-    const style = getComputedStyle(element);
-    const outline = style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0;
+    const indicated = (target: Element | null) => {
+      if (!target) return false;
+      const style = getComputedStyle(target);
+      return (style.outlineStyle !== "none" && parseFloat(style.outlineWidth) > 0) || style.boxShadow !== "none";
+    };
     return {
       name: `${element.tagName.toLowerCase()}${element.id ? `#${element.id}` : ""} « ${(element.textContent ?? "").trim().slice(0, 40)} »`,
-      visible: outline || style.boxShadow !== "none",
+      visible: indicated(element) || indicated(element.closest("label")),
     };
   });
 
 for (const locale of locales) {
   for (const group of Object.keys(GROUPS)) {
     test(`WCAG 2.1 AA — ${group}, « ${locale} » : axe, langue, titre, 320 px`, async ({ page }) => {
+      // Plusieurs pages balayées par axe dans un même test.
+      test.slow();
       await useOwnIp(page);
       await signIn(page, group);
       for (const path of GROUPS[group]!()) {
@@ -137,8 +145,42 @@ for (const locale of locales) {
   }
 }
 
+for (const locale of locales) {
+  test(`étape « panne », « ${locale} » : thème ouvert, sélection, résultats de recherche — axe et 320 px`, async ({ page }) => {
+    test.slow();
+    await useOwnIp(page);
+    await page.setViewportSize({ width: REFLOW_WIDTH, height: REFLOW_HEIGHT });
+    await page.goto(`/${locale}/request/${data.draftToken}/repair`);
+    // La demande préparée a déjà une panne ; on en ajoute une autre, pas encore choisie.
+    const chips = page.getByTestId("selection").locator(".chip");
+    const before = await chips.count();
+    await page.getByTestId("frequent").locator("li:not(:has(input:checked)) label").first().click();
+    await expect(chips).toHaveCount(before + 1);
+    await page.getByTestId("themes").locator(":scope > details > summary").nth(1).click();
+    const states: [string, () => Promise<void>][] = [
+      ["thème ouvert et sélection", async () => {}],
+      [
+        "résultats de recherche",
+        async () => {
+          const term = (await page.getByTestId("frequent").locator(".issue-card__label").first().textContent()) ?? "";
+          await page.getByRole("searchbox").fill(term);
+          await expect(page.getByTestId("search-results").locator("li").first()).toBeVisible();
+        },
+      ],
+    ];
+    for (const [state, prepare] of states) {
+      await prepare();
+      const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+      expect(results.violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), state).toEqual([]);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${state} : défilement horizontal à ${REFLOW_WIDTH} px`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
 for (const group of Object.keys(GROUPS)) {
   test(`clavier — ${group} : chaque élément atteint par Tab a un focus visible`, async ({ page }) => {
+    test.slow();
     await useOwnIp(page);
     await signIn(page, group);
     for (const path of GROUPS[group]!()) {
