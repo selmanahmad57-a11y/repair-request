@@ -154,6 +154,11 @@ function sealToken(token: string): string {
   return encryptPlate(token, { active, keys: new Map([[id, active.key]]) });
 }
 
+/** Plaque chiffrée comme lib/plate (sealPlate). */
+export function sealPlateForTest(plate: string): string {
+  return sealToken(plate);
+}
+
 /** Secret TOTP chiffré comme lib/plate (sealSecret), pour un administrateur déjà enrôlé. */
 export function sealTotpSecret(secret: Buffer): string {
   return sealToken(secret.toString("base64"));
@@ -163,6 +168,21 @@ export interface SeededRequest {
   requestId: string;
   token: string;
   email: string;
+}
+
+/**
+ * Brouillon Renault Clio IV diesel à Angers, prestation choisie, garage sélectionné : toutes les étapes du parcours
+ * sont ouvertes (prochaine étape : coordonnées).
+ */
+export async function seedDraftRequest(garage: Pick<SeededGarage, "id" | "item">, requests: Requests, locale = "fr"): Promise<SeededRequest> {
+  const seeded = await seedSentRequest(garage, requests, locale);
+  const db = sql();
+  await db.transaction((tx) => [
+    tx.query("update requests set status = 'draft', sent_at = null, expires_at = null where id = $1", [seeded.requestId]),
+    tx.query("delete from customers where request_id = $1", [seeded.requestId]),
+    tx.query("update request_recipients set status = 'selected', sent_at = null where request_id = $1", [seeded.requestId]),
+  ]);
+  return seeded;
 }
 
 /**

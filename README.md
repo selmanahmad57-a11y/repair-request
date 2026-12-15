@@ -245,6 +245,13 @@ La politique de confidentialité (`/<langue>/privacy`, [app/[locale]/privacy/pag
 - `legal.privacy_policy_updated` : date de la dernière modification du texte ;
 - `legal.privacy_policy_reviewed` : passer à `true` une fois le texte relu par un juriste (le bandeau « projet » disparaît).
 
+**Droits des automobilistes** (après vérification de l'identité de la personne) :
+
+- accès et portabilité : `pnpm customer:export <e-mail ou téléphone> > export.json` (toutes ses demandes, plaque en clair, sans jeton) ;
+- effacement : `pnpm customer:delete <e-mail ou téléphone>` (confirmation « supprimer » ; fichiers stockés puis lignes).
+
+Audits S18 : [docs/audit-accessibilite.md](docs/audit-accessibilite.md) (WCAG 2.1 AA, rejoué par [tests/e2e/accessibility.spec.ts](tests/e2e/accessibility.spec.ts)) et [docs/audit-rgpd.md](docs/audit-rgpd.md).
+
 ## Sécurité (§9)
 
 - En-têtes : [lib/security/headers.ts](lib/security/headers.ts). La CSP des pages, avec un nonce propre à chaque requête, est posée par [proxy.ts](proxy.ts) ; Next.js applique le nonce à ses scripts et styles, ce qui suppose des pages rendues à la demande (c'est le cas de toutes, sauf la 404 générique). Les en-têtes communs et la politique des API sont dans [next.config.ts](next.config.ts). Les routes de fichiers (photos, messages vocaux, justificatifs) posent leur propre politique (`sandbox`).
