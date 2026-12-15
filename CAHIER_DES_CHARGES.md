@@ -437,7 +437,7 @@ Le client peut chercher par **pièce** ou par **symptôme**. Un symptôme renvoi
 | `requests` | Demande : véhicule, type de véhicule, plaque (chiffrée), statut, langue, position arrondie et libellé du lieu, disponibilités (masquées), version des conditions acceptées, dates (envoi, expiration), empreinte et version chiffrée du jeton d'accès, garage choisi depuis sa page publique |
 | `rate_limit_hits` | Limites anti-abus : action, empreinte HMAC de l'IP, date (purgé à la fin de la fenêtre) |
 | `request_items` | Pannes du catalogue sélectionnées (clé `item:` ou `symptom:`, ordre) |
-| `request_media` | Photos et messages vocaux : demande, analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |
+| `request_media` | Photos et messages vocaux : demande (vide si la demande a été supprimée, en attente de purge), analyse, type, ordre, clé dans le stockage objet (sans donnée personnelle), type de contenu, taille, dimensions ; photos sans métadonnées |
 | `request_ai_analyses` | Analyses IA d'une demande : statut (`analyzed`, `to_clarify`, `degraded`), description nettoyée, langue détectée, langue et traduction pour le garage, propositions avec confiance, fiche garage, estimation indicative et monnaie, motif d'échec, fournisseur, modèle, prompt et version, jetons, coût, durée, propositions validées et date ; transcription nettoyée du message vocal et motif d'échec de la transcription |
 | `request_recipients` | Garages destinataires : statut par garage (`selected`, `sent`, `answered`, `declined`, `expired`), pannes couvertes, distance, dates d'envoi et de réponse, motif du refus |
 | `quotes` | Devis d'un garage (un par demande et par garage) : prix TTC en unités mineures, monnaie, taux de TVA retenu, décomposition pièces / main-d'œuvre, disponibilité des pièces et délai, commentaire et sa langue, traduction pour le client (langue, motif d'échec, fournisseur, modèle, version du prompt, coût, durée) |
@@ -470,6 +470,16 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Plaque chiffrée en base, visible uniquement par les garages destinataires.
 - Durées de conservation en paramètres (ex. demandes non abouties : 6 mois ; plaque : supprimée 30 jours après le rendez-vous ; **justificatifs des garages : supprimés 90 jours après la décision de vérification**, dont la date et le résultat restent enregistrés). Appliquées par une tâche planifiée de purge (`/api/jobs/purge`), qui supprime d'abord le fichier stocké, puis la ligne en base.
 - Suppression d'un garage : ses fichiers stockés (justificatifs) sont supprimés avec lui ; un justificatif resté sans garage est supprimé à la purge suivante.
+- **Purge (S18)**, par la même tâche planifiée, durées en paramètres :
+  - photos et messages vocaux : supprimés dès que la demande expire, ou quand elle est supprimée ;
+  - brouillons abandonnés : 7 jours ;
+  - demandes non abouties (expirées, annulées, ou envoyées sans rendez-vous) : 6 mois, avec le client, les fichiers, les devis et l'historique des notifications ;
+  - plaque : 30 jours après le rendez-vous ;
+  - recherches sans résultat : 90 jours ;
+  - caches du registre des entreprises et du géocodage : selon leur durée de validité ;
+  - liens de connexion et sessions : à expiration.
+
+  Les demandes abouties (rendez-vous confirmé) n'ont pas encore de durée de conservation : à fixer.
 - Registre des traitements, politique de confidentialité, mentions sur l'usage de l'IA.
 - Hébergement et sous-traitants en UE, ou garanties équivalentes.
 

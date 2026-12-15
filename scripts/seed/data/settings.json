@@ -177,6 +177,16 @@
     "value": 500
   },
   {
+    "key": "retention.draft_days",
+    "countryCode": null,
+    "value": 7
+  },
+  {
+    "key": "retention.search_miss_days",
+    "countryCode": null,
+    "value": 90
+  },
+  {
     "key": "media.voice_max_seconds",
     "countryCode": null,
     "value": 60

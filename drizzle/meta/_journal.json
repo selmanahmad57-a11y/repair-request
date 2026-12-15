@@ -134,6 +134,13 @@
       "when": 1797288903365,
       "tag": "0018_proof_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797289345896,
+      "tag": "0019_rgpd_purge",
+      "breakpoints": true
     }
   ]
 }

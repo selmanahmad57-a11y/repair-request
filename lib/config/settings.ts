@@ -73,6 +73,10 @@ export const settingSchemas = {
   "retention.unfinished_request_months": positiveInteger,
   /** §9, F9 — suppression des justificatifs des garages, en jours après la décision de vérification. */
   "retention.garage_proof_days_after_review": positiveInteger,
+  /** §9 — suppression des brouillons de demande abandonnés (sans modification depuis ce nombre de jours). */
+  "retention.draft_days": positiveInteger,
+  /** §9 — suppression des recherches sans résultat, en jours après la recherche. */
+  "retention.search_miss_days": positiveInteger,
   /** §9 — nombre maximal d'éléments supprimés par passage de la purge (la suite au passage suivant). */
   "retention.purge_batch_size": positiveInteger,
   /** §9 — suppression de la plaque après le rendez-vous. */

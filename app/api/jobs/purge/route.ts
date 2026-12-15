@@ -1,14 +1,15 @@
 import { rejectUnauthorizedJob } from "@/lib/jobs/auth";
-import { purgeGarageProofs } from "@/lib/retention/garage-proofs";
+import { runPurge } from "@/lib/retention/purge";
 
 /**
- * §9 — tâche planifiée de purge selon les durées de conservation (paramètres retention.*). Appelée par le planificateur
- * de l'hébergeur (ex. une fois par jour) avec « Authorization: Bearer CRON_SECRET ». Par passage, au plus
- * retention.purge_batch_size éléments de chaque sorte : le reste au passage suivant.
- * Aujourd'hui : justificatifs des garages ; les autres purges du §9 s'y ajoutent (S18).
+ * §9 — tâche planifiée de purge selon les durées de conservation (paramètres retention.* et durées des caches) :
+ * fichiers des demandes expirées, brouillons abandonnés, demandes non abouties, plaques après le rendez-vous,
+ * recherches sans résultat, caches du registre et du géocodage, liens de connexion et sessions expirés, justificatifs
+ * des garages. Appelée par le planificateur (ex. une fois par jour) avec « Authorization: Bearer CRON_SECRET ».
+ * Réponse : nombre d'éléments supprimés par sorte (aucune donnée personnelle).
  */
 export async function POST(request: Request): Promise<Response> {
-  return rejectUnauthorizedJob(request) ?? Response.json({ garageProofs: await purgeGarageProofs() });
+  return rejectUnauthorizedJob(request) ?? Response.json(await runPurge());
 }
 
 // Certains planificateurs n'appellent qu'en GET (même en-tête d'autorisation) : même traitement.
