@@ -233,6 +233,23 @@
       "targetInvalid": "Choisissez une entrée et une langue.",
       "back": "Retour aux recherches sans résultat",
       "entryOption": "{label} ({type})"
+    },
+    "totp": {
+      "title": "Code de vérification",
+      "intro": "Saisissez le code à {digits} chiffres affiché par votre application d'authentification.",
+      "enrollTitle": "Activer la double authentification",
+      "enrollSubtitle": "Obligatoire pour tous les comptes administrateurs",
+      "enrollInstall": "Installez une application d'authentification sur votre téléphone (par exemple celle de votre système ou un gestionnaire de mots de passe).",
+      "enrollScan": "Dans l'application, ajoutez un compte en scannant ce QR code :",
+      "qrAlt": "QR code à scanner avec l'application d'authentification",
+      "enrollManual": "Ou saisissez cette clé à la main :",
+      "enrollConfirm": "Saisissez ci-dessous le code à {digits} chiffres affiché par l'application pour terminer l'activation.",
+      "code": "Code à {digits} chiffres",
+      "codeHint": "Le code change toutes les {seconds} secondes ; chaque code ne sert qu'une fois.",
+      "submit": "Valider",
+      "invalid": "Code incorrect ou déjà utilisé. Attendez le code suivant et réessayez.",
+      "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "cancel": "Annuler et revenir à la connexion"
     }
   },
   "Garage": {
@@ -308,7 +325,8 @@
       "sent": "Si cette adresse correspond à un garage inscrit, un lien de connexion vient de lui être envoyé. Il est valable {minutes, plural, one {# minute} other {# minutes}}.",
       "invalidEmail": "Adresse e-mail invalide.",
       "rateLimited": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
-      "signupLink": "Pas encore inscrit ? Inscrire mon garage"
+      "signupLink": "Pas encore inscrit ? Inscrire mon garage",
+      "signedOutEverywhere": "Vous êtes déconnecté de tous vos appareils. Demandez un nouveau lien pour vous reconnecter."
     },
     "auth": {
       "title": "Connexion à l'espace garage",
@@ -349,7 +367,10 @@
       },
       "completeProfile": "Compléter mon profil",
       "publicIncomplete": "Votre page publique sera visible dès que votre profil sera complet.",
-      "receivedRequests": "Demandes reçues"
+      "receivedRequests": "Demandes reçues",
+      "sessionsTitle": "Sessions",
+      "logoutEverywhere": "Se déconnecter de tous les appareils",
+      "logoutEverywhereHint": "Si vous avez perdu un appareil ou utilisé un ordinateur partagé : toutes vos sessions sont fermées, y compris celle-ci, et les liens de connexion pas encore utilisés ne fonctionnent plus."
     },
     "profile": {
       "back": "Retour à mon espace",
@@ -1098,7 +1119,7 @@
     },
     "security": {
       "title": "Sécurité",
-      "text": "Connexion chiffrée, plaque chiffrée en base, liens de suivi impossibles à deviner et limités dans le temps, aucune donnée personnelle dans les journaux techniques."
+      "text": "Connexion chiffrée, plaque chiffrée en base, liens de suivi impossibles à deviner et limités dans le temps, aucune donnée personnelle dans les journaux techniques, double authentification obligatoire pour l'administration."
     },
     "cookies": {
       "title": "Cookies",

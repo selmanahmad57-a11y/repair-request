@@ -5,7 +5,9 @@ import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getDummyHash, normalizeEmail, verifyPassword } from "@/lib/admin/password";
-import { closeAdminSession, openAdminSession, requireAdmin } from "@/lib/admin/session";
+import { consumeTotpCode } from "@/lib/admin/second-factor";
+import { closeAdminSession, completeAdminSession, openPendingAdminSession, pendingAdmin, requireAdmin } from "@/lib/admin/session";
+import { normalizeTotpCode } from "@/lib/admin/totp";
 import { ENTRY_TYPES, parseEntryForm, type EntryFieldError, type EntryType } from "@/lib/catalog/admin-input";
 import { getEntry, keyExists, listEntries, listOpenMisses, listSystems, resolveMisses, saveEntry } from "@/lib/catalog/admin-repository";
 import { getConfig } from "@/lib/config";
@@ -54,7 +56,36 @@ export async function loginAction(_previous: LoginState, form: FormData): Promis
   const valid = await verifyPassword(password, user?.passwordHash ?? (await getDummyHash()));
   if (!user || !user.active || !valid) return { error: "invalid", email };
 
-  await openAdminSession(user.id);
+  await openPendingAdminSession(user.id);
+  return redirect({ href: "/admin/login/totp", locale });
+}
+
+export interface TotpState {
+  error?: "invalid" | "rateLimited";
+  retryMinutes?: number;
+}
+
+/**
+ * Seconde authentification (§9) : code TOTP de l'application d'authentification, après le mot de passe. Limite par
+ * compte (admin.totp_attempts_limit dans la fenêtre admin.login_limit_window_minutes), code à usage unique.
+ */
+export async function totpAction(_previous: TotpState, form: FormData): Promise<TotpState> {
+  const locale = await getLocale();
+  const admin = await pendingAdmin();
+  if (!admin) return redirect({ href: "/admin/login", locale });
+
+  const config = getConfig();
+  const [limit, windowMinutes] = await Promise.all([
+    config.getSetting("admin.totp_attempts_limit"),
+    config.getSetting("admin.login_limit_window_minutes"),
+  ]);
+  const allowed = await consumeRateLimit({ action: "admin.totp", limit, windowMinutes }, `admin:${admin.id}`);
+  if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes };
+
+  const code = normalizeTotpCode(field(form, "code"));
+  if (!code || !(await consumeTotpCode(admin.id, code))) return { error: "invalid" };
+
+  await completeAdminSession(admin.id);
   return redirect({ href: "/admin", locale });
 }
 

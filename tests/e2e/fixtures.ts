@@ -126,7 +126,8 @@ export async function adminFixture(): Promise<{ id: number; email: string; signI
     email,
     async signIn(page: Page) {
       const token = sessionToken();
-      await sql().query("insert into admin_sessions (token_hash, admin_user_id, expires_at) values ($1, $2, now() + interval '1 hour')", [
+      // Session complète (seconde authentification passée : la connexion et le TOTP sont testés dans admin*.spec.ts).
+      await sql().query("insert into admin_sessions (token_hash, admin_user_id, expires_at, verified_at) values ($1, $2, now() + interval '1 hour', now())", [
         createHash("sha256").update(token, "utf8").digest("hex"),
         id,
       ]);
@@ -151,6 +152,11 @@ function sealToken(token: string): string {
   if (!id || !key) throw new Error("PLATE_ENCRYPTION_KEY(_ID) manquantes pour les tests e2e");
   const active = { id, key: Buffer.from(key, "base64") };
   return encryptPlate(token, { active, keys: new Map([[id, active.key]]) });
+}
+
+/** Secret TOTP chiffré comme lib/plate (sealSecret), pour un administrateur déjà enrôlé. */
+export function sealTotpSecret(secret: Buffer): string {
+  return sealToken(secret.toString("base64"));
 }
 
 export interface SeededRequest {

@@ -139,6 +139,12 @@ export const settingSchemas = {
   "admin.login_limit_per_ip": positiveInteger,
   /** F9 — anti-abus : durée de la fenêtre de la limite de connexion. */
   "admin.login_limit_window_minutes": positiveInteger,
+  /** §9 — durée laissée pour saisir le code TOTP après le mot de passe (session en attente). */
+  "admin.totp_challenge_minutes": positiveInteger,
+  /** §9 — anti-abus : codes TOTP essayés au plus par compte dans la fenêtre admin.login_limit_window_minutes. */
+  "admin.totp_attempts_limit": positiveInteger,
+  /** §9 — pas de 30 s acceptés de part et d'autre du pas courant (décalage d'horloge du téléphone). */
+  "admin.totp_window_steps": z.number().int().min(0),
   /** F9 — longueur minimale du mot de passe d'un administrateur. */
   "admin.password_min_length": positiveInteger,
   /** F9 — nombre maximal de pièces probables proposées pour un symptôme dans le formulaire. */

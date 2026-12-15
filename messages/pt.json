@@ -233,6 +233,23 @@
       "targetInvalid": "Escolha uma entrada e uma língua.",
       "back": "Voltar às pesquisas sem resultados",
       "entryOption": "{label} ({type})"
+    },
+    "totp": {
+      "title": "Código de verificação",
+      "intro": "Introduza o código de {digits} dígitos apresentado pela sua aplicação de autenticação.",
+      "enrollTitle": "Ativar a autenticação de dois fatores",
+      "enrollSubtitle": "Obrigatória para todas as contas de administrador",
+      "enrollInstall": "Instale uma aplicação de autenticação no seu telemóvel (por exemplo a do seu sistema ou um gestor de palavras-passe).",
+      "enrollScan": "Na aplicação, adicione uma conta digitalizando este código QR:",
+      "qrAlt": "Código QR a digitalizar com a aplicação de autenticação",
+      "enrollManual": "Ou introduza esta chave manualmente:",
+      "enrollConfirm": "Introduza abaixo o código de {digits} dígitos apresentado pela aplicação para concluir a ativação.",
+      "code": "Código de {digits} dígitos",
+      "codeHint": "O código muda a cada {seconds} segundos; cada código só pode ser usado uma vez.",
+      "submit": "Validar",
+      "invalid": "Código incorreto ou já utilizado. Aguarde o código seguinte e tente novamente.",
+      "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
+      "cancel": "Cancelar e voltar ao início de sessão"
     }
   },
   "Garage": {
@@ -308,7 +325,8 @@
       "sent": "Se este endereço corresponder a uma oficina registada, acabou de lhe ser enviada uma ligação de acesso. É válida durante {minutes, plural, one {# minuto} other {# minutos}}.",
       "invalidEmail": "Endereço de e-mail inválido.",
       "rateLimited": "Demasiadas tentativas. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
-      "signupLink": "Ainda não está registado? Registar a minha oficina"
+      "signupLink": "Ainda não está registado? Registar a minha oficina",
+      "signedOutEverywhere": "Terminou a sessão em todos os seus dispositivos. Peça uma nova ligação para voltar a entrar."
     },
     "auth": {
       "title": "Acesso à área da oficina",
@@ -349,7 +367,10 @@
       },
       "completeProfile": "Completar o meu perfil",
       "publicIncomplete": "A sua página pública ficará visível assim que o seu perfil estiver completo.",
-      "receivedRequests": "Pedidos recebidos"
+      "receivedRequests": "Pedidos recebidos",
+      "sessionsTitle": "Sessões",
+      "logoutEverywhere": "Terminar sessão em todos os dispositivos",
+      "logoutEverywhereHint": "Se perdeu um dispositivo ou usou um computador partilhado: todas as suas sessões são terminadas, incluindo esta, e as ligações de acesso ainda não usadas deixam de funcionar."
     },
     "profile": {
       "back": "Voltar ao meu espaço",
@@ -1098,7 +1119,7 @@
     },
     "security": {
       "title": "Segurança",
-      "text": "Ligação cifrada, matrícula cifrada na base de dados, ligações de acompanhamento impossíveis de adivinhar e com validade limitada, nenhum dado pessoal nos registos técnicos."
+      "text": "Ligação cifrada, matrícula cifrada na base de dados, ligações de acompanhamento impossíveis de adivinhar e com validade limitada, nenhum dado pessoal nos registos técnicos, autenticação de dois fatores obrigatória para a administração."
     },
     "cookies": {
       "title": "Cookies",

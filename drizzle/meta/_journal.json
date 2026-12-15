@@ -141,6 +141,13 @@
       "when": 1797289345896,
       "tag": "0019_rgpd_purge",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797293582549,
+      "tag": "0020_admin_totp",
+      "breakpoints": true
     }
   ]
 }

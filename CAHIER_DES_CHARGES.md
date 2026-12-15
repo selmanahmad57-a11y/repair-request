@@ -497,6 +497,8 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Liens de suivi non devinables et expirants.
 - **En-têtes HTTP** : Content-Security-Policy stricte sur toutes les pages (nonce propre à chaque requête, aucun script ni style en ligne sans nonce, aucune origine externe, `frame-ancestors 'none'`) ; fichiers reçus (photos, messages vocaux, justificatifs) servis dans un bac à sable (`sandbox`) ; API sans contenu exécutable ; HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy` (aucun Referer depuis les pages à jeton), `Permissions-Policy` (micro et position pour ce site seulement).
 - Tâches planifiées protégées par un secret (`CRON_SECRET`) comparé en temps constant (empreintes SHA-256 comparées par `timingSafeEqual`).
+- **Administrateurs : double authentification obligatoire** (TOTP, RFC 6238, compatible avec les applications d'authentification courantes). Le mot de passe seul n'ouvre qu'une session en attente, limitée dans le temps, qui ne donne accès qu'à la saisie du code ; le code validé la remplace par une session complète sous un nouveau jeton. Enrôlement par QR code à la première connexion ; secret chiffré en base ; chaque code ne sert qu'une fois ; essais limités par compte ; réinitialisation en ligne de commande seulement (`pnpm admin:totp-reset`).
+- **Garages : « Se déconnecter de tous les appareils »** dans l'espace garage : supprime toutes les sessions du garage et ses liens de connexion pas encore utilisés.
 
 **Juridique**
 - Conditions d'utilisation et politique de confidentialité relues par un juriste avant lancement.

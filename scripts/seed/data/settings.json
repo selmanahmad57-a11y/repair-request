@@ -316,6 +316,21 @@
     "value": 15
   },
   {
+    "key": "admin.totp_challenge_minutes",
+    "countryCode": null,
+    "value": 10
+  },
+  {
+    "key": "admin.totp_attempts_limit",
+    "countryCode": null,
+    "value": 5
+  },
+  {
+    "key": "admin.totp_window_steps",
+    "countryCode": null,
+    "value": 1
+  },
+  {
     "key": "admin.password_min_length",
     "countryCode": null,
     "value": 12

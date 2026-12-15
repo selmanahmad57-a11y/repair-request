@@ -49,7 +49,7 @@ test.describe("Inscription garage (F8)", () => {
 
     // Toujours connecté (la session n'est pas liée au lien), puis déconnexion.
     await page.goto("/fr/garage");
-    await page.locator("main form button[type=submit]").click();
+    await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
     await expect(page).toHaveURL(/\/fr\/garage\/login$/);
     await page.goto("/fr/garage");
     await expect(page).toHaveURL(/\/fr\/garage\/login$/);
@@ -76,7 +76,7 @@ test.describe("Inscription garage (F8)", () => {
       await signIn(page, await lastLoginPath(email));
       await expect(page.getByTestId("garage-status")).toHaveText("En cours de vérification par notre équipe");
       await expect(page.getByTestId("review-reasons").locator("li")).toHaveCount(1);
-      await page.locator("main form button[type=submit]").click();
+      await page.getByRole("button", { name: "Se déconnecter", exact: true }).click();
       await expect(page).toHaveURL(/\/fr\/garage\/login$/);
     }
   });

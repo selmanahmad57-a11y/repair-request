@@ -9,14 +9,16 @@ export default async function GarageLoginPage({ params, searchParams }: PageProp
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const t = await getTranslations("Garage.login");
-  const sent = (await searchParams).sent === "1";
+  const query = await searchParams;
+  const sent = query.sent === "1";
+  const signedOutEverywhere = query.signedOut === "all";
   const minutes = await getConfig().getSetting("garage.login_link_minutes");
   return (
     <>
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro")}</p>
       <p role="status" className="admin-status">
-        {sent ? t("sent", { minutes }) : null}
+        {sent ? t("sent", { minutes }) : signedOutEverywhere ? t("signedOutEverywhere") : null}
       </p>
       <LoginLinkForm />
       <p>

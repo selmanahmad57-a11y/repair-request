@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { hashPassword } from "../../lib/admin/password";
+import { generateTotpSecret, totpCode } from "../../lib/admin/totp";
+import { sealTotpSecret } from "./fixtures";
 import { sql, useOwnIp, WCAG } from "./support";
 
 /** Lettres seulement (un chiffre au hasard pourrait ressembler à une plaque et être masqué). */
@@ -25,6 +27,9 @@ test.beforeAll(async () => {
   await sql().query("insert into admin_users (email, password_hash) values ($1, $2)", [email, await hashPassword(password)]);
 });
 
+/** Comptes créés par login() : un par connexion, pour qu'aucun code TOTP ne serve deux fois entre tests parallèles. */
+const loginEmails: string[] = [];
+
 test.afterAll(async () => {
   const db = sql();
   const items = (await db.query("select id from repair_items where key = any($1::text[])", [createdKeys])).map((r) => r.id);
@@ -34,16 +39,28 @@ test.afterAll(async () => {
   await db.query("delete from item_vehicle_rules where item_id = any($1::int[])", [items]);
   await db.query("delete from repair_items where id = any($1::int[])", [items]);
   await db.query("delete from search_misses where query like $1", [`${missPrefix}%`]);
-  await db.query("delete from admin_users where email = $1", [email]);
+  await db.query("delete from admin_users where email = any($1::text[])", [[email, ...loginEmails]]);
 });
 
 test.beforeEach(async ({ page }) => useOwnIp(page));
 
+/** Connexion complète (mot de passe puis code TOTP) d'un administrateur déjà enrôlé, créé pour l'occasion. */
 async function login(page: Page, locale = "fr") {
+  const address = `admin-${run}-${loginEmails.length}-${letters(4)}@example.test`;
+  loginEmails.push(address);
+  const secret = generateTotpSecret();
+  await sql().query("insert into admin_users (email, password_hash, totp_secret, totp_enabled_at) values ($1, $2, $3, now())", [
+    address,
+    await hashPassword(password),
+    sealTotpSecret(secret),
+  ]);
   await page.goto(`/${locale}/admin/login`);
-  await page.locator("#email").fill(email);
+  await page.locator("#email").fill(address);
   await page.locator("#password").fill(password);
   await page.locator("form button[type=submit]").click();
+  await expect(page).toHaveURL(new RegExp(`/${locale}/admin/login/totp$`));
+  await page.locator("#code").fill(totpCode(secret, Date.now()));
+  await page.locator("form.form button[type=submit]").click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/admin$`));
 }
 
