@@ -458,6 +458,18 @@ input[aria-invalid="true"] {
   color: var(--color-muted);
 }
 
+/* WCAG 1.4.10 (320 px) : sur un écran étroit, l'intitulé passe au-dessus de sa valeur (un intitulé long à largeur
+   « max-content » élargirait la page). */
+@media (max-width: 30rem) {
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .details dd + dt {
+    margin-block-start: var(--space-1);
+  }
+}
+
 .details dd {
   margin: 0;
   font-weight: 600;

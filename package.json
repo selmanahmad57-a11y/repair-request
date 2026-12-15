@@ -30,6 +30,8 @@
     "admin:create": "tsx scripts/admin-create.ts",
     "admin:totp-reset": "tsx scripts/admin-totp-reset.ts",
     "garage:delete": "tsx scripts/garage-delete.ts",
+    "customer:export": "tsx scripts/customer-export.ts",
+    "customer:delete": "tsx scripts/customer-delete.ts",
     "whatsapp:templates": "tsx scripts/whatsapp-templates.ts"
   },
   "dependencies": {

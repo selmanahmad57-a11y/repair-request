@@ -470,6 +470,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Plaque chiffrée en base, visible uniquement par les garages destinataires.
 - Durées de conservation en paramètres (ex. demandes non abouties : 6 mois ; plaque : supprimée 30 jours après le rendez-vous ; **justificatifs des garages : supprimés 90 jours après la décision de vérification**, dont la date et le résultat restent enregistrés). Appliquées par une tâche planifiée de purge (`/api/jobs/purge`), qui supprime d'abord le fichier stocké, puis la ligne en base.
 - Suppression d'un garage : ses fichiers stockés (justificatifs) sont supprimés avec lui ; un justificatif resté sans garage est supprimé à la purge suivante.
+- **Droits des automobilistes** : export JSON de toutes leurs demandes (accès, portabilité) et effacement, retrouvées par e-mail ou téléphone, en ligne de commande après vérification d'identité (`pnpm customer:export`, `pnpm customer:delete`).
 - **Purge (S18)**, par la même tâche planifiée, durées en paramètres :
   - photos et messages vocaux : supprimés dès que la demande expire, ou quand elle est supprimée ;
   - brouillons abandonnés : 7 jours ;
@@ -486,6 +487,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 
 **Accessibilité**
 - Objectif WCAG 2.1 niveau AA (RGAA en France).
+- Contrôle automatisé de chaque page dans chaque langue (axe, 320 px sans défilement horizontal, focus visible), rejoué en CI ; rapport : `docs/audit-accessibilite.md`.
 - Gros boutons, contrastes suffisants, parcours en peu d'étapes, compatible lecteurs d'écran, saisie vocale.
 
 **Performance**

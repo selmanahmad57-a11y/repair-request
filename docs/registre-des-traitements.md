@@ -86,4 +86,4 @@ Calculés à la demande à partir des données ci-dessus, **sans aucune donnée 
 
 ## Droits des personnes
 
-Accès, rectification, effacement, limitation, opposition, portabilité : demande au contact ci-dessus. Pour un automobiliste, le lien de suivi de la demande permet de la consulter et de l'annuler ; l'effacement anticipé se fait sur demande. Pour un garage : `pnpm garage:delete`. Réclamation possible auprès de la CNIL.
+Accès, rectification, effacement, limitation, opposition, portabilité : demande au contact ci-dessus, identité vérifiée, réponse sous un mois. Pour un automobiliste : le lien de suivi permet de consulter et d'annuler la demande ; export JSON de toutes ses demandes par `pnpm customer:export <e-mail ou téléphone>` (accès, portabilité) ; effacement par `pnpm customer:delete <e-mail ou téléphone>`. Pour un garage : `pnpm garage:delete <id>`. Réclamation possible auprès de la CNIL. Contrôle d'ensemble : [audit-rgpd.md](audit-rgpd.md).
