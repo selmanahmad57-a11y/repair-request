@@ -4,20 +4,31 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Link } from "@/i18n/navigation";
 import { sendRequestAction, type ContactState } from "@/app/[locale]/request/journey-actions";
-import type { ContactField } from "@/lib/requests/journey";
+import { emailRequired, type ContactField, type ContactOptions } from "@/lib/requests/journey";
 
 type ErrorKey =
   | "errors.name.required"
   | "errors.name.tooLong"
   | "errors.contact.required"
   | "errors.email.invalid"
+  | "errors.email.required"
   | "errors.phone.invalid"
   | "errors.availability.tooLong"
   | "errors.terms.required";
 
 /** F4, étape 4 — coordonnées et envoi (fonctionne sans JavaScript ; la saisie est réaffichée après une erreur). */
-export function ContactForm({ token, limits }: { token: string; limits: { name: number; availability: number } }) {
+export function ContactForm({
+  token,
+  limits,
+  channels,
+}: {
+  token: string;
+  limits: { name: number; availability: number };
+  /** Canaux actifs : sans SMS ni WhatsApp, l'e-mail est obligatoire ; sans WhatsApp, pas de case d'accord. */
+  channels: ContactOptions["channels"];
+}) {
   const t = useTranslations("Journey.contact");
+  const emailOnly = emailRequired(channels);
   const [state, action, pending] = useActionState<ContactState, FormData>(sendRequestAction, {});
   const errors = state.errors ?? {};
   const value = (name: string) => state.values?.[name] ?? "";
@@ -50,12 +61,12 @@ export function ContactForm({ token, limits }: { token: string; limits: { name: 
       <fieldset aria-describedby={describedBy("contact", "contact-hint")}>
         <legend>{t("contactLegend")}</legend>
         <p id="contact-hint" className="field__hint">
-          {t("contactHint")}
+          {emailOnly ? t("contactHintEmail") : t("contactHint")}
         </p>
         {error("contact")}
         <div className="field">
           <label htmlFor="email">{t("email")}</label>
-          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={value("email")} aria-invalid={Boolean(errors.email) || undefined} aria-describedby={describedBy("email")} />
+          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" dir="ltr" defaultValue={value("email")} required={emailOnly} aria-invalid={Boolean(errors.email) || undefined} aria-describedby={describedBy("email")} />
           {error("email")}
         </div>
         <div className="field">
@@ -66,10 +77,12 @@ export function ContactForm({ token, limits }: { token: string; limits: { name: 
           <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" dir="ltr" defaultValue={value("phone")} aria-invalid={Boolean(errors.phone) || undefined} aria-describedby={describedBy("phone", "phone-hint")} />
           {error("phone")}
         </div>
-        <div className="choice-inline">
-          <input id="whatsapp" name="whatsapp" type="checkbox" />
-          <label htmlFor="whatsapp">{t("whatsapp")}</label>
-        </div>
+        {channels.whatsapp && (
+          <div className="choice-inline">
+            <input id="whatsapp" name="whatsapp" type="checkbox" />
+            <label htmlFor="whatsapp">{t("whatsapp")}</label>
+          </div>
+        )}
       </fieldset>
       <div className="field">
         <label htmlFor="availability">{t("availability")}</label>

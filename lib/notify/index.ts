@@ -6,12 +6,13 @@ import { createOvhSmsSender } from "./adapters/ovh";
 import { createResendEmailSender } from "./adapters/resend";
 import { createTwilioSmsSender } from "./adapters/twilio";
 import { createMetaWhatsAppSender } from "./adapters/whatsapp-meta";
+import { disabledChannels } from "./channels";
 import { withSmsSegmentLimit } from "./sms-limit";
-import type { EmailSender, Notifier, SmsSender, WhatsAppSender } from "./types";
+import { NotifyError, type EmailSender, type Notifier, type SmsSender, type WhatsAppSender } from "./types";
 
 export { NotifyError } from "./types";
 export type { EmailMessage, Notifier, SendResult, SmsMessage, WhatsAppMessage } from "./types";
-export { CHANNELS, NOTIFICATION_TYPES, usableChannels, type Channel, type NotificationType, type Reach } from "./channels";
+export { CHANNELS, disabledChannels, NOTIFICATION_TYPES, usableChannels, type Channel, type NotificationType, type Reach } from "./channels";
 export { countSmsSegments, type SmsSegments } from "./sms-segments";
 
 let notifier: Notifier | undefined;
@@ -39,10 +40,17 @@ function emailSender(env: IntegrationEnv, dev: Notifier): EmailSender {
   }
 }
 
+/** Canal désactivé : jamais choisi par deliver() (voir enabledChannels) ; refuse l'envoi par sécurité. */
+const disabledSender = (channel: string) => async (): Promise<never> => {
+  throw new NotifyError(`${channel}-disabled`, null, "disabled", false);
+};
+
 function smsSender(env: IntegrationEnv, dev: Notifier): SmsSender {
   switch (env.NOTIFY_SMS_ADAPTER) {
     case "console":
       return dev;
+    case "disabled":
+      return { sendSms: disabledSender("sms") };
     case "ovh":
       return createOvhSmsSender({
         apiUrl: required(env.OVH_API_URL),
@@ -69,6 +77,8 @@ function whatsAppSender(env: IntegrationEnv, dev: Notifier): WhatsAppSender {
   switch (env.NOTIFY_WHATSAPP_ADAPTER) {
     case "console":
       return dev;
+    case "disabled":
+      return { sendWhatsApp: disabledSender("whatsapp") };
     case "meta":
       return createMetaWhatsAppSender({
         apiUrl: required(env.WHATSAPP_API_URL),
@@ -79,9 +89,15 @@ function whatsAppSender(env: IntegrationEnv, dev: Notifier): WhatsAppSender {
   }
 }
 
+/** Canaux joignables par téléphone qui sont actifs (formulaire de contact : e-mail obligatoire si aucun). */
+export function contactChannels(): { sms: boolean; whatsapp: boolean } {
+  const disabled = disabledChannels(getIntegrationEnv());
+  return { sms: !disabled.includes("sms"), whatsapp: !disabled.includes("whatsapp") };
+}
+
 /**
- * Adaptateurs choisis par NOTIFY_EMAIL_ADAPTER (console | resend), NOTIFY_SMS_ADAPTER (console | ovh | twilio) et
- * NOTIFY_WHATSAPP_ADAPTER (console | meta).
+ * Adaptateurs choisis par NOTIFY_EMAIL_ADAPTER (console | resend), NOTIFY_SMS_ADAPTER (console | ovh | twilio |
+ * disabled) et NOTIFY_WHATSAPP_ADAPTER (console | meta | disabled).
  */
 export function getNotifier(): Notifier {
   if (!notifier) {

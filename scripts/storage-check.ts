@@ -1,5 +1,5 @@
 /**
- * Vérifie le stockage objet configuré (STORAGE_ADAPTER, NEON_STORAGE_*) : écriture, lecture, lien présigné lu
+ * Vérifie le stockage objet configuré (STORAGE_ADAPTER, NEON_STORAGE_* ou AWS_* de `neon deploy`) : écriture, lecture, lien présigné lu
  * sans authentification, suppression, d'un petit fichier de test sous `healthcheck/`. À lancer après avoir
  * renseigné les clés de stockage, puis à chaque changement de clés.
  *
@@ -15,7 +15,7 @@ const { getStorage } = await import("@/lib/storage/provider");
 
 const env = getIntegrationEnv();
 if (env.STORAGE_ADAPTER !== "neon") {
-  console.error(`STORAGE_ADAPTER=${env.STORAGE_ADAPTER} : rien à vérifier (mettre « neon » et renseigner NEON_STORAGE_*).`);
+  console.error(`STORAGE_ADAPTER=${env.STORAGE_ADAPTER} : rien à vérifier (mettre « neon » ; variables NEON_STORAGE_* ou AWS_* de neon deploy).`);
   process.exit(1);
 }
 const storage = await getStorage();
@@ -36,4 +36,6 @@ await step("écriture", async () => (await storage.put(key, body, "text/plain"),
 await step("lecture", async () => Buffer.from((await storage.get(key))?.body ?? []).equals(Buffer.from(body)));
 await step("lien présigné", async () => (await fetch(await storage.signedUrl(key, { expiresInSeconds: LINK_SECONDS }))).ok);
 await step("suppression", async () => (await storage.delete(key), (await storage.get(key)) === null));
-console.log(`Stockage « ${env.NEON_STORAGE_BUCKET} » opérationnel.`);
+const { getConfig } = await import("@/lib/config");
+const bucket = env.NEON_STORAGE_BUCKET ?? (await getConfig().getSetting("media.storage_bucket"));
+console.log(`Stockage « ${bucket} » opérationnel.`);

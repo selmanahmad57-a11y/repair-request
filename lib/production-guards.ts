@@ -7,6 +7,7 @@
  * dès que Next.js tourne en mode production (`next start`), « development » sinon : on ne peut pas oublier
  * d'activer les garde-fous ; les tests e2e et les déploiements de démonstration déclarent APP_ENV=test ou preview.
  */
+import { expectedName, resolveNeonStorage, type NeonStorageField } from "@/lib/storage/neon-env";
 
 export const APP_ENVIRONMENTS = ["development", "test", "preview", "production"] as const;
 export type AppEnvironment = (typeof APP_ENVIRONMENTS)[number];
@@ -22,6 +23,14 @@ export function appEnvironment(env: Record<string, string | undefined>): AppEnvi
   return env.NODE_ENV === "production" ? "production" : "development";
 }
 
+/** Rôle de chaque valeur du stockage objet, pour le message d'erreur. */
+const STORAGE_VALUES: Record<NeonStorageField, string> = {
+  endpoint: "point d'accès S3 de la branche Neon (neon deploy l'écrit dans AWS_ENDPOINT_URL_S3)",
+  region: "région de signature du stockage, ex. eu-central-1",
+  accessKeyId: "clé d'accès au stockage (droits storage:read et storage:write)",
+  secretAccessKey: "secret de la clé d'accès au stockage",
+};
+
 export interface ProductionInputs {
   env: Record<string, string | undefined>;
   /** Paramètre legal.controller (table settings) ; undefined si la base n'a pas pu être lue (autre erreur signalée). */
@@ -35,16 +44,22 @@ export function productionProblems({ env, controller, cronSecretMinLength }: Pro
   const problems: string[] = [];
   const value = (name: string) => env[name]?.trim() ?? "";
 
-  if ((value("STORAGE_ADAPTER") || "memory") === "memory") {
-    problems.push("STORAGE_ADAPTER : « memory » perd les photos, messages vocaux et justificatifs à chaque redémarrage ; mettre « neon » et renseigner NEON_STORAGE_*.");
+  const storage = value("STORAGE_ADAPTER") || "memory";
+  if (storage === "memory") {
+    problems.push(
+      "STORAGE_ADAPTER : « memory » perd les photos, messages vocaux et justificatifs à chaque redémarrage ; mettre « neon » et renseigner NEON_STORAGE_* (ou les variables AWS_* écrites par neon deploy).",
+    );
+  }
+  if (storage === "neon") {
+    for (const field of resolveNeonStorage(env).missing) problems.push(`${expectedName(field)} : absente ; ${STORAGE_VALUES[field]}.`);
   }
   if (value("AI_ADAPTER") === "fake") {
     problems.push("AI_ADAPTER : « fake » renvoie des analyses factices ; mettre « vertex » et renseigner VERTEX_*.");
   }
   for (const [name, real] of [
     ["NOTIFY_EMAIL_ADAPTER", "« resend »"],
-    ["NOTIFY_SMS_ADAPTER", "« ovh » ou « twilio »"],
-    ["NOTIFY_WHATSAPP_ADAPTER", "« meta »"],
+    ["NOTIFY_SMS_ADAPTER", "« ovh » ou « twilio », ou « disabled » pour ouvrir sans SMS"],
+    ["NOTIFY_WHATSAPP_ADAPTER", "« meta », ou « disabled » pour ouvrir sans WhatsApp"],
   ] as const) {
     if (value(name) === "console") problems.push(`${name} : « console » n'envoie rien (message affiché dans le journal du serveur) ; mettre ${real}.`);
   }

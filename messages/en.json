@@ -747,6 +747,7 @@
       "name": "Your name or first name",
       "contactLegend": "How to reach you",
       "contactHint": "Enter an email, a phone number, or both.",
+      "contactHintEmail": "Enter your email: this is how you will receive quotes. Your phone number is optional.",
       "email": "Email",
       "phone": "Phone",
       "phoneHint": "For example: +33 6 12 34 56 78.",
@@ -768,7 +769,8 @@
           "required": "Enter an email or a phone number."
         },
         "email": {
-          "invalid": "Invalid email address."
+          "invalid": "Invalid email address.",
+          "required": "Enter your email address."
         },
         "phone": {
           "invalid": "Invalid phone number."

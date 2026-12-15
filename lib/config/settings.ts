@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bucketName } from "@/lib/env-schema";
 import { CHANNELS, NOTIFICATION_TYPES } from "@/lib/notify/channels";
 import { CATALOG_REFERENCE, CERTIFICATIONS, SPECIALTIES, VEHICLE_TYPES } from "@/lib/garages/capabilities";
 import { SAFETY_TOPICS } from "@/lib/safety/topics";
@@ -107,6 +108,8 @@ export const settingSchemas = {
   "media.voice_max_bytes": positiveInteger,
   /** F3 — délai maximal d'un appel au stockage objet, en millisecondes. */
   "media.storage_timeout_ms": positiveInteger,
+  /** Stockage — compartiment du stockage objet de Neon (déclaré dans neon.ts), si NEON_STORAGE_BUCKET est absente. */
+  "media.storage_bucket": bucketName,
   /** F2 — longueur minimale avant suggestions. */
   "search.min_query_length": positiveInteger,
   /** F1 — nombre maximal de suggestions de la recherche véhicule. */

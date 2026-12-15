@@ -10,6 +10,7 @@ import { getConfig } from "@/lib/config";
 import { getServerEnv } from "@/lib/env";
 import { geocodeAddress } from "@/lib/geocoding";
 import { clientIp } from "@/lib/http/client-ip";
+import { contactChannels } from "@/lib/notify";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { parseContact, parseCoordinates, parseGarageSelection, parseIssueSelection, roundCoordinate, type ContactErrors } from "@/lib/requests/journey";
 import { markRequestSent, saveGarageSelection, saveRequestItems, saveRequestLocation } from "@/lib/requests/journey-repository";
@@ -122,7 +123,7 @@ export async function sendRequestAction(_previous: ContactState, form: FormData)
     config.getSetting("request.send_limit_window_minutes"),
     config.getCountry(found.journey.request.countryCode),
   ]);
-  const parsed = parseContact(form, { nameMaxLength, availabilityMaxLength, callingCode });
+  const parsed = parseContact(form, { nameMaxLength, availabilityMaxLength, callingCode, channels: contactChannels() });
   if (!parsed.ok) return { errors: parsed.errors, values };
 
   // Les garages choisis doivent toujours être proposés (profil, zone et pannes ont pu changer depuis le choix).

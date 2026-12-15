@@ -21,7 +21,7 @@ function form(entries: [string, string][]): FormData {
   return data;
 }
 
-const contactOptions = { nameMaxLength: 10, availabilityMaxLength: 20, callingCode: "33" };
+const contactOptions = { nameMaxLength: 10, availabilityMaxLength: 20, callingCode: "33", channels: { sms: true, whatsapp: true } };
 
 describe("F4 — étapes du parcours", () => {
   it("donne la prochaine étape à faire", () => {
@@ -111,6 +111,23 @@ describe("F4 — coordonnées du client", () => {
     expect(withPhone).toEqual({
       ok: true,
       value: { name: "Ana", email: null, phone: "+33612345678", whatsappOptIn: true, availability: "le soir" },
+    });
+  });
+
+  it("SMS et WhatsApp désactivés : e-mail obligatoire, téléphone facultatif, pas d'accord WhatsApp", () => {
+    const emailOnly = { ...contactOptions, channels: { sms: false, whatsapp: false } };
+    expect(parseContact(form([["name", "Ana"], ["phone", "06 12 34 56 78"], ["terms", "on"]]), emailOnly)).toEqual({ ok: false, errors: { email: "required" } });
+    expect(parseContact(form([["name", "Ana"], ["email", "ana@example.org"], ["phone", "06 12 34 56 78"], ["whatsapp", "on"], ["terms", "on"]]), emailOnly)).toEqual({
+      ok: true,
+      value: { name: "Ana", email: "ana@example.org", phone: "+33612345678", whatsappOptIn: false, availability: null },
+    });
+  });
+
+  it("SMS actif, WhatsApp désactivé : téléphone seul accepté, accord WhatsApp ignoré", () => {
+    const smsOnly = { ...contactOptions, channels: { sms: true, whatsapp: false } };
+    expect(parseContact(form([["name", "Ana"], ["phone", "06 12 34 56 78"], ["whatsapp", "on"], ["terms", "on"]]), smsOnly)).toEqual({
+      ok: true,
+      value: { name: "Ana", email: null, phone: "+33612345678", whatsappOptIn: false, availability: null },
     });
   });
 

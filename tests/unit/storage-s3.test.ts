@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createS3Storage } from "@/lib/storage/adapters/s3";
 import { authorizationHeader, presignUrl, sha256Hex } from "@/lib/storage/adapters/sigv4";
 import { integrationEnvSchema } from "@/lib/env-schema";
+import { resolveNeonStorage } from "@/lib/storage/neon-env";
 
 // Exemples publiés par AWS (documentation S3 « Signature Version 4 »), clés d'exemple officielles.
 const aws = { accessKeyId: "AKIAIOSFODNN7EXAMPLE", secretAccessKey: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" };
@@ -69,6 +70,7 @@ describe("stockage objet de Neon (compatible S3, adresse par chemin)", () => {
       region: "eu-central-1",
       bucket: "media",
       credentials: { accessKeyId: "nak_live_test", secretAccessKey: "nsk_live_test" },
+      forcePathStyle: true,
       timeoutMs: 1000,
       fetch: fetchFn,
       now: () => new Date("2026-12-14T10:00:00Z"),
@@ -141,20 +143,55 @@ describe("STORAGE_ADAPTER", () => {
     expect(integrationEnvSchema.parse({ ...base, STORAGE_ADAPTER: "" }).STORAGE_ADAPTER).toBe("memory");
   });
 
-  it("« neon » : point d'accès, région, compartiment et clés obligatoires", () => {
-    const neon = {
-      ...base,
-      STORAGE_ADAPTER: "neon",
-      NEON_STORAGE_ENDPOINT: "https://br-test-123.storage.c-2.eu-central-1.aws.neon.tech",
-      NEON_STORAGE_REGION: "eu-central-1",
-      NEON_STORAGE_BUCKET: "request-media",
-      NEON_STORAGE_ACCESS_KEY_ID: "nak_live_x",
-      NEON_STORAGE_SECRET_ACCESS_KEY: "nsk_live_x",
-    };
+  const neon = {
+    ...base,
+    STORAGE_ADAPTER: "neon",
+    NEON_STORAGE_ENDPOINT: "https://br-test-123.storage.c-2.eu-central-1.aws.neon.tech",
+    NEON_STORAGE_REGION: "eu-central-1",
+    NEON_STORAGE_BUCKET: "request-media",
+    NEON_STORAGE_ACCESS_KEY_ID: "nak_live_x",
+    NEON_STORAGE_SECRET_ACCESS_KEY: "nsk_live_x",
+  };
+  // Noms écrits par `neon deploy` dans .env.local.
+  const aws = {
+    AWS_ENDPOINT_URL_S3: "https://br-other-456.storage.c-9.eu-central-1.aws.neon.tech",
+    AWS_REGION: "eu-west-3",
+    AWS_ACCESS_KEY_ID: "aws_key",
+    AWS_SECRET_ACCESS_KEY: "aws_secret",
+  };
+
+  it("« neon » : point d'accès, région et clés obligatoires ; le message nomme la variable attendue", () => {
     expect(integrationEnvSchema.safeParse(neon).success).toBe(true);
-    for (const missing of ["NEON_STORAGE_ENDPOINT", "NEON_STORAGE_REGION", "NEON_STORAGE_BUCKET", "NEON_STORAGE_SECRET_ACCESS_KEY"]) {
-      expect(integrationEnvSchema.safeParse({ ...neon, [missing]: "" }).success, missing).toBe(false);
+    for (const missing of ["NEON_STORAGE_ENDPOINT", "NEON_STORAGE_REGION", "NEON_STORAGE_ACCESS_KEY_ID", "NEON_STORAGE_SECRET_ACCESS_KEY"]) {
+      const result = integrationEnvSchema.safeParse({ ...neon, [missing]: "" });
+      expect(result.success, missing).toBe(false);
+      expect(result.error?.issues[0]?.path, missing).toEqual([missing]);
+      expect(result.error?.issues[0]?.message, missing).toMatch(new RegExp(`${missing} \\(ou AWS_`));
     }
     expect(integrationEnvSchema.safeParse({ ...neon, NEON_STORAGE_BUCKET: "Mon Compartiment" }).success).toBe(false);
+  });
+
+  it("« neon » : compartiment facultatif (paramètre media.storage_bucket par défaut)", () => {
+    expect(integrationEnvSchema.safeParse({ ...neon, NEON_STORAGE_BUCKET: "" }).success).toBe(true);
+  });
+
+  it("« neon » : à défaut de NEON_STORAGE_*, les variables AWS_* de `neon deploy` suffisent", () => {
+    const rest = Object.fromEntries(Object.entries(neon).filter(([name]) => !name.startsWith("NEON_STORAGE_") || name === "NEON_STORAGE_BUCKET"));
+    const parsed = integrationEnvSchema.parse({ ...rest, ...aws });
+    expect(resolveNeonStorage(parsed)).toEqual({
+      values: { endpoint: aws.AWS_ENDPOINT_URL_S3, region: "eu-west-3", accessKeyId: "aws_key", secretAccessKey: "aws_secret" },
+      missing: [],
+    });
+    expect(integrationEnvSchema.safeParse({ ...rest, ...aws, AWS_REGION: "Francfort" }).success).toBe(false);
+  });
+
+  it("« neon » : NEON_STORAGE_* est prioritaire, variable par variable", () => {
+    const parsed = integrationEnvSchema.parse({ ...neon, ...aws, NEON_STORAGE_REGION: "" });
+    expect(resolveNeonStorage(parsed).values).toEqual({
+      endpoint: neon.NEON_STORAGE_ENDPOINT,
+      region: "eu-west-3",
+      accessKeyId: "nak_live_x",
+      secretAccessKey: "nsk_live_x",
+    });
   });
 });
