@@ -31,6 +31,7 @@ export default async function NewEntryPage({ params, searchParams }: PageProps<"
       synonyms: {},
       energies: [],
       items: [],
+      urgent: false,
     },
     { miss: miss?.normalizedQuery },
   );

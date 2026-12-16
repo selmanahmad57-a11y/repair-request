@@ -117,9 +117,13 @@ export const settingSchemas = {
    * ne conviennent pas au véhicule sont sautés ; on en garde au plus catalog.frequent_symptoms_max.
    */
   "catalog.frequent_symptoms": z.array(z.string().regex(/^[a-z0-9_]+$/)).min(1),
+  /** F2 — nombre de symptômes « Les plus demandés » affichés. */
   "catalog.frequent_symptoms_max": positiveInteger,
-  /** F2 — pièces probables citées sur la carte d'un symptôme (les plus probables d'abord). */
-  "catalog.probable_items_shown": positiveInteger,
+  /**
+   * F2 — mots vides ignorés par la recherche du catalogue, par langue (« ça », « quand », « je »…), retirés de la
+   * requête et des libellés après normalisation (accents, casse).
+   */
+  "search.stop_words": z.record(z.string(), z.array(z.string().trim().min(1))),
   /** F1 — nombre maximal de suggestions de la recherche véhicule. */
   "search.max_suggestions": positiveInteger,
   /** F1 — similarité minimale (pg_trgm word_similarity, entre 0 et 1) pour proposer un véhicule. */

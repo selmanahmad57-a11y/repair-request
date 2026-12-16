@@ -9,6 +9,8 @@ export interface CatalogEntryText {
   labels: Record<string, string>;
   /** Synonymes par langue. */
   synonyms: Record<string, string[]>;
+  /** Système seulement : exemples de la tuile du thème, par langue. */
+  examples?: Record<string, string[]>;
 }
 
 /**
@@ -22,6 +24,7 @@ export function buildEntryRows(entry: CatalogEntryText) {
     entityId: entry.id,
     language,
     label: label.trim(),
+    examples: (entry.examples?.[language] ?? []).map((example) => example.trim()),
   }));
   const synonyms = Object.entries(entry.synonyms).flatMap(([language, terms]) => {
     const label = normalizeText(entry.labels[language] ?? "");

@@ -51,6 +51,7 @@ for (const [type, rows] of [
       synonyms: entry.synonyms,
       energies: entry.energies,
       items: entry.items.map((itemId) => itemKey.get(itemId)!),
+      urgent: entry.urgent,
     });
   }
 }

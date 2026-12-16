@@ -52,10 +52,12 @@ test.describe("Parcours de la demande (F4, F7)", () => {
     await page.goto(`/fr/request/${token}/location`);
     await expect(page).toHaveURL(new RegExp(`/fr/request/${token}$`));
 
-    // Étape 1 : rien de coché → erreur ; puis la prestation du garage.
+    // Étape 1 : rien de coché → bouton désactivé (le refus côté serveur est affiché par ?error=) ; puis la prestation
+    // du garage.
     await page.goto(`/fr/request/${token}/repair`);
-    await page.getByTestId("issues-submit").click();
-    await expect(page.getByTestId("issues-error")).toBeVisible();
+    await expect(page.getByTestId("issues-submit")).toBeDisabled();
+    await page.goto(`/fr/request/${token}/repair?error=required`);
+    await expect(page.getByTestId("issues-error")).toHaveText("Cochez au moins une panne.");
     await chooseIssue(page, token, garage.item);
     await axe(page);
 

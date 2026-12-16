@@ -27,12 +27,18 @@ export interface CatalogSymptom {
   energies: Energy[];
   /** Pièces probables, de la plus à la moins probable. */
   itemIds: number[];
+  /** Badge « Urgent » (catalogue). */
+  urgent: boolean;
 }
 
 export interface CatalogSystem {
   id: number;
   key: string;
   label: string;
+  /** Icône de la tuile du thème (lib/catalog/icons.ts). */
+  icon: string;
+  /** Exemples affichés sur la tuile du thème, dans la langue demandée. */
+  examples: string[];
 }
 
 export interface Catalog {

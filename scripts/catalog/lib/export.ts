@@ -9,12 +9,13 @@ export interface CatalogFileEntry {
   synonyms?: Record<string, string[]>;
   energies?: string | string[];
   items?: string[];
+  urgent?: boolean;
 }
 
 export interface CatalogFile {
   version: number;
   energyGroups: Record<string, string[]>;
-  systems: { key: string; labels: Record<string, string> }[];
+  systems: { key: string; labels: Record<string, string>; [other: string]: unknown }[];
   items: CatalogFileEntry[];
   symptoms: CatalogFileEntry[];
   [other: string]: unknown;
@@ -31,6 +32,8 @@ export interface AdminCatalogEntry {
   energies: string[];
   /** Clés des pièces probables (symptôme), dans l'ordre. */
   items: string[];
+  /** Symptôme urgent (badge) ; écrit seulement s'il est vrai. */
+  urgent: boolean;
 }
 
 export interface ExportReport {
@@ -72,6 +75,7 @@ function toFileEntry(entry: AdminCatalogEntry, groups: Record<string, string[]>,
     system: entry.system,
     labels: ordered(entry.labels, languages),
     ...(entry.type === "symptom" ? { items: entry.items } : {}),
+    ...(entry.type === "symptom" && entry.urgent ? { urgent: true } : {}),
     synonyms,
     ...(energies !== undefined ? { energies } : {}),
   };

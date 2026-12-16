@@ -178,12 +178,17 @@ test.describe("F2 — alertes de sécurité dans le catalogue", () => {
     await open(page);
     await page.goBack();
     // Alertes en tête du thème ouvert (symptômes et pièces du système).
-    const steering = page.getByTestId("theme-steering_suspension");
-    await steering.locator(":scope > summary").click();
-    await expect(steering.getByTestId("safety-alert").locator('[data-topic="steering"]')).toBeVisible();
-    const brakes = page.getByTestId("theme-brakes");
-    await brakes.locator(":scope > summary").click();
-    await expect(brakes.getByTestId("safety-alert").locator('[data-topic="brakes"]')).toBeVisible();
-    await expect(page.getByTestId("theme-maintenance").getByTestId("safety-alert")).toHaveCount(0);
+    const view = page.getByTestId("theme-view");
+    for (const [theme, topic] of [
+      ["steering_suspension", "steering"],
+      ["brakes", "brakes"],
+    ]) {
+      await page.getByTestId(`theme-${theme}`).click();
+      await expect(view.getByTestId("safety-alert").locator(`[data-topic="${topic}"]`)).toBeVisible();
+      await page.getByTestId("all-themes").click();
+    }
+    await page.getByTestId("theme-maintenance").click();
+    await expect(view).toHaveAttribute("data-theme", "maintenance");
+    await expect(view.getByTestId("safety-alert")).toHaveCount(0);
   });
 });

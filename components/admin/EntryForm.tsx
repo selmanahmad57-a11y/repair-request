@@ -24,6 +24,7 @@ export interface EntryFormProps {
     synonyms: Record<string, string[]>;
     energies: string[];
     items: number[];
+    urgent: boolean;
   };
   languages: EntryFormLanguage[];
   systems: { id: number; label: string }[];
@@ -54,6 +55,7 @@ export function EntryForm(props: EntryFormProps) {
   };
   const energies = values ? (Array.isArray(values.energies) ? values.energies : []) : defaults.energies;
   const active = values ? values.active === "on" : defaults.active;
+  const urgent = values ? values.urgent === "on" : defaults.urgent;
 
   const errorFor = (name: string) => {
     const code = errors[name];
@@ -127,6 +129,13 @@ export function EntryForm(props: EntryFormProps) {
         <input id="active" name="active" type="checkbox" defaultChecked={active} />
         <label htmlFor="active">{t("active")}</label>
       </div>
+
+      {props.type === "symptom" && (
+        <div className="field choice-inline">
+          <input id="urgent" name="urgent" type="checkbox" defaultChecked={urgent} />
+          <label htmlFor="urgent">{t("urgent")}</label>
+        </div>
+      )}
 
       <fieldset>
         <legend>{t("labelsLegend")}</legend>

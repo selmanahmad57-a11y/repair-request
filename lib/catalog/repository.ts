@@ -30,7 +30,13 @@ export const loadCatalog = cache(async (language: string): Promise<Catalog> => {
 
   const [systemRows, itemRows, symptomRows, itemRules, symptomRules, links] = await Promise.all([
     db
-      .select({ id: repairSystems.id, key: repairSystems.key, label: catalogTranslations.label })
+      .select({
+        id: repairSystems.id,
+        key: repairSystems.key,
+        label: catalogTranslations.label,
+        icon: repairSystems.icon,
+        examples: catalogTranslations.examples,
+      })
       .from(repairSystems)
       .innerJoin(catalogTranslations, label("system", repairSystems.id))
       .where(eq(repairSystems.active, true))
@@ -42,7 +48,13 @@ export const loadCatalog = cache(async (language: string): Promise<Catalog> => {
       .where(eq(repairItems.active, true))
       .orderBy(asc(repairItems.sortOrder)),
     db
-      .select({ id: symptoms.id, key: symptoms.key, systemId: symptoms.systemId, label: catalogTranslations.label })
+      .select({
+        id: symptoms.id,
+        key: symptoms.key,
+        systemId: symptoms.systemId,
+        label: catalogTranslations.label,
+        urgent: symptoms.urgent,
+      })
       .from(symptoms)
       .innerJoin(catalogTranslations, label("symptom", symptoms.id))
       .where(eq(symptoms.active, true))

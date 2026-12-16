@@ -40,7 +40,8 @@ export function trackRequests() {
     },
     /** Jeton lu dans l'URL de la page de la demande ; son empreinte est retenue pour le nettoyage. */
     async tokenFrom(page: Page): Promise<string> {
-      await expect(page).toHaveURL(REQUEST_URL);
+      // Création de la demande (action serveur) : plus lente quand toute la suite tourne en parallèle.
+      await expect(page).toHaveURL(REQUEST_URL, { timeout: 15_000 });
       const token = REQUEST_URL.exec(new URL(page.url()).pathname)?.[1] ?? "";
       hashes.push(sha256(token));
       return token;
@@ -52,14 +53,18 @@ export function trackRequests() {
 }
 
 /**
- * Étape « panne » : coche une pièce ou prestation du catalogue comme le ferait le client (thème, puis « Pièces et
- * prestations », puis la carte).
+ * Étape « panne » : coche une pièce ou prestation du catalogue comme le ferait le client (tuile de son thème, puis
+ * « Pièces et prestations », puis la carte).
  */
 export async function chooseCatalogItem(page: Page, key: string) {
-  const card = page.locator(`[data-testid^="items-"] li[data-key="${key}"]`);
-  const theme = page.getByTestId("themes").locator(":scope > details", { has: card });
-  await theme.locator(":scope > summary").click();
-  await theme.locator('[data-testid^="items-"] > summary').click();
+  const [row] = await sql().query(
+    "select s.key from repair_items i join repair_systems s on s.id = i.system_id where i.key = $1",
+    [key],
+  );
+  await page.getByTestId(`theme-${row?.key}`).click();
+  const items = page.getByTestId(`items-${row?.key}`);
+  await items.locator(":scope > summary").click();
+  const card = items.locator(`li[data-key="${key}"]`);
   await card.locator("label").click();
   await expect(card.locator("input")).toBeChecked();
 }

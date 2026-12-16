@@ -21,7 +21,7 @@ const paramsSchema = z.object({
 export async function GET(request: NextRequest) {
   const started = performance.now();
   const parsed = paramsSchema.safeParse(Object.fromEntries(request.nextUrl.searchParams));
-  if (!parsed.success) return NextResponse.json({ tooShort: true, results: [] }, { status: 400 });
-  const { tooShort, results } = await searchCatalog(parsed.data.q, parsed.data.locale, parsed.data.energy);
-  return NextResponse.json({ tooShort, results }, { headers: { "Cache-Control": "no-store", "Server-Timing": serverTiming(started) } });
+  if (!parsed.success) return NextResponse.json({ tooShort: true, results: [], themes: [] }, { status: 400 });
+  const { tooShort, results, themes } = await searchCatalog(parsed.data.q, parsed.data.locale, parsed.data.energy);
+  return NextResponse.json({ tooShort, results, themes }, { headers: { "Cache-Control": "no-store", "Server-Timing": serverTiming(started) } });
 }
