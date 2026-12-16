@@ -124,6 +124,7 @@ export async function getEntry(type: EntryType, id: number): Promise<AdminEntry 
     synonyms,
     energies: energies.map((e) => e.energy as Energy),
     items: links.map((l) => l.itemId),
+    urgent: "urgent" in row ? row.urgent : false,
   };
 }
 
@@ -167,12 +168,18 @@ export async function saveEntry(input: EntryInput, id: number | null, resolveMis
             key: input.key,
             systemId: input.systemId,
             active: input.active,
+            ...(input.type === "symptom" ? { urgent: input.urgent } : {}),
             sortOrder: sql`(select coalesce(max(sort_order), 0) + 1 from ${table})`,
             adminEditedAt: sql`now()`,
           })
       : db
           .update(table)
-          .set({ systemId: input.systemId, active: input.active, adminEditedAt: sql`now()` })
+          .set({
+            systemId: input.systemId,
+            active: input.active,
+            ...(input.type === "symptom" ? { urgent: input.urgent } : {}),
+            adminEditedAt: sql`now()`,
+          })
           .where(eq(table.id, id));
 
   const rules =

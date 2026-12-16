@@ -148,6 +148,13 @@
       "when": 1797293582549,
       "tag": "0020_admin_totp",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797383603440,
+      "tag": "0021_catalog_themes",
+      "breakpoints": true
     }
   ]
 }

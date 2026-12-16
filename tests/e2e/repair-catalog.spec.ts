@@ -23,162 +23,240 @@ async function openCatalog(page: Page, locale: string, query: string, labels: { 
 const FR = { create: "Continuer ma demande", choose: "Choisir la panne" };
 const AR = { create: "متابعة طلبي", choose: "اختيار العطل" };
 const entry = (page: Page, key: string) => page.locator(`[data-key="${key}"]`);
-const theme = (page: Page, key: string) => page.getByTestId(`theme-${key}`);
-const openTheme = (page: Page, key: string) => theme(page, key).locator(":scope > summary").click();
+const tile = (page: Page, key: string) => page.getByTestId(`theme-${key}`);
+const chips = (page: Page) => page.getByTestId("selection").locator(".chip");
 const horizontalOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Ouvre un thème depuis sa tuile : il remplace la grille. */
+async function openTheme(page: Page, key: string) {
+  await tile(page, key).click();
+  await expect(page.getByTestId("theme-view")).toHaveAttribute("data-theme", key);
+}
 
 test.describe("F2 — étape « panne » : catalogue filtré selon le véhicule", () => {
   test.beforeEach(async ({ page }) => useOwnIp(page));
   test.afterAll(async () => requests.cleanup());
 
-  test("voiture électrique : pas de vidange ni de fumée noire, batterie de traction proposée", async ({ page }) => {
+  test("voiture électrique : pas de vidange ni de fumée noire, thème « électrique », remplaçant parmi les plus demandés", async ({ page }) => {
     await openCatalog(page, "fr", "208 ii électrique", FR);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quelle est la panne ?");
-    await expect(page.locator(".lead")).toContainText("Peugeot 208");
-    await expect(page.locator(".lead")).toContainText("Électrique");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Quel est le problème\u202f?");
+    await expect(page.getByTestId("vehicle")).toContainText("Peugeot");
+    await expect(page.getByTestId("vehicle")).toContainText("Électrique");
 
-    for (const key of ["oil_change", "oil_and_filters", "spark_plugs", "clutch_kit", "black_smoke", "engine_warning_light"]) {
-      await expect(entry(page, key)).toHaveCount(0);
-    }
-    await expect(page.getByTestId("items-exhaust")).toHaveCount(0);
-    for (const key of ["traction_battery", "brake_pads_front", "reduced_range", "charging_fails"]) {
-      await expect(entry(page, key).first()).toBeAttached();
-    }
+    // Voyant moteur (thermique) masqué : le suivant de la liste du paramètre le remplace.
+    const frequent = page.getByTestId("frequent").locator("li");
+    await expect(frequent).toHaveCount(6);
+    await expect(entry(page, "engine_warning_light")).toHaveCount(0);
+    await expect(page.getByTestId("frequent").locator('[data-key="battery_warning"]')).toBeVisible();
+    await expect(tile(page, "exhaust")).toHaveCount(0);
+    await expect(page.getByTestId("themes").locator(":scope > li")).toHaveCount(9);
+
+    await openTheme(page, "ev_hybrid");
+    for (const key of ["traction_battery", "reduced_range", "charging_fails"]) await expect(entry(page, key)).toBeAttached();
+    await page.getByTestId("all-themes").click();
+    await openTheme(page, "engine");
+    for (const key of ["oil_change", "oil_and_filters", "spark_plugs", "black_smoke", "engine_warning_light"]) await expect(entry(page, key)).toHaveCount(0);
 
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
   });
 
-  test("diesel : symptôme → pièces probables ; bougies de préchauffage, sans batterie de traction", async ({ page }) => {
+  test("accueil : 6 plus demandés, 9 thèmes (icône, 3 exemples, ordre du catalogue), carte de description, bouton désactivé", async ({ page }) => {
     await openCatalog(page, "fr", "clio 4 diesel", FR);
-    await expect(entry(page, "traction_battery")).toHaveCount(0);
-    await expect(entry(page, "reduced_range")).toHaveCount(0);
+    await expect(page.getByTestId("frequent").locator(".issue-choice__label")).toHaveText([
+      "Voyant moteur allumé",
+      "Bruit au freinage",
+      "La voiture ne démarre pas",
+      "La climatisation ne fait plus de froid",
+      "Révision ou entretien à faire",
+      "Préparer le contrôle technique",
+    ]);
+    const tiles = page.getByTestId("themes").locator(".theme-tile");
+    await expect(tiles.locator(".theme-tile__label")).toHaveText([
+      "Moteur",
+      "Freins",
+      "Direction, suspension et pneus",
+      "Électricité",
+      "Embrayage et transmission",
+      "Climatisation",
+      "Échappement",
+      "Carrosserie et vitrage",
+      "Entretien",
+    ]);
+    await expect(tile(page, "engine").locator(".theme-tile__examples")).toHaveText("Voyant, fumée, puissance");
+    await expect(tile(page, "engine").locator("svg")).toHaveCount(1);
+    // Deux colonnes.
+    const [first, second] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
+    expect(first?.y).toBe(second?.y);
 
-    await openTheme(page, "engine");
-    const smoke = theme(page, "engine").locator('[data-key="black_smoke"]');
-    await expect(smoke).toContainText("Fumée noire à l'échappement");
-    await expect(smoke.locator(".issue-card__hint")).toHaveText("Pièces probables : Injecteurs, Vanne EGR et Turbocompresseur");
-
-    const items = page.getByTestId("items-engine");
-    await items.locator("summary").click();
-    await expect(items.getByText("Bougies de préchauffage")).toBeVisible();
-    await expect(items.getByText("Collecteur d'admission")).toBeVisible();
-  });
-
-  test("présentation : 6 à 8 symptômes fréquents, thèmes repliés, lien vers la description libre", async ({ page }) => {
-    await openCatalog(page, "fr", "clio 4 diesel", FR);
-    const frequent = page.getByTestId("frequent").locator("li");
-    expect(await frequent.count()).toBeGreaterThanOrEqual(6);
-    expect(await frequent.count()).toBeLessThanOrEqual(8);
-    await expect(frequent.first()).toContainText("Bruit au freinage");
-    await expect(page.getByTestId("themes").locator(":scope > details")).not.toHaveCount(0);
-    await expect(page.getByTestId("themes").locator(":scope > details[open]")).toHaveCount(0);
-    await expect(theme(page, "brakes").locator('[data-key="brake_noise"]')).toBeHidden();
-
-    await page.getByTestId("not-found-link").click();
+    const submit = page.getByTestId("issues-submit");
+    await expect(submit).toHaveText("Continuer · 0 symptôme");
+    await expect(submit).toBeDisabled();
+    await expect(page.getByTestId("describe-title")).toHaveText("Je ne trouve pas mon problème");
+    await page.getByTestId("describe-link").click();
     await expect(page).toHaveURL(/\/request\/[A-Za-z0-9_-]{43}\/describe$/);
   });
 
-  test("carte cliquable : toute la carte coche, étiquettes retirables, compteur du thème, envoi", async ({ page }) => {
+  test("thème ouvert à la place de la grille, badge « Urgent », « Tous les thèmes » ; pièces repliées", async ({ page }) => {
     await openCatalog(page, "fr", "clio 4 diesel", FR);
-    const card = page.getByTestId("frequent").locator('[data-key="brake_noise"]');
-    const box = card.getByRole("checkbox", { name: "Bruit au freinage" });
-
-    // Un appui sur la description (pièces probables) coche aussi : la carte entière est le <label>.
-    await card.locator(".issue-card__hint").click();
-    await expect(box).toBeChecked();
-    const chips = page.getByTestId("selection").locator(".chip");
-    await expect(chips).toHaveText(["Bruit au freinage"]);
-    await expect(theme(page, "brakes").getByTestId("theme-count")).toHaveText("1 choisi");
-    await expect(page.getByTestId("selection-count")).toHaveText("1 panne choisie (au plus 5)");
-
-    // Même symptôme dans son thème : case déjà cochée (une seule sélection).
     await openTheme(page, "brakes");
-    await expect(theme(page, "brakes").locator('[data-key="brake_noise"] input')).toBeChecked();
+    await expect(page.getByTestId("themes")).toHaveCount(0);
+    await expect(page.getByTestId("frequent")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 2, name: "Freins" })).toBeFocused();
+    await expect(entry(page, "soft_brake_pedal").getByTestId("urgent")).toHaveText("Urgent");
+    await expect(entry(page, "brake_noise").getByTestId("urgent")).toHaveCount(0);
+    await expect(entry(page, "soft_brake_pedal").getByRole("checkbox", { name: "Pédale de frein molle" })).toBeVisible();
 
-    // Retrait par l'étiquette.
-    await page.getByRole("button", { name: "Retirer « Bruit au freinage »" }).click();
-    await expect(box).not.toBeChecked();
-    await expect(chips).toHaveCount(0);
-    await expect(theme(page, "brakes").getByTestId("theme-count")).toHaveCount(0);
+    await page.getByTestId("all-themes").click();
+    await expect(tile(page, "brakes")).toBeFocused();
+    await openTheme(page, "engine");
+    const items = page.getByTestId("items-engine");
+    await items.locator("summary").click();
+    await expect(items.getByText("Bougies de préchauffage")).toBeVisible();
+    await expect(entry(page, "black_smoke")).toContainText("Fumée noire à l'échappement");
+  });
+
+  test("carte cliquable en entier, étiquettes retirables, compteur de la tuile, clavier, envoi", async ({ page }) => {
+    await openCatalog(page, "fr", "clio 4 diesel", FR);
+    await openTheme(page, "brakes");
+    const card = entry(page, "soft_brake_pedal");
+    const box = card.getByRole("checkbox", { name: "Pédale de frein molle" });
+
+    // Un appui sur le badge coche aussi : la carte entière est le <label>.
+    await card.getByTestId("urgent").click();
+    await expect(box).toBeChecked();
+    await expect(chips(page)).toHaveText(["Pédale de frein molle"]);
+    await expect(page.getByTestId("issues-submit")).toHaveText("Continuer · 1 symptôme");
+    await expect(page.getByTestId("issues-submit")).toBeEnabled();
+    await expect(page.getByTestId("selection-count")).toHaveText("1 panne choisie, au plus 5.");
+
+    await page.getByTestId("all-themes").click();
+    await expect(tile(page, "brakes").getByTestId("theme-count")).toContainText("1 choisi");
+    // Pastille « les plus demandés » : même sélection que les cartes.
+    await page.getByTestId("frequent").locator('[data-key="brake_noise"] label').click();
+    await expect(chips(page)).toHaveText(["Pédale de frein molle", "Bruit au freinage"]);
+    await expect(tile(page, "brakes").getByTestId("theme-count")).toContainText("2 choisis");
+
+    // Retrait d'un appui sur l'étiquette.
+    await page.getByRole("button", { name: "Retirer « Pédale de frein molle »" }).click();
+    await expect(chips(page)).toHaveText(["Bruit au freinage"]);
 
     // Au clavier : Espace coche la carte qui a le focus ; le contour est porté par la carte.
-    await box.focus();
+    await openTheme(page, "brakes");
+    const again = entry(page, "soft_brake_pedal").getByRole("checkbox");
+    await again.focus();
     await page.keyboard.press("Space");
-    await expect(box).toBeChecked();
+    await expect(again).toBeChecked();
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
-    await expect(box).toBeFocused();
-    const outline = await card.locator("label").evaluate((label) => getComputedStyle(label).outlineStyle);
+    await expect(again).toBeFocused();
+    const outline = await entry(page, "soft_brake_pedal").locator("label").evaluate((label) => getComputedStyle(label).outlineStyle);
     expect(outline).toBe("solid");
 
     await page.getByTestId("issues-submit").click();
     await expect(page).toHaveURL(/\/request\/[A-Za-z0-9_-]{43}\/location$/);
     // Choix enregistré : la page rechargée le montre.
     await page.goto(page.url().replace(/location$/, "repair"));
-    await expect(page.getByTestId("selection").locator(".chip")).toHaveText(["Bruit au freinage"]);
+    await expect(chips(page)).toHaveText(["Bruit au freinage", "Pédale de frein molle"]);
   });
 
-  test("recherche : filtre en direct par synonyme ; plafond de pannes annoncé", async ({ page }) => {
+  test("recherche : mots vides ignorés, « trouvé avec », thème trouvé par son nom, pièce ; plafond annoncé", async ({ page }) => {
     await openCatalog(page, "fr", "clio 4 diesel", FR);
-    await page.getByRole("searchbox").fill("pipe d'admission");
+    const search = page.getByRole("searchbox", { name: "Rechercher un symptôme ou une pièce" });
+    await expect(search).toHaveAttribute("placeholder", "Ex. : ça grince quand je freine");
+    await search.fill("ça grince quand je freine");
     const results = page.getByTestId("search-results");
-    await expect(results.locator("li").first()).toContainText("Collecteur d'admission");
+    await expect(page.getByTestId("results-title")).toHaveText("1 résultat pour « ça grince quand je freine »");
+    await expect(results.locator("li").first()).toContainText("Bruit au freinage");
+    await expect(results.locator("li").first()).toContainText("Freins · trouvé avec « frein qui grince »");
     await expect(page.getByTestId("frequent")).toHaveCount(0);
     await expect(page.getByTestId("themes")).toHaveCount(0);
-    await expect(page.getByTestId("not-found-link")).toBeVisible();
+    await expect(page.getByTestId("describe-link")).toBeVisible();
     await results.locator("li").first().locator("label").click();
-    await expect(page.getByTestId("selection").locator(".chip")).toHaveText(["Collecteur d'admission"]);
+    await expect(chips(page)).toHaveText(["Bruit au freinage"]);
 
-    await page.getByRole("searchbox").fill("");
-    await expect(page.getByTestId("themes")).toBeVisible();
+    // Nom de thème : raccourci qui ouvre le thème.
+    await search.fill("clim");
+    await page.getByTestId("search-themes").getByRole("link", { name: /Climatisation/ }).click();
+    await expect(page.getByTestId("theme-view")).toHaveAttribute("data-theme", "air_conditioning");
+    await expect(search).toHaveValue("");
+
+    await search.fill("pipe d'admission");
+    await expect(results.locator("li").first()).toContainText("Collecteur d'admission");
+    await expect(results.locator("li").first()).toContainText("pièce ou prestation · trouvé avec « pipe d'admission »");
+
+    // Rien trouvé : la carte de description change de titre.
+    await search.fill("zqxwvbnmzqxw");
+    await expect(page.getByTestId("results-title")).toHaveText("Aucun résultat pour « zqxwvbnmzqxw »");
+    await expect(page.getByTestId("describe-title")).toHaveText("Décrivez-le avec vos mots");
+    // Recherche effacée : retour au thème ouvert avant la recherche, puis à la grille.
+    await page.getByTestId("search-clear").click();
+    await expect(page.getByTestId("describe-title")).toHaveText("Je ne trouve pas mon problème");
+    await expect(page.getByTestId("theme-view")).toHaveAttribute("data-theme", "air_conditioning");
+    await page.getByTestId("all-themes").click();
+
     const frequent = page.getByTestId("frequent").locator("label");
-    for (let index = 0; index < 4; index++) await frequent.nth(index).click();
-    await expect(page.getByTestId("selection").locator(".chip")).toHaveCount(5);
-    await frequent.nth(4).click();
-    await expect(page.getByTestId("frequent").locator("input").nth(4)).not.toBeChecked();
+    for (let index = 2; index < 6; index++) await frequent.nth(index).click();
+    await expect(chips(page)).toHaveCount(5);
+    await frequent.nth(0).click();
+    await expect(page.getByTestId("frequent").locator("input").nth(0)).not.toBeChecked();
     await expect(page.getByTestId("selection-count")).toHaveText("Cochez au plus 5 pannes.");
   });
 
-  test("écran étroit (320 px) : un seul thème ouvert à la fois, sans défilement horizontal", async ({ page }) => {
+  test("écran étroit (320 px) : tuiles sur 2 colonnes, thème ouvert seul, sans défilement horizontal", async ({ page }) => {
     await page.setViewportSize(NARROW);
     await openCatalog(page, "fr", "clio 4 diesel", FR);
-    await openTheme(page, "engine");
-    await openTheme(page, "brakes");
-    await expect(page.getByTestId("themes").locator(":scope > details[open]")).toHaveCount(1);
-    await expect(theme(page, "brakes")).toHaveAttribute("open", "");
+    const tiles = page.getByTestId("themes").locator(".theme-tile");
+    const [first, second] = await Promise.all([tiles.nth(0).boundingBox(), tiles.nth(1).boundingBox()]);
+    expect(first?.y).toBe(second?.y);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    await openTheme(page, "steering_suspension");
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    // Bouton fixé en bas de l'écran.
+    const bar = await page.locator(".issue-picker__bar").boundingBox();
+    expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(NARROW.height);
   });
 
   // L'envoi sans JavaScript n'est pas vérifié ici : avec Referrer-Policy: no-referrer, le navigateur envoie
   // « Origin: null » et Next.js refuse l'action serveur (contrôle CSRF) ; limite connue, signalée.
-  test("sans JavaScript : thèmes repliables natifs, carte entière cliquable, case nommée pour l'envoi", async ({ browser }) => {
+  test("sans JavaScript : thème ouvert par lien, carte entière cliquable, case nommée pour l'envoi, bouton actif", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await useOwnIp(page);
     await openCatalog(page, "fr", "clio 4 diesel", FR);
-    await openTheme(page, "brakes");
-    const card = theme(page, "brakes").locator('[data-key="brake_noise"]');
-    await card.locator(".issue-card__label").click();
+    await expect(page.getByTestId("issues-submit")).toBeEnabled();
+    await tile(page, "brakes").click();
+    await expect(page).toHaveURL(/\/repair\?theme=brakes$/);
+    const card = entry(page, "brake_noise");
+    await card.locator(".issue-choice__label").click();
     await expect(card.locator("input")).toBeChecked();
     await expect(card.locator("input")).toHaveAttribute("name", "issue");
     await expect(card.locator("input")).toHaveAttribute("form", "issues-form");
+    await page.getByTestId("all-themes").click();
+    await expect(page.getByTestId("themes")).toBeVisible();
     await context.close();
   });
 
-  test("en arabe (RTL) à 320 px : catalogue traduit, sélection et thèmes accessibles", async ({ page }) => {
+  test("en arabe (RTL) à 320 px : catalogue traduit, sélection, thème et recherche accessibles", async ({ page }) => {
     await page.setViewportSize(NARROW);
     await openCatalog(page, "ar", "208 ii كهربائي", AR);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ما هو العطل؟");
-    await expect(entry(page, "traction_battery").first()).toContainText("بطارية الجر");
-    await expect(entry(page, "oil_change")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("ما هي المشكلة؟");
+    await expect(tile(page, "ev_hybrid")).toContainText("الشحن، المدى، البطارية");
 
     await page.getByTestId("frequent").locator("label").first().click();
-    await expect(page.getByTestId("selection").locator(".chip")).toHaveCount(1);
+    await expect(chips(page)).toHaveCount(1);
+    await expect(page.getByTestId("issues-submit")).toHaveText("متابعة · عَرَض واحد");
     await openTheme(page, "ev_hybrid");
+    await expect(entry(page, "traction_battery")).toContainText("بطارية الجر");
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-    const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    let results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+    expect(results.violations).toEqual([]);
+
+    await page.getByRole("searchbox").fill("صرير عند الفرملة");
+    await expect(page.getByTestId("search-results").locator("li").first()).toContainText("صوت عند الفرملة");
+    expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+    results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
   });
 

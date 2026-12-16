@@ -1,8 +1,10 @@
 import type { FilteredSystem } from "./applicability";
+import { themeIcon, type ThemeIconName } from "./icons";
 
 /**
  * F2 — données de l'étape « panne » (components/request/IssuePicker.tsx) : thèmes (systèmes du catalogue filtré
- * selon le véhicule) avec leurs symptômes et pièces, sous des clés de sélection « symptom:… » / « item:… ».
+ * selon le véhicule, dans l'ordre du catalogue) avec leur icône, leurs exemples, leurs symptômes et leurs pièces, sous
+ * des clés de sélection « symptom:… » / « item:… ».
  */
 export interface PickerEntry {
   /** Clé de sélection envoyée par le formulaire : « symptom:<clé> » ou « item:<clé> ». */
@@ -10,39 +12,45 @@ export interface PickerEntry {
   /** Clé du catalogue (sans préfixe). */
   key: string;
   label: string;
-  /** Pour un symptôme : libellés des pièces les plus probables, de la plus à la moins probable. */
-  probable: string[];
+  /** Symptôme marqué urgent dans le catalogue (badge). */
+  urgent: boolean;
 }
 
 export interface PickerTheme {
   key: string;
   label: string;
+  icon: ThemeIconName;
+  /** Exemples de la tuile (« Voyant, fumée, puissance »). */
+  examples: string[];
   symptoms: PickerEntry[];
   items: PickerEntry[];
 }
 
-/** `probableShown` : pièces probables gardées par symptôme (paramètre catalog.probable_items_shown). */
-export function pickerThemes(systems: readonly FilteredSystem[], probableShown: number): PickerTheme[] {
+export function pickerThemes(systems: readonly FilteredSystem[]): PickerTheme[] {
   return systems.map((system) => ({
     key: system.key,
     label: system.label,
+    icon: themeIcon(system.icon),
+    examples: system.examples,
     symptoms: system.symptoms.map((symptom) => ({
       id: `symptom:${symptom.key}`,
       key: symptom.key,
       label: symptom.label,
-      probable: symptom.probableItems.slice(0, probableShown).map((item) => item.label),
+      urgent: symptom.urgent,
     })),
-    items: system.items.map((item) => ({ id: `item:${item.key}`, key: item.key, label: item.label, probable: [] })),
+    items: system.items.map((item) => ({ id: `item:${item.key}`, key: item.key, label: item.label, urgent: false })),
   }));
 }
 
 /**
- * Symptômes fréquents (paramètre catalog.frequent_symptoms, par priorité) qui conviennent au véhicule, au plus `max`.
- * Une clé inconnue ou masquée pour ce véhicule est sautée.
+ * « Les plus demandés » : symptômes du paramètre catalog.frequent_symptoms, par priorité, qui conviennent au véhicule,
+ * au plus `max` (catalog.frequent_symptoms_max). Une clé inconnue ou masquée pour ce véhicule est sautée.
+ * Plus tard, une liste propre au modèle du véhicule pourra être passée ici à la place du paramètre global
+ * (CAHIER_DES_CHARGES.md, F4 étape 1) : la fonction n'a pas à changer.
  */
 export function frequentEntries(themes: readonly PickerTheme[], keys: readonly string[], max: number): PickerEntry[] {
   const byKey = new Map(themes.flatMap((theme) => theme.symptoms.map((symptom) => [symptom.key, symptom] as const)));
-  return keys.flatMap((key) => byKey.get(key) ?? []).slice(0, max);
+  return [...new Set(keys)].flatMap((key) => byKey.get(key) ?? []).slice(0, max);
 }
 
 /** Libellé et thème de chaque clé de sélection (étiquettes de la sélection, compteurs des tuiles). */

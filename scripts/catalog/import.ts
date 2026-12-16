@@ -62,8 +62,11 @@ async function idsByKey(table: typeof repairSystems | typeof repairItems | typeo
 // 1. Systèmes
 await db
   .insert(repairSystems)
-  .values(catalog.systems.map((s, index) => ({ key: s.key, sortOrder: index, active: true })))
-  .onConflictDoUpdate({ target: repairSystems.key, set: excluded({ sortOrder: repairSystems.sortOrder, active: repairSystems.active }) });
+  .values(catalog.systems.map((s, index) => ({ key: s.key, sortOrder: index, active: true, icon: s.icon })))
+  .onConflictDoUpdate({
+    target: repairSystems.key,
+    set: excluded({ sortOrder: repairSystems.sortOrder, active: repairSystems.active, icon: repairSystems.icon }),
+  });
 const systemIds = await idsByKey(repairSystems, catalog.systems.map((s) => s.key));
 
 // 2. Pièces et prestations
@@ -80,17 +83,19 @@ const itemIds = await idsByKey(repairItems, catalog.items.map((it) => it.key));
 // 3. Symptômes
 await db
   .insert(symptoms)
-  .values(catalog.symptoms.map((s, index) => ({ key: s.key, systemId: systemIds.get(s.system)!, sortOrder: index, active: true })))
+  .values(
+    catalog.symptoms.map((s, index) => ({ key: s.key, systemId: systemIds.get(s.system)!, sortOrder: index, active: true, urgent: s.urgent })),
+  )
   .onConflictDoUpdate({
     target: symptoms.key,
-    set: excluded({ systemId: symptoms.systemId, sortOrder: symptoms.sortOrder, active: symptoms.active }),
+    set: excluded({ systemId: symptoms.systemId, sortOrder: symptoms.sortOrder, active: symptoms.active, urgent: symptoms.urgent }),
     setWhere: isNull(symptoms.adminEditedAt),
   });
 const symptomIds = await idsByKey(symptoms, catalog.symptoms.map((s) => s.key));
 
 // 4. Traductions, synonymes, liens et règles : remplacés en bloc, dans une transaction (hors entrées de l'administration).
 const rows = [
-  ...catalog.systems.map((s) => buildEntryRows({ type: "system", id: systemIds.get(s.key)!, labels: s.labels, synonyms: {} })),
+  ...catalog.systems.map((s) => buildEntryRows({ type: "system", id: systemIds.get(s.key)!, labels: s.labels, synonyms: s.synonyms, examples: s.examples })),
   ...fileItems.map((it) => buildEntryRows({ type: "item", id: itemIds.get(it.key)!, labels: it.labels, synonyms: it.synonyms })),
   ...fileSymptoms.map((s) =>
     buildEntryRows({ type: "symptom", id: symptomIds.get(s.key)!, labels: s.labels, synonyms: s.synonyms }),

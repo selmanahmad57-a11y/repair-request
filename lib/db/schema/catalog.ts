@@ -27,6 +27,8 @@ export const repairSystems = pgTable("repair_systems", {
   key: varchar("key", { length: 64 }).notNull().unique(),
   sortOrder: integer("sort_order").notNull().default(0),
   active: boolean("active").notNull().default(true),
+  /** Icône de la tuile du thème (étape « panne ») : un nom de lib/catalog/icons.ts. */
+  icon: varchar("icon", { length: 32 }).notNull().default("wrench"),
 });
 
 export const repairItems = pgTable(
@@ -55,6 +57,8 @@ export const symptoms = pgTable(
       .references(() => repairSystems.id),
     sortOrder: integer("sort_order").notNull().default(0),
     active: boolean("active").notNull().default(true),
+    /** À faire vérifier sans attendre : badge « Urgent » sur la carte du symptôme (étape « panne »). */
+    urgent: boolean("urgent").notNull().default(false),
     /** Créé ou modifié dans l'administration (S7) : l'import ne le modifie ni ne le désactive plus. */
     adminEditedAt: timestamp("admin_edited_at", { withTimezone: true }),
   },
@@ -116,6 +120,8 @@ export const catalogTranslations = pgTable(
       .notNull()
       .references(() => languages.code),
     label: text("label").notNull(),
+    /** Système seulement : exemples affichés sur la tuile du thème (« Voyant, fumée, puissance »). */
+    examples: text("examples").array().notNull().default(sql`'{}'::text[]`),
   },
   (table) => [primaryKey({ columns: [table.entityType, table.entityId, table.language] })],
 );

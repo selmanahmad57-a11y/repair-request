@@ -186,7 +186,7 @@ test.describe("F9 — administration du catalogue", () => {
     await expect(page.locator("#label-fr")).toHaveValue(asEntry);
     const key = newKey();
     await page.getByLabel("Clé technique").fill(key);
-    await page.getByLabel("Système").selectOption({ label: "Freinage" });
+    await page.getByLabel("Système").selectOption({ label: "Freins" });
     await fillLabels(page, `Qjvx manque ${run}`);
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page).toHaveURL(/\/fr\/admin\/entries\/item\/\d+\?saved=1$/);

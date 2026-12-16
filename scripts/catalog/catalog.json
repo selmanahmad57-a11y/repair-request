@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "energyGroups": {
     "ice": [
       "petrol",
@@ -31,93 +31,514 @@
   },
   "systems": [
     {
-      "key": "maintenance",
-      "labels": {
-        "fr": "Entretien",
-        "en": "Maintenance",
-        "pt": "Manutenção",
-        "ar": "الصيانة الدورية"
-      }
-    },
-    {
       "key": "engine",
+      "icon": "engine",
       "labels": {
         "fr": "Moteur",
         "en": "Engine",
         "pt": "Motor",
         "ar": "المحرك"
-      }
-    },
-    {
-      "key": "brakes",
-      "labels": {
-        "fr": "Freinage",
-        "en": "Brakes",
-        "pt": "Travões",
-        "ar": "الفرامل"
-      }
-    },
-    {
-      "key": "transmission",
-      "labels": {
-        "fr": "Embrayage et transmission",
-        "en": "Clutch and transmission",
-        "pt": "Embraiagem e transmissão",
-        "ar": "القابض وناقل الحركة"
-      }
-    },
-    {
-      "key": "steering_suspension",
-      "labels": {
-        "fr": "Direction, suspension et pneus",
-        "en": "Steering, suspension and tyres",
-        "pt": "Direção, suspensão e pneus",
-        "ar": "التوجيه والتعليق والإطارات"
-      }
-    },
-    {
-      "key": "exhaust",
-      "labels": {
-        "fr": "Échappement",
-        "en": "Exhaust",
-        "pt": "Escape",
-        "ar": "نظام العادم"
-      }
-    },
-    {
-      "key": "electrical",
-      "labels": {
-        "fr": "Électricité",
-        "en": "Electrical system",
-        "pt": "Sistema elétrico",
-        "ar": "النظام الكهربائي"
-      }
-    },
-    {
-      "key": "air_conditioning",
-      "labels": {
-        "fr": "Climatisation",
-        "en": "Air conditioning",
-        "pt": "Ar condicionado",
-        "ar": "التكييف"
-      }
-    },
-    {
-      "key": "body_glass",
-      "labels": {
-        "fr": "Carrosserie et vitrage",
-        "en": "Bodywork and glass",
-        "pt": "Carroçaria e vidros",
-        "ar": "الهيكل والزجاج"
+      },
+      "examples": {
+        "fr": [
+          "Voyant",
+          "fumée",
+          "puissance"
+        ],
+        "en": [
+          "Warning light",
+          "smoke",
+          "power"
+        ],
+        "pt": [
+          "Luz de aviso",
+          "fumo",
+          "potência"
+        ],
+        "ar": [
+          "لمبة التحذير",
+          "الدخان",
+          "القوة"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "moteur",
+          "mécanique"
+        ],
+        "en": [
+          "motor"
+        ],
+        "pt": [
+          "mecânica"
+        ],
+        "ar": [
+          "مكينة",
+          "موتور"
+        ]
       }
     },
     {
       "key": "ev_hybrid",
+      "icon": "plug",
       "labels": {
         "fr": "Électrique et hybride",
         "en": "Electric and hybrid",
         "pt": "Elétrico e híbrido",
         "ar": "الكهربائية والهجينة"
+      },
+      "examples": {
+        "fr": [
+          "Recharge",
+          "autonomie",
+          "batterie"
+        ],
+        "en": [
+          "Charging",
+          "range",
+          "battery"
+        ],
+        "pt": [
+          "Carregamento",
+          "autonomia",
+          "bateria"
+        ],
+        "ar": [
+          "الشحن",
+          "المدى",
+          "البطارية"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "électrique",
+          "hybride",
+          "recharge"
+        ],
+        "en": [
+          "ev",
+          "electric",
+          "hybrid"
+        ],
+        "pt": [
+          "elétrico",
+          "híbrido"
+        ],
+        "ar": [
+          "كهربائية",
+          "هجينة"
+        ]
+      }
+    },
+    {
+      "key": "brakes",
+      "icon": "brake",
+      "labels": {
+        "fr": "Freins",
+        "en": "Brakes",
+        "pt": "Travões",
+        "ar": "الفرامل"
+      },
+      "examples": {
+        "fr": [
+          "Bruit",
+          "pédale",
+          "vibrations"
+        ],
+        "en": [
+          "Noise",
+          "pedal",
+          "vibrations"
+        ],
+        "pt": [
+          "Ruído",
+          "pedal",
+          "vibrações"
+        ],
+        "ar": [
+          "الصوت",
+          "الدواسة",
+          "الاهتزاز"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "frein",
+          "freinage"
+        ],
+        "en": [
+          "brake",
+          "braking"
+        ],
+        "pt": [
+          "travão",
+          "travagem",
+          "freios"
+        ],
+        "ar": [
+          "فرامل",
+          "بريك"
+        ]
+      }
+    },
+    {
+      "key": "steering_suspension",
+      "icon": "steering",
+      "labels": {
+        "fr": "Direction, suspension et pneus",
+        "en": "Steering, suspension and tyres",
+        "pt": "Direção, suspensão e pneus",
+        "ar": "التوجيه والتعليق والإطارات"
+      },
+      "examples": {
+        "fr": [
+          "Pneus",
+          "volant",
+          "tenue de route"
+        ],
+        "en": [
+          "Tyres",
+          "steering wheel",
+          "handling"
+        ],
+        "pt": [
+          "Pneus",
+          "volante",
+          "estabilidade"
+        ],
+        "ar": [
+          "الإطارات",
+          "المقود",
+          "الثبات"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "direction",
+          "suspension",
+          "pneu",
+          "amortisseur"
+        ],
+        "en": [
+          "tyre",
+          "tire",
+          "suspension"
+        ],
+        "pt": [
+          "direção",
+          "suspensão",
+          "pneu"
+        ],
+        "ar": [
+          "تعليق",
+          "إطار",
+          "دركسيون"
+        ]
+      }
+    },
+    {
+      "key": "electrical",
+      "icon": "battery",
+      "labels": {
+        "fr": "Électricité",
+        "en": "Electrical system",
+        "pt": "Sistema elétrico",
+        "ar": "النظام الكهربائي"
+      },
+      "examples": {
+        "fr": [
+          "Batterie",
+          "éclairage",
+          "voyants"
+        ],
+        "en": [
+          "Battery",
+          "lights",
+          "warning lights"
+        ],
+        "pt": [
+          "Bateria",
+          "luzes",
+          "avisos"
+        ],
+        "ar": [
+          "البطارية",
+          "الأضواء",
+          "لمبات التحذير"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "électrique",
+          "batterie",
+          "électronique"
+        ],
+        "en": [
+          "electrics",
+          "electronics"
+        ],
+        "pt": [
+          "elétrica",
+          "eletrónica"
+        ],
+        "ar": [
+          "كهرباء"
+        ]
+      }
+    },
+    {
+      "key": "transmission",
+      "icon": "gearbox",
+      "labels": {
+        "fr": "Embrayage et transmission",
+        "en": "Clutch and transmission",
+        "pt": "Embraiagem e transmissão",
+        "ar": "القابض وناقل الحركة"
+      },
+      "examples": {
+        "fr": [
+          "Embrayage",
+          "vitesses",
+          "boîte auto"
+        ],
+        "en": [
+          "Clutch",
+          "gears",
+          "automatic"
+        ],
+        "pt": [
+          "Embraiagem",
+          "mudanças",
+          "caixa automática"
+        ],
+        "ar": [
+          "القابض",
+          "الغيارات",
+          "الأوتوماتيك"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "boîte de vitesses",
+          "embrayage",
+          "transmission"
+        ],
+        "en": [
+          "gearbox",
+          "clutch"
+        ],
+        "pt": [
+          "caixa de velocidades",
+          "embraiagem"
+        ],
+        "ar": [
+          "جير",
+          "كلتش"
+        ]
+      }
+    },
+    {
+      "key": "air_conditioning",
+      "icon": "snowflake",
+      "labels": {
+        "fr": "Climatisation",
+        "en": "Air conditioning",
+        "pt": "Ar condicionado",
+        "ar": "التكييف"
+      },
+      "examples": {
+        "fr": [
+          "Clim",
+          "chauffage",
+          "ventilation"
+        ],
+        "en": [
+          "A/C",
+          "heating",
+          "ventilation"
+        ],
+        "pt": [
+          "Ar condicionado",
+          "aquecimento",
+          "ventilação"
+        ],
+        "ar": [
+          "المكيف",
+          "التدفئة",
+          "التهوية"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "clim",
+          "chauffage",
+          "ventilation"
+        ],
+        "en": [
+          "ac",
+          "aircon",
+          "heating"
+        ],
+        "pt": [
+          "ar condicionado",
+          "aquecimento"
+        ],
+        "ar": [
+          "مكيف",
+          "تدفئة"
+        ]
+      }
+    },
+    {
+      "key": "exhaust",
+      "icon": "exhaust",
+      "labels": {
+        "fr": "Échappement",
+        "en": "Exhaust",
+        "pt": "Escape",
+        "ar": "نظام العادم"
+      },
+      "examples": {
+        "fr": [
+          "Bruit",
+          "odeur",
+          "pollution"
+        ],
+        "en": [
+          "Noise",
+          "smell",
+          "emissions"
+        ],
+        "pt": [
+          "Ruído",
+          "cheiro",
+          "emissões"
+        ],
+        "ar": [
+          "الصوت",
+          "الرائحة",
+          "الانبعاثات"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "pot d'échappement",
+          "antipollution"
+        ],
+        "en": [
+          "muffler",
+          "emissions"
+        ],
+        "pt": [
+          "panela de escape"
+        ],
+        "ar": [
+          "شكمان",
+          "عادم"
+        ]
+      }
+    },
+    {
+      "key": "body_glass",
+      "icon": "car",
+      "labels": {
+        "fr": "Carrosserie et vitrage",
+        "en": "Bodywork and glass",
+        "pt": "Carroçaria e vidros",
+        "ar": "الهيكل والزجاج"
+      },
+      "examples": {
+        "fr": [
+          "Pare-brise",
+          "rayures",
+          "portes"
+        ],
+        "en": [
+          "Windscreen",
+          "scratches",
+          "doors"
+        ],
+        "pt": [
+          "Para-brisas",
+          "riscos",
+          "portas"
+        ],
+        "ar": [
+          "الزجاج الأمامي",
+          "الخدوش",
+          "الأبواب"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "carrosserie",
+          "vitre",
+          "pare-brise"
+        ],
+        "en": [
+          "bodywork",
+          "glass",
+          "windshield"
+        ],
+        "pt": [
+          "carroçaria",
+          "vidro"
+        ],
+        "ar": [
+          "هيكل",
+          "زجاج",
+          "سمكرة"
+        ]
+      }
+    },
+    {
+      "key": "maintenance",
+      "icon": "wrench",
+      "labels": {
+        "fr": "Entretien",
+        "en": "Maintenance",
+        "pt": "Manutenção",
+        "ar": "الصيانة الدورية"
+      },
+      "examples": {
+        "fr": [
+          "Révision",
+          "vidange",
+          "contrôle technique"
+        ],
+        "en": [
+          "Service",
+          "oil change",
+          "MOT"
+        ],
+        "pt": [
+          "Revisão",
+          "mudança de óleo",
+          "inspeção"
+        ],
+        "ar": [
+          "الصيانة",
+          "تغيير الزيت",
+          "الفحص الفني"
+        ]
+      },
+      "synonyms": {
+        "fr": [
+          "entretien",
+          "révision",
+          "vidange"
+        ],
+        "en": [
+          "service",
+          "servicing"
+        ],
+        "pt": [
+          "revisão",
+          "manutenção"
+        ],
+        "ar": [
+          "صيانة"
+        ]
       }
     }
   ],
@@ -5633,6 +6054,7 @@
         "head_gasket",
         "coolant_flush"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "surchauffe",
@@ -5702,6 +6124,7 @@
         "head_gasket",
         "turbo"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "consomme de l'huile",
@@ -5865,6 +6288,7 @@
         "brake_rear",
         "brake_pads_front"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "pédale qui s'enfonce",
@@ -6147,6 +6571,7 @@
         "power_steering",
         "tyres"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "volant dur",
@@ -6570,6 +6995,7 @@
         "electric_motor",
         "ev_battery_cooling"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "voyant tortue",
@@ -6809,6 +7235,7 @@
         "radiator",
         "expansion_tank"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "fuite d'eau moteur",
@@ -6910,6 +7337,7 @@
         "fuel_filter",
         "fuel_pump"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "odeur d'essence",
@@ -7271,6 +7699,7 @@
         "brake_pads_rear",
         "brake_discs_rear"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "frottement",
@@ -7334,6 +7763,7 @@
         "brake_caliper",
         "master_cylinder"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "niveau de liquide de frein bas"
@@ -7363,6 +7793,7 @@
         "vacuum_pump",
         "master_cylinder"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "frein dur",
@@ -7455,6 +7886,7 @@
         "brake_pads_rear",
         "master_cylinder"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "voyant rouge frein",
@@ -7515,6 +7947,7 @@
         "wheel_bearing",
         "brake_hoses"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "jante brûlante",
@@ -7579,6 +8012,7 @@
         "clutch_master_cylinder",
         "clutch_kit"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "pédale molle",
@@ -7961,6 +8395,7 @@
         "steering_column",
         "wheel_bearing"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "direction floue",
@@ -8089,6 +8524,7 @@
         "rim_repair",
         "wheel_alignment"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "bosse sur le pneu",
@@ -8150,6 +8586,7 @@
         "flexible_pipe",
         "exhaust_silencer"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "odeur d'échappement",
@@ -8501,6 +8938,7 @@
         "electronic_diagnosis",
         "heated_seats"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "voyant srs",
@@ -8719,6 +9157,7 @@
         "fuses_relays",
         "blower_resistor"
       ],
+      "urgent": true,
       "synonyms": {
         "fr": [
           "odeur de plastique brûlé",
@@ -9530,6 +9969,40 @@
         ]
       },
       "energies": "non_electric"
+    },
+    {
+      "key": "inspection_prep",
+      "system": "maintenance",
+      "labels": {
+        "fr": "Préparer le contrôle technique",
+        "en": "Get ready for the MOT",
+        "pt": "Preparar a inspeção periódica",
+        "ar": "التحضير للفحص الفني"
+      },
+      "items": [
+        "inspection_check",
+        "full_service",
+        "headlight_adjustment"
+      ],
+      "synonyms": {
+        "fr": [
+          "contrôle technique",
+          "pré-contrôle",
+          "contre-visite"
+        ],
+        "en": [
+          "mot test",
+          "roadworthiness test"
+        ],
+        "pt": [
+          "inspeção",
+          "ipo"
+        ],
+        "ar": [
+          "الفحص الدوري",
+          "فحص السيارة"
+        ]
+      }
     }
   ]
 }

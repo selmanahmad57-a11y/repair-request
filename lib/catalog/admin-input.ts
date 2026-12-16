@@ -4,7 +4,8 @@ import type { Energy } from "@/lib/vehicles/selection";
 /**
  * Formulaire d'une entrée du catalogue dans l'administration (F9) : lecture et validation côté serveur.
  * Champs : type, key (création seulement), systemId, active, label.<langue>, synonyms.<langue> (un par ligne),
- * energies (cases à cocher, aucune = toutes), item.<rang> (pièces probables d'un symptôme, dans l'ordre).
+ * energies (cases à cocher, aucune = toutes), item.<rang> (pièces probables d'un symptôme, dans l'ordre),
+ * urgent (symptôme seulement).
  */
 export type EntryType = "item" | "symptom";
 
@@ -20,6 +21,8 @@ export interface EntryInput {
   energies: Energy[];
   /** Pièces probables (symptôme), de la plus à la moins probable. */
   items: number[];
+  /** Symptôme à faire vérifier sans attendre (badge « Urgent ») ; toujours faux pour une pièce. */
+  urgent: boolean;
 }
 
 export type EntryFieldError =
@@ -121,6 +124,7 @@ export function parseEntryForm(
     synonyms,
     energies: [...new Set(energies)],
     items,
+    urgent: type === "symptom" && form.get("urgent") === "on",
   };
   if (Object.keys(errors).length > 0 || !type || systemId === null) return { ok: false, errors, value };
   return { ok: true, value: { ...value, type, systemId } };

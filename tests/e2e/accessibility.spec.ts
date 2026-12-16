@@ -146,7 +146,7 @@ for (const locale of locales) {
 }
 
 for (const locale of locales) {
-  test(`étape « panne », « ${locale} » : thème ouvert, sélection, résultats de recherche — axe et 320 px`, async ({ page }) => {
+  test(`étape « panne », « ${locale} » : accueil, thème ouvert, recherche avec et sans résultat — axe et 320 px`, async ({ page }) => {
     test.slow();
     await useOwnIp(page);
     await page.setViewportSize({ width: REFLOW_WIDTH, height: REFLOW_HEIGHT });
@@ -156,15 +156,30 @@ for (const locale of locales) {
     const before = await chips.count();
     await page.getByTestId("frequent").locator("li:not(:has(input:checked)) label").first().click();
     await expect(chips).toHaveCount(before + 1);
-    await page.getByTestId("themes").locator(":scope > details > summary").nth(1).click();
+    const term = (await page.getByTestId("frequent").locator(".issue-choice__label").first().textContent()) ?? "";
     const states: [string, () => Promise<void>][] = [
-      ["thème ouvert et sélection", async () => {}],
+      ["accueil : plus demandés, tuiles des thèmes et sélection", async () => {}],
+      [
+        "thème ouvert (badge « urgent », alerte de sécurité)",
+        async () => {
+          await page.getByTestId("theme-brakes").click();
+          await expect(page.getByTestId("theme-view")).toBeVisible();
+        },
+      ],
       [
         "résultats de recherche",
         async () => {
-          const term = (await page.getByTestId("frequent").locator(".issue-card__label").first().textContent()) ?? "";
           await page.getByRole("searchbox").fill(term);
-          await expect(page.getByTestId("search-results").locator("li").first()).toBeVisible();
+          // Première recherche du serveur de test (connexion à la base) : plus lente que les suivantes.
+          await expect(page.getByTestId("search-results").locator("li").first()).toBeVisible({ timeout: 15_000 });
+        },
+      ],
+      [
+        "recherche sans résultat (carte « Décrivez-le avec vos mots »)",
+        async () => {
+          await page.getByRole("searchbox").fill("zqxwvbnmzqxw");
+          await expect(page.getByTestId("results-title")).toBeVisible();
+          await expect(page.getByTestId("search-results")).toHaveCount(0);
         },
       ],
     ];

@@ -23,6 +23,7 @@ const entry = (overrides: Partial<AdminCatalogEntry>): AdminCatalogEntry => ({
   synonyms: { fr: ["egr"], en: [] },
   energies: ["diesel"],
   items: [],
+  urgent: false,
   ...overrides,
 });
 
@@ -56,7 +57,7 @@ describe("catalog:export — entrées de l'administration réécrites dans catal
   it("nouvelle : ajoutée à la fin ; énergies hors groupe en liste ; symptôme avec ses pièces", () => {
     const { file: next, report } = mergeAdminEntries(file, [
       entry({ key: "intercooler", labels: labels("Échangeur"), synonyms: {}, energies: ["petrol", "diesel"] }),
-      entry({ type: "symptom", key: "whistle", labels: labels("Sifflement"), synonyms: {}, energies: [], items: ["turbo", "intercooler"] }),
+      entry({ type: "symptom", key: "whistle", labels: labels("Sifflement"), synonyms: {}, energies: [], items: ["turbo", "intercooler"], urgent: true }),
     ]);
     expect(report.added).toEqual(["intercooler", "whistle"]);
     expect(next.items.at(-1)).toMatchObject({ key: "intercooler", energies: ["diesel", "petrol"] });
@@ -65,6 +66,7 @@ describe("catalog:export — entrées de l'administration réécrites dans catal
       system: "engine",
       labels: { fr: "Sifflement fr", en: "Sifflement en", pt: "Sifflement pt", ar: "Sifflement ar" },
       items: ["turbo", "intercooler"],
+      urgent: true,
       synonyms: {},
     });
     expect(next.items[0]).toBe(file.items[0]);

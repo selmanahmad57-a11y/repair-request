@@ -25,9 +25,9 @@ vi.mock("@/lib/config", () => ({
   }),
 }));
 const catalog: Catalog = {
-  systems: [{ id: 1, key: "brakes", label: "Freinage" }],
+  systems: [{ id: 1, key: "brakes", label: "Freinage", icon: "brake", examples: [] }],
   items: [{ id: 10, key: "brake_pads_front", systemId: 1, label: "Plaquettes de frein avant", energies: [] }],
-  symptoms: [{ id: 20, key: "brake_noise", systemId: 1, label: "Bruit au freinage", energies: [], itemIds: [10] }],
+  symptoms: [{ id: 20, key: "brake_noise", systemId: 1, label: "Bruit au freinage", energies: [], itemIds: [10], urgent: false }],
 };
 vi.mock("@/lib/catalog/repository", () => ({ loadCatalog: async () => catalog }));
 const saved = vi.hoisted(() => ({ media: [] as { kind: string; storageKey: string }[], fail: false }));

@@ -79,7 +79,7 @@ test.describe("F2 — recherche dans le catalogue : qualité (API)", () => {
   });
 
   test("moins de 2 caractères : aucune recherche ; paramètres invalides refusés", async ({ page }) => {
-    expect(await api(page, "a", "diesel")).toEqual({ tooShort: true, results: [] });
+    expect(await api(page, "a", "diesel")).toEqual({ tooShort: true, results: [], themes: [] });
     const bad = await page.request.get("/api/catalog/search?q=frein&locale=xx&energy=diesel");
     expect(bad.status()).toBe(400);
   });
@@ -94,23 +94,23 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
 
   test("suggestions pendant la frappe, tolérantes aux fautes", async ({ page }) => {
     await openDieselCatalog(page);
-    await page.getByRole("searchbox", { name: "Pièce, prestation ou symptôme" }).fill("colecteur dadmision");
+    await page.getByRole("searchbox", { name: "Rechercher un symptôme ou une pièce" }).fill("colecteur dadmision");
     const first = page.getByTestId("search-results").locator("li").first();
-    await expect(first.locator(".issue-card__label")).toHaveText("Collecteur d'admission");
-    await expect(first.locator(".issue-card__badge")).toHaveText("Pièce ou prestation");
-    await expect(page.getByRole("status")).toContainText("résultat");
+    await expect(first.locator(".issue-choice__label")).toHaveText("Collecteur d'admission");
+    await expect(first.locator(".issue-choice__detail")).toHaveText("Moteur · pièce ou prestation");
+    await expect(page.getByTestId("results-title")).toContainText("résultat pour « colecteur dadmision »");
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
   });
 
-  test("sans JavaScript : formulaire, synonyme indiqué", async ({ browser }) => {
+  test("sans JavaScript : formulaire validé par Entrée, synonyme indiqué", async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await useOwnIp(page);
     // La création de la demande passe par une action serveur, utilisable sans JavaScript.
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill("pipe d'admission");
-    await page.getByRole("button", { name: "Rechercher" }).click();
+    await page.getByRole("searchbox").press("Enter");
     const first = page.getByTestId("search-results").locator("li").first();
     await expect(first).toContainText("Collecteur d'admission");
     await expect(first).toContainText("trouvé avec « pipe d'admission »");
@@ -121,8 +121,10 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     const query = nextMissQuery();
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill(query);
-    await page.getByRole("button", { name: "Rechercher" }).click();
-    await expect(page.getByRole("status")).toContainText("Aucune panne trouvée");
+    // Entrée avec JavaScript : recherche immédiate sans recharger la page, enregistrée par une action serveur.
+    await page.getByRole("searchbox").press("Enter");
+    await expect(page.getByTestId("results-title")).toHaveText(`Aucun résultat pour « ${query} »`);
+    await expect.poll(async () => (await sql().query("select count(*)::int as n from search_misses where query = $1", [query]))[0]?.n).toBe(1);
 
     const rows = await sql().query(
       `select m.language, m.energy, mo.name as model, g.name as generation, m.normalized_query
@@ -138,8 +140,9 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     const query = nextMissQuery();
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill(`${query} AB-123-CD 06 12 34 56 78 jean@example.fr`);
-    await page.getByRole("button", { name: "Rechercher" }).click();
-    await expect(page.getByRole("status")).toContainText("Aucune panne trouvée");
+    await page.getByRole("searchbox").press("Enter");
+    await expect(page.getByTestId("results-title")).toContainText("Aucun résultat");
+    await expect.poll(async () => (await sql().query("select count(*)::int as n from search_misses where query like $1", [`${query} %`]))[0]?.n).toBe(1);
     const rows = await sql().query("select query, normalized_query from search_misses where query like $1", [`${query} %`]);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.query).toBe(`${query} [plate] [phone] [email]`);
@@ -152,7 +155,7 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
     const query = nextMissQuery();
     await openDieselCatalog(page);
     await page.getByRole("searchbox").fill(query);
-    await expect(page.getByRole("status")).toContainText("Aucune panne trouvée");
+    await expect(page.getByTestId("results-title")).toContainText("Aucun résultat");
     const rows = await sql().query("select count(*)::int as n from search_misses where query = $1", [query]);
     expect(rows[0]?.n).toBe(0);
   });

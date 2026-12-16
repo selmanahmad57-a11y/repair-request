@@ -44,8 +44,16 @@ describe("formulaire d'entrée du catalogue (administration)", () => {
         synonyms: { fr: ["egr", "vanne de recirculation"], en: [], pt: [], ar: [] },
         energies: ["diesel", "petrol"],
         items: [],
+        urgent: false,
       },
     });
+  });
+
+  it("« urgent » : case lue pour un symptôme, toujours faux pour une pièce", () => {
+    const symptom = parseEntryForm(form({ type: "symptom", key: "soft_pedal", systemId: "1", ...labels, "item.0": "10", urgent: "on" }), rules);
+    expect(symptom.ok && symptom.value.urgent).toBe(true);
+    const item = parseEntryForm(form({ type: "item", key: "pads", systemId: "1", ...labels, urgent: "on" }), rules);
+    expect(item.ok && item.value.urgent).toBe(false);
   });
 
   it("erreurs par champ : clé, système, libellé manquant ou trop long", () => {

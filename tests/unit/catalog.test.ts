@@ -10,7 +10,7 @@ function asCatalog(): Catalog {
   const systemIds = new Map(data.systems.map((s, i) => [s.key, i + 1]));
   const itemIds = new Map(data.items.map((it, i) => [it.key, i + 1]));
   return {
-    systems: data.systems.map((s) => ({ id: systemIds.get(s.key)!, key: s.key, label: s.labels.fr! })),
+    systems: data.systems.map((s) => ({ id: systemIds.get(s.key)!, key: s.key, label: s.labels.fr!, icon: s.icon, examples: s.examples.fr! })),
     items: data.items.map((it) => ({
       id: itemIds.get(it.key)!,
       key: it.key,
@@ -25,6 +25,7 @@ function asCatalog(): Catalog {
       label: s.labels.fr!,
       energies: s.energies,
       itemIds: s.items.map((k) => itemIds.get(k)!),
+      urgent: s.urgent,
     })),
   };
 }
@@ -95,13 +96,45 @@ describe("validation du fichier du catalogue", () => {
   const minimal = () => ({
     version: 1,
     energyGroups: { ice: ["petrol", "diesel"] },
-    systems: [{ key: "engine", labels: { fr: "Moteur", en: "Engine" } }],
+    systems: [
+      {
+        key: "engine",
+        icon: "engine",
+        labels: { fr: "Moteur", en: "Engine" },
+        examples: { fr: ["Voyant", "fumée", "puissance"], en: ["Light", "smoke", "power"] } as Record<string, string[]>,
+      },
+    ],
     items: [{ key: "turbo", system: "engine", labels: { fr: "Turbo", en: "Turbo" }, energies: "ice" }],
-    symptoms: [{ key: "smoke", system: "engine", labels: { fr: "Fumée", en: "Smoke" }, items: ["turbo"] }],
+    symptoms: [{ key: "smoke", system: "engine", labels: { fr: "Fumée", en: "Smoke" }, items: ["turbo"], urgent: true }],
   });
 
   it("accepte un fichier correct et résout les groupes d'énergies", () => {
-    expect(resolveCatalog(minimal(), ["fr", "en"]).items[0]?.energies).toEqual(["petrol", "diesel"]);
+    const catalog = resolveCatalog(minimal(), ["fr", "en"]);
+    expect(catalog.items[0]?.energies).toEqual(["petrol", "diesel"]);
+    expect(catalog.symptoms[0]?.urgent).toBe(true);
+    expect(catalog.systems[0]).toMatchObject({ icon: "engine", synonyms: {} });
+  });
+
+  it("thèmes : icône connue et exemples (3 par langue, dans chaque langue) exigés ; « urgent » faux par défaut", () => {
+    const file = minimal();
+    expect(() => resolveCatalog({ ...file, systems: [{ ...file.systems[0]!, icon: "rocket" }] }, ["fr", "en"])).toThrow();
+    expect(() => resolveCatalog({ ...file, systems: [{ ...file.systems[0]!, examples: { fr: ["Voyant"], en: ["a", "b", "c"] } }] }, ["fr", "en"])).toThrow();
+    expect(() => resolveCatalog({ ...file, systems: [{ ...file.systems[0]!, examples: { fr: ["a", "b", "c"] } }] }, ["fr", "en"])).toThrow(
+      /exemples manquants en « en »/,
+    );
+    const { urgent, ...notUrgent } = file.symptoms[0]!;
+    expect(urgent).toBe(true);
+    expect(resolveCatalog({ ...file, symptoms: [notUrgent] }, ["fr", "en"]).symptoms[0]?.urgent).toBe(false);
+  });
+
+  it("catalogue du dépôt : chaque thème a une icône et 3 exemples par langue ; des symptômes urgents", () => {
+    for (const system of data.systems) {
+      for (const language of data.languages) expect(system.examples[language], `${system.key} ${language}`).toHaveLength(3);
+    }
+    expect(new Set(data.systems.map((system) => system.icon)).size).toBe(data.systems.length);
+    expect(data.symptoms.filter((symptom) => symptom.urgent).map((symptom) => symptom.key)).toEqual(
+      expect.arrayContaining(["soft_brake_pedal", "brake_warning_light"]),
+    );
   });
 
   it("signale libellé manquant, référence inconnue, doublon et groupe inconnu", () => {
