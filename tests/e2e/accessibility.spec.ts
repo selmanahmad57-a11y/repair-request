@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { locales } from "../../i18n/locales.generated";
 import { readSeedData } from "../../scripts/seed/data";
 import { adminFixture, parisSlot, seedDraftRequest, seedGarage, seedQuote, seedSentRequest, signInGarage } from "./fixtures";

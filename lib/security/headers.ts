@@ -10,12 +10,19 @@
 
 export const CSP_HEADER = "Content-Security-Policy";
 
-/** Politique des pages HTML. `dev` : React a besoin de `eval` pour ses messages de débogage (jamais en production). */
+/**
+ * Politique des pages HTML. Production : stricte (nonce, aucun style ni script en ligne, aucun `eval`).
+ * `dev` (serveur de développement uniquement, jamais `next start`) :
+ * - scripts : `'unsafe-eval'`, dont React a besoin pour ses messages de débogage ;
+ * - styles : `'unsafe-inline'` sans nonce (un nonce ferait ignorer `'unsafe-inline'`). Le serveur de développement
+ *   injecte des balises <style> sans nonce (outils de développement de Next.js, mises à jour à chaud du CSS) : avec
+ *   la politique de production, le navigateur les bloque et le badge de développement s'affiche sans style.
+ */
 export function contentSecurityPolicy(nonce: string, options: { dev: boolean }): string {
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(options.dev ? ["'unsafe-eval'"] : [])],
-    "style-src": ["'self'", `'nonce-${nonce}'`],
+    "style-src": ["'self'", ...(options.dev ? ["'unsafe-inline'"] : [`'nonce-${nonce}'`])],
     // Photos choisies et QR code : aperçus locaux (blob:, data:).
     "img-src": ["'self'", "blob:", "data:"],
     // Message vocal : réécoute de l'enregistrement local (blob:).

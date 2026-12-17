@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { parisSlot, seedGarage, seedQuote, seedSentRequest } from "./fixtures";
 import { garageRun } from "./garage-support";
 import { sql, trackRequests } from "./support";

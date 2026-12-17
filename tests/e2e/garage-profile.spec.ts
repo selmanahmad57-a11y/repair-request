@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { fillHours, fillProfile, garageRun, lastLoginPath, signIn, signUpAndSignIn, startSignup, submitAccount } from "./garage-support";
 import { seedGarage, signInGarage, type GarageProfile } from "./fixtures";
 import { sha256, sql, useOwnIp as ownIp, WCAG, REQUEST_URL } from "./support";

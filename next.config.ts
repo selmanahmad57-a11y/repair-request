@@ -7,6 +7,9 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Dossier de compilation : `.next` sauf pour le serveur de développement des tests e2e (pnpm test:e2e:dev), qui
+  // peut ainsi tourner à côté du serveur de développement du poste (Next.js n'en autorise qu'un par dossier).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   // Projet de conditions d'utilisation lu à l'exécution par /[locale]/terms (lib/legal/draft.ts).
   outputFileTracingIncludes: { "/[locale]/terms": ["./docs/juriste/conditions-utilisation-projet.md"] },
   // F3 — photos et message vocal envoyés par action serveur (1 Mo par défaut) : voir lib/media/transport.ts.

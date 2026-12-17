@@ -111,6 +111,12 @@ jobs:
           pnpm catalog:import
 
       - run: pnpm exec playwright install --with-deps chromium
+      # Serveur de développement (pnpm dev, CSP assouplie) : parcours complet de la demande, aucune erreur de console
+      # ni violation de CSP. Rapide, il passe avant la suite complète sur le build de production.
+      - name: Parcours complet sur pnpm dev
+        env:
+          DATABASE_URL: ${{ steps.neon.outputs.db_url_pooled }}
+        run: pnpm test:e2e:dev
       - run: pnpm build
       - name: Tests e2e
         env:

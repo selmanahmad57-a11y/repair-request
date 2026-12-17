@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 
 /** Choisit l'option dont le libellé commence par le texte donné (les libellés de génération portent les années). */
 async function choose(page: Page, field: string, label: string | RegExp) {

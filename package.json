@@ -15,6 +15,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:dev": "E2E_DEV=1 playwright test",
     "i18n:generate": "tsx scripts/gen-locales.ts",
     "i18n:check": "tsx scripts/i18n-check.ts",
     "i18n:review": "tsx scripts/i18n-review.ts",

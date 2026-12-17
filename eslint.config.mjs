@@ -27,5 +27,25 @@ export default defineConfig([
       ],
     },
   },
-  globalIgnores([".next/**", "node_modules/**", "drizzle/**", "playwright-report/**", "test-results/**", "next-env.d.ts"]),
+  {
+    // Tests e2e : `test` vient de tests/e2e/test.ts, qui fait échouer le test sur toute erreur de console ou violation
+    // de CSP. Importé directement de Playwright, il passerait outre ce garde-fou.
+    files: ["tests/e2e/**/*.ts"],
+    ignores: ["tests/e2e/test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@playwright/test",
+              importNames: ["test"],
+              message: "Importer `test` depuis ./test (garde-fou console et CSP).",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  globalIgnores([".next/**", ".next-e2e-dev/**", "node_modules/**", "drizzle/**", "playwright-report/**", "test-results/**", "next-env.d.ts"]),
 ]);

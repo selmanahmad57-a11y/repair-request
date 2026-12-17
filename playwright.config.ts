@@ -9,13 +9,20 @@ loadEnv({ path: [".env.local"], quiet: true });
 
 const ci = Boolean(process.env.CI);
 /**
+ * pnpm test:e2e:dev (E2E_DEV=1) : parcours complet (full-journey.spec.ts) sur le serveur de développement (`next dev`),
+ * dans son propre dossier de compilation (NEXT_DIST_DIR) pour tourner à côté de celui du poste. Vérifie que le
+ * développement reste utilisable (CSP assouplie, aucune erreur de console). Compilation à la première visite de chaque
+ * page : délais longs.
+ */
+const devServer = process.env.E2E_DEV === "1";
+/**
  * Serveur testé :
  * - CI : `pnpm start` (build fait avant) sur le port 3000 ;
  * - poste local : build de production lancé par Playwright sur un port dédié (E2E_PORT, 3100 par défaut), jamais le
  *   serveur de développement en cours (port 3000), dont les variables d'environnement ne sont pas maîtrisées ;
  * - PLAYWRIGHT_BASE_URL : serveur déjà lancé par ailleurs, à démarrer soi-même avec les variables de e2eEnv.
  */
-const port = process.env.E2E_PORT ?? (ci ? "3000" : "3100");
+const port = process.env.E2E_PORT ?? (ci ? "3000" : devServer ? "3200" : "3100");
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${port}`;
 /**
  * Navigateur installé à utiliser à la place de celui de Playwright (ex. « chrome » pour Google Chrome) : utile quand
@@ -52,13 +59,23 @@ Object.assign(process.env, e2eEnv);
 
 export default defineConfig({
   testDir: "tests/e2e",
+  ...(devServer
+    ? {
+        testMatch: "full-journey.spec.ts",
+        // hardcode-ok: délais du serveur de développement (compilation à la première visite), techniques
+        timeout: 600_000,
+        expect: { timeout: 60_000 },
+      }
+    : {}),
   forbidOnly: ci,
   retries: ci ? 1 : 0,
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "list",
-  use: { baseURL, trace: "retain-on-failure" },
+  // hardcode-ok: délai de navigation du serveur de développement, technique
+  use: { baseURL, trace: "retain-on-failure", ...(devServer ? { navigationTimeout: 120_000 } : {}) },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], channel } },
-    { name: "mobile", use: { ...devices["Pixel 7"], channel } },
+    // Serveur de développement : un seul navigateur suffit (on vérifie le serveur, pas la mise en page).
+    ...(devServer ? [] : [{ name: "mobile", use: { ...devices["Pixel 7"], channel } }]),
   ],
   webServer: [
     // Services externes factices (registre des entreprises, géocodage). Aucun appel aux API réelles.
@@ -71,13 +88,13 @@ export default defineConfig({
       ? []
       : [
           {
-            command: ci ? "pnpm start" : `pnpm build && pnpm start --port ${port}`,
+            command: devServer ? `pnpm dev --port ${port}` : ci ? "pnpm start" : `pnpm build && pnpm start --port ${port}`,
             url: baseURL,
-            env: e2eEnv,
+            env: devServer ? { ...e2eEnv, NEXT_DIST_DIR: ".next-e2e-dev" } : e2eEnv,
             // Jamais un serveur déjà lancé : ses variables ne seraient pas celles des tests.
             reuseExistingServer: false,
             // Local : le build précède le démarrage.
-            timeout: (ci ? 60 : 600) * 1000,
+            timeout: (ci && !devServer ? 60 : 600) * 1000,
           },
         ]),
   ],

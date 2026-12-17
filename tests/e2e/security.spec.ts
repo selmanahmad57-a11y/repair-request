@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { seedGarage } from "./fixtures";
 import { garageRun } from "./garage-support";
 import { useOwnIp as ownIp } from "./support";

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { openDescribe } from "./describe-support";
 import { trackRequests, useOwnIp } from "./support";
 

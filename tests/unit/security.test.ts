@@ -29,7 +29,15 @@ describe("en-têtes de sécurité", () => {
     expect(policy).not.toContain("unsafe-inline");
     expect(policy).not.toContain("unsafe-eval");
     expect(policy).not.toMatch(/https?:/);
-    expect(contentSecurityPolicy("abc123", { dev: true })).toContain("'unsafe-eval'");
+  });
+
+  it("CSP du serveur de développement : eval et styles en ligne autorisés, scripts toujours limités au nonce", () => {
+    const policy = contentSecurityPolicy("abc123", { dev: true });
+    expect(policy).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic' 'unsafe-eval'");
+    // Un nonce dans style-src ferait ignorer 'unsafe-inline' par le navigateur.
+    expect(policy).toContain("style-src 'self' 'unsafe-inline';");
+    expect(policy).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(policy).not.toMatch(/https?:/);
   });
 
   it("nonce aléatoire de 128 bits", () => {

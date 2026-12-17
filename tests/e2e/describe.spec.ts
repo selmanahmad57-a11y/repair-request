@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import sharp from "sharp";
 import { describeIssue, openDescribe } from "./describe-support";
 import { trackRequests, useOwnIp, WCAG } from "./support";
