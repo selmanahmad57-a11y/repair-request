@@ -12,6 +12,8 @@ export interface Country {
   currency: string;
   vatRatePercent: number;
   platePattern: string;
+  /** Exemple de plaque affiché (format du pays) ; null : aucun exemple. */
+  plateExample: string | null;
   defaultLanguage: string;
   timezone: string;
   active: boolean;

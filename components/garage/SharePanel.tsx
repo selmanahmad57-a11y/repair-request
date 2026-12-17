@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 interface Props {
   url: string;
@@ -11,11 +11,24 @@ interface Props {
   garageName: string;
 }
 
+const noSubscription = () => () => undefined;
+/**
+ * Partage natif disponible : toujours faux au rendu serveur et pendant l'hydratation (même HTML des deux côtés), puis
+ * lu dans le navigateur. Le lire directement au rendu faisait diverger l'hydratation sur les navigateurs qui le
+ * proposent (la plupart des téléphones).
+ */
+const useCanShare = () =>
+  useSyncExternalStore(
+    noSubscription,
+    () => typeof navigator.share === "function",
+    () => false,
+  );
+
 /** Lien de la page publique (copie, partage natif si disponible) et QR code téléchargeable. */
 export function SharePanel({ url, qrDataUrl, qrFileName, garageName }: Props) {
   const t = useTranslations("GaragePage.share");
   const [status, setStatus] = useState<"copied" | "copyFailed" | null>(null);
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const canShare = useCanShare();
 
   async function copy() {
     try {

@@ -8,7 +8,8 @@ import type { VehicleType } from "@/lib/garages/capabilities";
 interface Props {
   /** Sélection du véhicule à renvoyer telle quelle : l'action la revalide contre le référentiel. */
   selection: Record<string, string>;
-  plateExample: string;
+  /** Exemple de plaque au format du pays (fiche du pays) ; null : aucun exemple. */
+  plateExample: string | null;
   /** Paramètre vehicle.types ; le premier est présélectionné. */
   vehicleTypes: readonly VehicleType[];
 }
@@ -26,19 +27,21 @@ export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
       {Object.entries(selection).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
-      <fieldset>
+      <fieldset className="field">
         <legend>{t("vehicleType")}</legend>
-        {vehicleTypes.map((value) => (
-          <div key={value} className="choice-inline">
-            <input type="radio" id={`vehicleType-${value}`} name="vehicleType" value={value} defaultChecked={value === vehicleType} />
-            <label htmlFor={`vehicleType-${value}`}>{options(`vehicleTypes.${value}`)}</label>
-          </div>
-        ))}
+        <div className="choices">
+          {vehicleTypes.map((value) => (
+            <label key={value} className="choice" htmlFor={`vehicleType-${value}`}>
+              <input type="radio" id={`vehicleType-${value}`} name="vehicleType" value={value} defaultChecked={value === vehicleType} />
+              {options(`vehicleTypes.${value}`)}
+            </label>
+          ))}
+        </div>
       </fieldset>
       <div className="field">
         <label htmlFor="plate">{t("plateLabel")}</label>
         <p id="plate-hint" className="field__hint">
-          {t("plateHint", { example: plateExample })}
+          {plateExample ? t("plateHint", { example: plateExample }) : t("plateHintNoExample")}
         </p>
         <input
           id="plate"
@@ -47,13 +50,14 @@ export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
+          placeholder={plateExample ?? undefined}
           defaultValue={state.plate}
           aria-invalid={plateError || undefined}
           aria-describedby={plateError ? "plate-hint plate-error" : "plate-hint"}
         />
         {plateError && (
           <p id="plate-error" className="field__error" role="alert">
-            {t("plateInvalid", { example: plateExample })}
+            {plateExample ? t("plateInvalid", { example: plateExample }) : t("plateInvalidNoExample")}
           </p>
         )}
       </div>
@@ -67,9 +71,15 @@ export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
           {t("vehicleInvalid")}
         </p>
       )}
-      <button type="submit" className="button" disabled={pending}>
-        {t("createRequest")}
-      </button>
+      {/* Seul bouton « Continuer » de la page, fixé en bas de l'écran comme dans la maquette. */}
+      <div className="step-bar">
+        <button type="submit" className="button step-bar__submit" disabled={pending} aria-describedby="vehicle-next">
+          {t("createRequest")}
+        </button>
+        <p id="vehicle-next" className="step-bar__next">
+          {t("nextStep")}
+        </p>
+      </div>
     </form>
   );
 }

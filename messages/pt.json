@@ -54,7 +54,6 @@
     "choose": "Escolher…",
     "continue": "Continuar",
     "summaryTitle": "O seu veículo",
-    "change": "Alterar",
     "noModels": "Não há modelos disponíveis para esta marca.",
     "sourcesTitle": "Fontes dos dados dos veículos",
     "sourceLicense": "Licença: {license}",
@@ -71,7 +70,7 @@
     "suggestionFrom": "desde {start}",
     "stepTitle": "Ou escolha passo a passo",
     "changeTitle": "Alterar o veículo",
-    "requestTitle": "Matrícula",
+    "requestTitle": "Tipo de veículo e matrícula",
     "plateLabel": "Matrícula (opcional)",
     "plateHint": "Formato: {example}. É cifrada e só será visível para as oficinas que receberem o seu pedido.",
     "plateInvalid": "Este número não corresponde ao formato esperado ({example}). Corrija-o ou deixe o campo vazio.",
@@ -80,7 +79,18 @@
     "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
     "preferredGarage": "Pedido de orçamento para a oficina {name}.",
     "forgetPreferredGarage": "Não escolher esta oficina",
-    "vehicleType": "Tipo de veículo"
+    "vehicleType": "Tipo de veículo",
+    "kicker": "Novo pedido de orçamento",
+    "backHome": "Voltar à página inicial",
+    "update": "Atualizar o veículo",
+    "searchAgain": "Procurar outro veículo",
+    "displacementRange": "Entre {min, number} e {max, number} cm³.",
+    "powerRange": "Entre {min, number} e {max, number} cv.",
+    "displacementOutOfRange": "Indique uma cilindrada entre {min, number} e {max, number} cm³, ou deixe o campo vazio.",
+    "powerOutOfRange": "Indique uma potência entre {min, number} e {max, number} cv, ou deixe o campo vazio.",
+    "plateHintNoExample": "É encriptada e só será visível para as oficinas que receberem o seu pedido.",
+    "plateInvalidNoExample": "Este número não corresponde ao formato esperado. Corrija-o ou deixe o campo vazio.",
+    "nextStep": "Próxima etapa: escolher as avarias."
   },
   "Request": {
     "metaTitle": "O seu pedido",
@@ -103,7 +113,6 @@
     "metaTitle": "Qual é o problema?",
     "title": "Qual é o problema?",
     "backToRequest": "Voltar ao meu pedido",
-    "step": "Passo {current} de {total} · {name}",
     "searchLabel": "Procurar um sintoma ou uma peça",
     "searchPlaceholder": "Ex.: chia quando travo",
     "searchClear": "Apagar a pesquisa",
@@ -688,6 +697,7 @@
   "Journey": {
     "toClarify": "A esclarecer (descrição livre)",
     "back": "Voltar ao meu pedido",
+    "progress": "Passo {current} de {total} · {name}",
     "coverage": "cobre {covered} de {total}",
     "steps": {
       "title": "Etapas do seu pedido",

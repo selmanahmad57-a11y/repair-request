@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { saveGaragesAction } from "@/app/[locale]/request/journey-actions";
+import { StepHeader } from "@/components/request/StepHeader";
 import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { loadCatalog } from "@/lib/catalog/repository";
@@ -47,10 +48,8 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
   const label = (key: string | null) => issueLabel(key, catalog) ?? t("toClarify");
 
   return (
-    <>
-      <p>
-        <Link href={`/request/${token}`}>{t("back")}</Link>
-      </p>
+    <div className="journey">
+      <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="garages" />
       <h1>{t("garages.title")}</h1>
       <p className="lead">{t("garages.intro", { max })}</p>
       {preferredMissing && request.preferredGarageName && (
@@ -112,11 +111,13 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
               </p>
             )}
           </fieldset>
-          <button type="submit" className="button" data-testid="garages-submit">
-            {t("garages.submit")}
-          </button>
+          <div className="step-bar">
+            <button type="submit" className="button step-bar__submit" data-testid="garages-submit">
+              {t("garages.submit")}
+            </button>
+          </div>
         </form>
       )}
-    </>
+    </div>
   );
 }

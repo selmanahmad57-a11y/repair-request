@@ -31,6 +31,8 @@ test.describe("F1 — recherche du véhicule", () => {
     await page.getByRole("searchbox").fill("clio 4 diesel");
     await page.locator(".vehicle-search__result").first().click();
     await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+    // La sélection pas à pas est repliée sous « Modifier le véhicule ».
+    await page.getByTestId("vehicle-change").getByText("Modifier le véhicule").click();
     const make = page.getByLabel("Marque", { exact: true });
     await expect(make.locator("option:checked")).toHaveText("Renault");
     await expect(page.getByLabel("Modèle", { exact: true }).locator("option:checked")).toHaveText("Clio");

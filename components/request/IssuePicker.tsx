@@ -414,11 +414,11 @@ export function IssuePicker(props: Props) {
             <input type="hidden" name="token" value={token} />
             {hydrated && [...selected].map((id) => <input key={id} type="hidden" name="issue" value={id} />)}
           </form>
-          <div className="issue-picker__bar">
+          <div className="step-bar">
             <button
               type="submit"
               form={FORM_ID}
-              className="button issue-picker__submit"
+              className="button step-bar__submit"
               // Sans JavaScript, le bouton reste actif : le serveur répond « Cochez au moins une panne ».
               disabled={hydrated && selected.size === 0}
               aria-describedby="issues-next"
@@ -426,7 +426,7 @@ export function IssuePicker(props: Props) {
             >
               {t("continue", { count: selected.size })}
             </button>
-            <p id="issues-next" className="issue-picker__next">
+            <p id="issues-next" className="step-bar__next">
               {t("nextStep")}
             </p>
           </div>

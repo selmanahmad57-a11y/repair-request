@@ -213,7 +213,7 @@ test.describe("F2 — étape « panne » : catalogue filtré selon le véhicule"
     await openTheme(page, "steering_suspension");
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     // Bouton fixé en bas de l'écran.
-    const bar = await page.locator(".issue-picker__bar").boundingBox();
+    const bar = await page.locator(".step-bar").boundingBox();
     expect((bar?.y ?? 0) + (bar?.height ?? 0)).toBeLessThanOrEqual(NARROW.height);
   });
 

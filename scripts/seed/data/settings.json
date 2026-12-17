@@ -542,11 +542,6 @@
     "value": "FR"
   },
   {
-    "key": "plate.example",
-    "countryCode": "FR",
-    "value": "AB-123-CD"
-  },
-  {
     "key": "garage.registry_cache_hours",
     "countryCode": null,
     "value": 24
@@ -640,6 +635,22 @@
       "four_by_four",
       "motorhome"
     ]
+  },
+  {
+    "key": "vehicle.displacement_cc_range",
+    "countryCode": null,
+    "value": {
+      "min": 49,
+      "max": 8400
+    }
+  },
+  {
+    "key": "vehicle.power_hp_range",
+    "countryCode": null,
+    "value": {
+      "min": 4,
+      "max": 1600
+    }
   },
   {
     "key": "garage.specialties",

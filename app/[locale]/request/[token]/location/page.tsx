@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { saveLocationAction } from "@/app/[locale]/request/journey-actions";
 import { GeolocateButton } from "@/components/request/GeolocateButton";
-import { Link, redirect } from "@/i18n/navigation";
+import { StepHeader } from "@/components/request/StepHeader";
+import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { canOpen } from "@/lib/requests/journey";
 import { loadJourney } from "@/lib/requests/journey-service";
@@ -30,10 +31,8 @@ export default async function LocationPage({ params, searchParams }: PageProps<"
   const t = await getTranslations("Journey");
 
   return (
-    <>
-      <p>
-        <Link href={`/request/${token}`}>{t("back")}</Link>
-      </p>
+    <div className="journey">
+      <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="location" />
       <h1>{t("location.title")}</h1>
       <p className="lead">{t("location.intro")}</p>
       {journey.state.hasLocation && (
@@ -62,12 +61,12 @@ export default async function LocationPage({ params, searchParams }: PageProps<"
             </p>
           )}
         </div>
-        <button type="submit" className="button">
+        <button type="submit" className="button step-bar__submit">
           {t("location.submit")}
         </button>
       </form>
       <p>{t("location.or")}</p>
       <GeolocateButton token={token} action={saveLocationAction} />
-    </>
+    </div>
   );
 }

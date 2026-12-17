@@ -14,7 +14,8 @@ const languageSchema = z.object({
   sortOrder: z.number().int(),
 });
 
-const countrySchema = z.object({
+const countrySchema = z
+  .object({
   code: z.string().length(2),
   currency: z.string().refine((code) => Intl.supportedValuesOf("currency").includes(code), "monnaie ISO 4217 inconnue"),
   vatRatePercent: z.number().min(0),
@@ -26,10 +27,17 @@ const countrySchema = z.object({
       return false;
     }
   }, "expression régulière invalide"),
+  // Exemple affiché à l'automobiliste : doit respecter le format du pays (vérifié ci-dessous).
+  plateExample: z.string().min(1).nullable(),
   defaultLanguage: z.string().min(1),
   timezone: z.string().refine((tz) => Intl.supportedValuesOf("timeZone").includes(tz), "fuseau horaire inconnu"),
   active: z.boolean(),
-});
+})
+  .superRefine((country, ctx) => {
+    if (country.plateExample !== null && !new RegExp(country.platePattern).test(country.plateExample)) {
+      ctx.addIssue({ code: "custom", path: ["plateExample"], message: `${country.code} : l'exemple de plaque ne respecte pas plate_pattern` });
+    }
+  });
 
 const settingSchema = z
   .object({ key: z.string(), countryCode: z.string().length(2).nullable(), value: z.unknown() })

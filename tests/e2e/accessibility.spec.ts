@@ -4,7 +4,7 @@ import { locales } from "../../i18n/locales.generated";
 import { readSeedData } from "../../scripts/seed/data";
 import { adminFixture, parisSlot, seedDraftRequest, seedGarage, seedQuote, seedSentRequest, signInGarage } from "./fixtures";
 import { garageRun } from "./garage-support";
-import { trackRequests, useOwnIp, WCAG } from "./support";
+import { sql, trackRequests, useOwnIp, WCAG } from "./support";
 
 /**
  * Audit d'accessibilité (§9, S18 — WCAG 2.1 AA) : chaque page de la plateforme, dans chaque langue active (arabe en
@@ -31,6 +31,8 @@ interface Fixture {
   receivedId: string;
   garageId: number;
   admin: Awaited<ReturnType<typeof adminFixture>>;
+  /** Clio IV diesel choisie (page du véhicule avec récapitulatif, plaque et « Modifier le véhicule »). */
+  vehicle: string;
 }
 let data: Fixture;
 
@@ -46,7 +48,13 @@ test.beforeAll(async () => {
   const sent = await seedSentRequest(garage, requests);
   await seedQuote(garage, sent.requestId, 180, [parisSlot(3, 9), parisSlot(4, 14)]);
   const received = await seedSentRequest(garage, requests);
+  const [clio] = await sql().query(
+    `select mk.id as make, mo.id as model, g.id as generation from vehicle_generations g
+       join vehicle_models mo on mo.id = g.model_id join vehicle_makes mk on mk.id = mo.make_id
+      where mk.name = 'Renault' and mo.name = 'Clio' and g.name = 'Clio IV' limit 1`,
+  );
   data = {
+    vehicle: new URLSearchParams({ make: String(clio?.make), model: String(clio?.model), generation: String(clio?.generation), energy: "diesel" }).toString(),
     slug: garage.slug,
     pendingGarageId: pending.id,
     draftToken: draft.token,
@@ -69,6 +77,9 @@ const GROUPS: Record<string, () => string[]> = {
     "",
     "/vehicle",
     `/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`,
+    `/vehicle?${data.vehicle}`,
+    // Cylindrée hors bornes : « Modifier le véhicule » ouvert, erreur affichée.
+    `/vehicle?${data.vehicle}&displacementCc=1`,
     "/privacy",
     `/garages/${data.slug}`,
     "/garage/login",
