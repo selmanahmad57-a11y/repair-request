@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { journeySummary } from "@/lib/requests/journey-summary";
+import { loadJourney } from "@/lib/requests/journey-service";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { confirmProposalsAction } from "@/app/[locale]/request/actions";
@@ -37,6 +40,9 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
   const request = await getRequestSummaryByToken(token);
   if (!request) notFound();
 
+  const journey = await loadJourney(token);
+  if (!journey) notFound();
+  const summary = await journeySummary(journey, "issues");
   const config = getConfig();
   const [t, analysis, count, minLength, maxLength, maxAnalyses, safetyAlerts, catalog, limits] = await Promise.all([
     getTranslations("Describe"),
@@ -64,7 +70,7 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
   const confirmed = analysis?.confirmedKeys ? new Set(analysis.confirmedKeys) : null;
 
   return (
-    <div className="journey">
+    <JourneyLayout summary={summary}>
       <StepHeader back={{ href: `/request/${token}`, label: t("backToRequest") }} step="issues" />
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro")}</p>
@@ -158,6 +164,6 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
       <p>
         <Link href={`/request/${token}/repair`}>{t("backToCatalog")}</Link>
       </p>
-    </div>
+    </JourneyLayout>
   );
 }

@@ -30,6 +30,8 @@ async function api(page: Page, q: string, energy: string, locale = "fr") {
 async function openDieselCatalog(page: Page) {
   await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
   await page.locator(".vehicle-search__result").first().click();
+  // Le bouton existe avant le choix : attendre que le véhicule soit appliqué.
+  await expect(page.getByTestId("vehicle-selection")).toBeVisible();
   await page.getByRole("button", { name: "Continuer ma demande" }).click();
   await requests.tokenFrom(page);
   await page.getByRole("link", { name: "Choisir la panne" }).click();
@@ -163,6 +165,8 @@ test.describe("F2 — recherche dans le catalogue : interface", () => {
   test("en arabe (RTL) : recherche accessible", async ({ page }) => {
     await page.goto(`/ar/vehicle?${new URLSearchParams({ q: "208 ii كهربائي" })}`);
     await page.locator(".vehicle-search__result").first().click();
+    // Le bouton existe avant le choix : attendre que le véhicule soit appliqué.
+    await expect(page.getByTestId("vehicle-selection")).toBeVisible();
     await page.getByRole("button", { name: "متابعة طلبي" }).click();
     await requests.tokenFrom(page);
     await page.getByRole("link", { name: "اختيار العطل" }).click();

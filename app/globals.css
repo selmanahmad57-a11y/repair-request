@@ -21,6 +21,9 @@
   --space-4: 2.5rem;
   --target-size: 2.75rem;
   --container: 60rem;
+  --line: #c9cfd6; /* bordures décoratives : 1.6:1 — chaque état a sa propre couleur ou son texte */
+  --line-strong: #8a939e; /* contour des champs et menus : 3.2:1 sur blanc (WCAG 1.4.11) */
+  --tint: #e7eef7; /* fond d'un élément actif ou coché : texte principal 14:1 */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Arabic", "Helvetica Neue", Arial, sans-serif;
   line-height: 1.6;
   color: var(--color-text);
@@ -113,27 +116,80 @@ a {
   font-size: 1.25rem;
 }
 
-.language-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  list-style: none;
-  margin: 0;
-  padding: 0;
+/* Menu des langues (en-tête) : bouton globe + langue actuelle, liste dépliée sous le bouton, alignée sur sa fin. */
+.language-menu {
+  position: relative;
 }
 
-.language-switcher__link {
+.language-menu > summary {
+  list-style: none;
+}
+
+.language-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.language-menu__button {
   display: inline-flex;
   align-items: center;
+  gap: 0.375rem;
   min-block-size: var(--target-size);
-  min-inline-size: var(--target-size);
-  padding-inline: var(--space-1);
-  border-radius: var(--radius);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--color-bg);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.language-switcher__link[aria-current="true"] {
+.language-menu__button:hover {
+  background: var(--tint);
+}
+
+.language-menu[open] .language-menu__caret {
+  transform: rotate(180deg);
+}
+
+.language-menu__list {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 0.25rem);
+  z-index: 20;
+  min-inline-size: 12rem;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: var(--color-bg);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12);
+}
+
+.language-menu__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--target-size);
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--color-text);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.language-menu__link:hover {
+  background: var(--tint);
+}
+
+.language-menu__link[aria-current="true"] {
+  color: var(--color-primary);
   font-weight: 700;
-  text-decoration-thickness: 3px;
+}
+
+.language-menu__link[aria-current="true"]::after {
+  content: "✓" / "";
+  margin-inline-start: auto;
 }
 
 .lead {
@@ -1574,4 +1630,254 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-2);
+}
+
+/* Parcours de demande : mise en page. Mobile et tablette : une colonne centrée. Ordinateur (≥ 1024 px) : contenu
+   centré, formulaire à gauche, résumé de la demande à droite (collé en haut au défilement). */
+.journey-layout {
+  max-inline-size: 36rem;
+  margin-inline: auto;
+}
+
+.journey-layout > .journey {
+  max-inline-size: none;
+}
+
+.journey-aside {
+  display: none;
+}
+
+.journey .vehicle-search {
+  margin-block-end: var(--space-2);
+}
+
+@media (min-width: 64rem) {
+  .journey-layout[data-with-aside] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    gap: var(--space-4);
+    align-items: start;
+    max-inline-size: none;
+  }
+
+  .journey-aside {
+    display: grid;
+    gap: var(--space-1);
+    position: sticky;
+    inset-block-start: var(--space-2);
+    padding: var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: var(--color-surface);
+    font-size: 1rem;
+  }
+}
+
+.journey-aside h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.journey-aside p {
+  margin: 0;
+}
+
+.journey-aside__vehicle {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.journey-aside__step,
+.journey-aside__remaining {
+  color: var(--color-muted);
+}
+
+.journey-aside__steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: var(--space-1) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-aside__steps li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-1);
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--color-bg);
+}
+
+.journey-aside__steps li[data-state="current"] {
+  border-color: var(--color-primary);
+  box-shadow: inset 0.25rem 0 0 var(--color-primary);
+}
+
+[dir="rtl"] .journey-aside__steps li[data-state="current"] {
+  box-shadow: inset -0.25rem 0 0 var(--color-primary);
+}
+
+.journey-aside__name {
+  font-weight: 600;
+}
+
+.journey-aside__state {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+}
+
+li[data-state="done"] .journey-aside__state {
+  color: var(--color-success);
+}
+
+li[data-state="current"] .journey-aside__state {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.journey-aside__detail {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+/* Bouton principal : fixé en bas de l'écran sur mobile et tablette, sans jamais rien cacher (un champ qui reçoit le
+   focus défile au-dessus de la barre) ; à la fin du formulaire sur ordinateur. */
+@media (max-width: 63.99rem) {
+  html:has(.step-bar) {
+    scroll-padding-block-end: 8rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  /* Étape « panne » : le fond gris va jusqu'aux bords de l'écran sur mobile ; sur ordinateur, il reste dans la colonne. */
+  .issue-picker__body {
+    margin-inline: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+  }
+
+  .step-bar {
+    position: static;
+    margin-inline: 0;
+    padding: var(--space-1) 0 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-align: start;
+  }
+
+  button.step-bar__submit {
+    inline-size: auto;
+    min-inline-size: 16rem;
+    padding-inline: var(--space-3);
+  }
+}
+
+/* Sélection pas à pas du véhicule (hors de la balise du formulaire, rattachée par l'attribut form) */
+.journey fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.vehicle-fields {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.disclosure .vehicle-fields {
+  margin-block-start: var(--space-2);
+}
+
+/* Grilles régulières de choix (énergies, catégories de véhicule) */
+.choices--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+}
+
+.choices--described {
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.choices--described .choice {
+  align-items: flex-start;
+  padding-block: 0.75rem;
+}
+
+.choices--described .choice input {
+  margin-block-start: 0.125rem;
+  flex: none;
+}
+
+.choice__text {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.choice__hint {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+/* Cylindrée et puissance côte à côte, champs alignés même si les libellés ou les aides n'ont pas la même longueur */
+.field-row--aligned > .field {
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-content: start;
+  row-gap: 0.25rem;
+}
+
+.field-row--aligned > .field > input {
+  align-self: end;
+}
+
+/* Champ à suggestions (marque, modèle) */
+.combobox {
+  position: relative;
+}
+
+.combobox__list {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  z-index: 15;
+  max-block-size: 16rem;
+  overflow-y: auto;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: var(--color-bg);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.12);
+}
+
+.combobox__list[hidden] {
+  display: none;
+}
+
+.combobox__option {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-size);
+  padding-inline: 0.75rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.combobox__option:hover,
+.combobox__option[aria-selected="true"] {
+  background: var(--tint);
+}
+
+.combobox__option[aria-selected="true"] {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { vehicleTypeLabelKey } from "@/lib/garages/capabilities";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { cache } from "react";
@@ -174,7 +175,10 @@ export default async function GaragePublicPage({ params }: PageProps<"/[locale]/
         <section aria-labelledby="vehicle-types-title">
           <h2 id="vehicle-types-title">{t("vehicleTypesTitle")}</h2>
           <p data-testid="garage-vehicle-types">
-            {format.list(profile.acceptedVehicleTypes.map((type) => options(`vehicleTypes.${type}`)))}
+            {format.list(
+              // Catégorie retirée du paramètre vehicle.types depuis (et donc des traductions) : plus affichée.
+              profile.acceptedVehicleTypes.filter((type) => options.has(vehicleTypeLabelKey(type))).map((type) => options(vehicleTypeLabelKey(type))),
+            )}
           </p>
         </section>
       )}

@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
-import { VEHICLE_TYPES, type VehicleType } from "@/lib/garages/capabilities";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { vehicleTypeLabelKey } from "@/lib/garages/capabilities";
+import { StepHeader } from "@/components/request/StepHeader";
+import { progressStepOf } from "@/lib/requests/journey";
+import { journeySummary } from "@/lib/requests/journey-summary";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { issueLabel } from "@/lib/requests/journey-repository";
 import { loadJourney } from "@/lib/requests/journey-service";
@@ -66,12 +70,15 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
   const when = (date: Date) => format.dateTime(date, { dateStyle: "full", timeStyle: "short", timeZone: country?.timezone });
 
   // Paramètre vehicle.types : une valeur retirée de la liste depuis n'est plus affichée.
-  const vehicleTypeLabel = (VEHICLE_TYPES as readonly (string | null)[]).includes(request.vehicleType)
-    ? options(`vehicleTypes.${request.vehicleType as VehicleType}`)
-    : null;
+  const vehicleTypes = await config.getSetting("vehicle.types");
+  const vehicleTypeLabel = request.vehicleType && vehicleTypes.includes(request.vehicleType) ? options(vehicleTypeLabelKey(request.vehicleType)) : null;
+  // Brouillon : étape à faire (la page de la demande sert de sommaire) ; demande envoyée : suivi, sans étapes.
+  const currentStep = journey.next === "sent" ? null : progressStepOf(journey.next);
+  const summary = currentStep ? await journeySummary(journey, currentStep) : undefined;
 
   return (
-    <div className="journey">
+    <JourneyLayout summary={summary}>
+      {currentStep && <StepHeader step={currentStep} />}
       <h1>{draft ? t("title") : tj("tracking.title")}</h1>
       <p className="lead">{draft ? t("intro") : tj("tracking.intro")}</p>
       {justSent && !draft && (
@@ -300,6 +307,6 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
           </ul>
         </section>
       )}
-    </div>
+    </JourneyLayout>
   );
 }

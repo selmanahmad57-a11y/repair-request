@@ -25,6 +25,8 @@ const axe = async (page: Page) => expect((await new AxeBuilder({ page }).withTag
 async function startRequest(page: Page): Promise<string> {
   await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
   await page.locator(".vehicle-search__result").first().click();
+  // Le bouton existe avant le choix : attendre que le véhicule soit appliqué.
+  await expect(page.getByTestId("vehicle-selection")).toBeVisible();
   await page.getByRole("button", { name: "Continuer ma demande" }).click();
   const token = await requests.tokenFrom(page);
   await expect(page.getByTestId("journey-steps").locator("li")).toHaveCount(4);
@@ -200,6 +202,8 @@ test.describe("Parcours de la demande (F4, F7)", () => {
   test("parcours en arabe (RTL) : étapes accessibles", async ({ page }) => {
     await page.goto(`/ar/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
     await page.locator(".vehicle-search__result").first().click();
+    // Le bouton existe avant le choix : attendre que le véhicule soit appliqué.
+    await expect(page.getByTestId("vehicle-selection")).toBeVisible();
     await page.getByRole("button", { name: "متابعة طلبي" }).click();
     const token = await requests.tokenFrom(page);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { saveProfileAction, type ProfileState } from "@/app/[locale]/garage/actions";
-import { GARAGE_KINDS, type Certification, type GarageKind, type Specialty, type VehicleType } from "@/lib/garages/capabilities";
+import { GARAGE_KINDS, vehicleTypeLabelKey, type Certification, type GarageKind, type Specialty, type VehicleType } from "@/lib/garages/capabilities";
 import { hoursFieldName, intervalsOf, SLOTS, type OpeningInterval, type ProfileErrors, type Weekday } from "@/lib/garages/profile";
 import type { ProfileList } from "@/lib/garages/profile-options";
 import type { Energy } from "@/lib/vehicles/selection";
@@ -239,7 +239,7 @@ export function ProfileForm(props: Props) {
         {choices(
           "vehicleTypes",
           props.vehicleTypes,
-          (value) => options(`vehicleTypes.${value as VehicleType}`),
+          (value) => options(vehicleTypeLabelKey(value)),
           vehicleTypes,
           "vehicleTypes",
         )}

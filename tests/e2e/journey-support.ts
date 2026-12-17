@@ -33,6 +33,8 @@ export async function sendRequest(
   await ownIp(client);
   await client.goto(`/${locale}/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
   await client.locator(".vehicle-search__result").first().click();
+  // Le bouton existe avant le choix : attendre que le véhicule soit appliqué.
+  await expect(client.getByTestId("vehicle-selection")).toBeVisible();
   await client.getByRole("button", { name: CREATE_REQUEST[locale] }).click();
   const token = await requests.tokenFrom(client);
 

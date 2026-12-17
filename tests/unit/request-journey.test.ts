@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import { settingSchemas } from "@/lib/config/settings";
 import {
   canOpen,
+  completedProgressSteps,
   nextStep,
+  PROGRESS_STEPS,
+  progressStepOf,
   normalizePhone,
   parseContact,
   parseCoordinates,
@@ -41,6 +44,24 @@ describe("F4 — étapes du parcours", () => {
     expect(canOpen("location", draft)).toBe(false);
     expect(canOpen("garages", { ...located, status: "sent", selectedGarages: 1 })).toBe(false);
     expect(canOpen("sent", { ...located, status: "sent", selectedGarages: 1 })).toBe(true);
+  });
+});
+
+describe("F1, F4 — « Étape n sur 4 »", () => {
+  it("annonce quatre étapes : véhicule, pannes, garages (lieu compris), coordonnées", () => {
+    expect(PROGRESS_STEPS).toEqual(["vehicle", "issues", "garages", "contact"]);
+    expect(progressStepOf("vehicle")).toBe("vehicle");
+    expect(progressStepOf("issues")).toBe("issues");
+    expect(progressStepOf("location")).toBe("garages");
+    expect(progressStepOf("garages")).toBe("garages");
+    expect(progressStepOf("contact")).toBe("contact");
+  });
+
+  it("compte comme faites les étapes renseignées (le véhicule dès que la demande existe)", () => {
+    expect(completedProgressSteps(draft)).toEqual(["vehicle"]);
+    expect(completedProgressSteps({ ...draft, issueCount: 2, hasLocation: true })).toEqual(["vehicle", "issues"]);
+    expect(completedProgressSteps({ ...draft, issueCount: 2, hasLocation: true, selectedGarages: 1 })).toEqual(["vehicle", "issues", "garages"]);
+    expect(completedProgressSteps({ ...draft, status: "sent", issueCount: 1, hasLocation: true, selectedGarages: 1 })).toEqual([...PROGRESS_STEPS]);
   });
 });
 

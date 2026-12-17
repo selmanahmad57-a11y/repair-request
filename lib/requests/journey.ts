@@ -9,6 +9,26 @@ import type { FormFields } from "@/lib/garages/profile";
 export const JOURNEY_STEPS = ["issues", "location", "garages", "contact", "sent"] as const;
 export type JourneyStep = (typeof JOURNEY_STEPS)[number];
 
+/**
+ * Étapes annoncées à l'automobiliste (« Étape n sur 4 ») : le véhicule, puis les pannes, les garages (lieu compris,
+ * qui sert à les trouver) et les coordonnées. L'envoi n'en est pas une.
+ */
+export const PROGRESS_STEPS = ["vehicle", "issues", "garages", "contact"] as const;
+export type ProgressStep = (typeof PROGRESS_STEPS)[number];
+
+/** Étape annoncée pour une page du parcours (le lieu fait partie de l'étape « garages »). */
+export function progressStepOf(step: Exclude<JourneyStep, "sent"> | "vehicle"): ProgressStep {
+  return step === "location" ? "garages" : step;
+}
+
+/** Étapes annoncées déjà faites, d'après l'état d'une demande (le véhicule l'est dès que la demande existe). */
+export function completedProgressSteps(state: JourneyState): ProgressStep[] {
+  if (state.status !== "draft") return [...PROGRESS_STEPS];
+  return PROGRESS_STEPS.filter(
+    (step) => step === "vehicle" || (step === "issues" && state.issueCount > 0) || (step === "garages" && state.selectedGarages > 0),
+  );
+}
+
 export interface JourneyState {
   status: string;
   issueCount: number;

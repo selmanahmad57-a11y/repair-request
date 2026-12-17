@@ -3,17 +3,20 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { redactPersonalData } from "@/lib/text/redact";
 import { ENERGIES } from "@/lib/vehicles/selection";
-import { VEHICLE_TYPES } from "@/lib/garages/capabilities";
 
 /**
  * S13 — jeu de test de qualité de l'analyse IA (tests/ai-quality/descriptions.json). Préparé à l'avance, exécuté
  * seulement une fois le compte Google Cloud créé. Ce test vérifie le jeu lui-même, jamais l'IA.
  */
 const LANGUAGES = ["fr", "en", "ar", "pt"] as const;
+/** Catégories de véhicule du paramètre vehicle.types (données de référence). */
+const VEHICLE_TYPES = (JSON.parse(readFileSync("scripts/seed/data/settings.json", "utf8")) as { key: string; value: unknown }[]).find(
+  (setting) => setting.key === "vehicle.types",
+)?.value as string[];
 const caseSchema = z.object({
   id: z.string().regex(/^(fr|en|ar|pt)-\d{2}$/),
   language: z.enum(LANGUAGES),
-  vehicle: z.object({ energy: z.enum(ENERGIES), vehicleType: z.enum(VEHICLE_TYPES) }),
+  vehicle: z.object({ energy: z.enum(ENERGIES), vehicleType: z.string().refine((type) => VEHICLE_TYPES.includes(type)) }),
   text: z.string().min(1),
   tags: z.array(z.enum(["typo", "vague", "dialect", "arabizi", "pt-BR"])),
   expected: z.object({

@@ -9,7 +9,9 @@
     "languageNav": "Choose a language",
     "disclaimer": "This platform does not diagnose or repair vehicles. The quote is binding on the garage.",
     "privacy": "Privacy policy",
-    "terms": "Terms of use"
+    "terms": "Terms of use",
+    "languageButton": "Language: {language}",
+    "sources": "Data sources"
   },
   "Home": {
     "title": "Get your car repaired at a firm price",
@@ -52,12 +54,8 @@
     "displacement": "Engine size in cc (optional)",
     "power": "Power in hp (optional)",
     "choose": "Choose…",
-    "continue": "Continue",
     "summaryTitle": "Your vehicle",
     "noModels": "No models are available for this make.",
-    "sourcesTitle": "Vehicle data sources",
-    "sourceLicense": "Licence: {license}",
-    "sourceUpdated": "Licence: {license} — data updated: {date}",
     "displacementValue": "{value, number} cc",
     "powerKwValue": "{value, number} kW",
     "searchTitle": "Search for your vehicle",
@@ -69,12 +67,10 @@
     "suggestionYears": "{start}–{end}",
     "suggestionFrom": "since {start}",
     "stepTitle": "Or choose step by step",
-    "changeTitle": "Change the vehicle",
     "requestTitle": "Vehicle type and plate",
     "plateLabel": "Registration plate (optional)",
     "plateHint": "Format: {example}. It is encrypted and only visible to the garages that receive your request.",
     "plateInvalid": "This number does not match the expected format ({example}). Correct it or leave the field empty.",
-    "vehicleInvalid": "This vehicle is no longer available. Please choose it again.",
     "createRequest": "Continue my request",
     "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Quote request for the garage {name}.",
@@ -82,15 +78,19 @@
     "vehicleType": "Vehicle type",
     "kicker": "New quote request",
     "backHome": "Back to home",
-    "update": "Update the vehicle",
-    "searchAgain": "Search for another vehicle",
     "displacementRange": "Between {min, number} and {max, number} cc.",
     "powerRange": "Between {min, number} and {max, number} hp.",
     "displacementOutOfRange": "Enter an engine size between {min, number} and {max, number} cc, or leave the field empty.",
     "powerOutOfRange": "Enter a power between {min, number} and {max, number} hp, or leave the field empty.",
     "plateHintNoExample": "It is encrypted and only visible to the garages that receive your request.",
     "plateInvalidNoExample": "This number does not match the expected format. Correct it or leave the field empty.",
-    "nextStep": "Next step: choose the problems."
+    "nextStep": "Next step: choose the problems.",
+    "change": "Change vehicle",
+    "vehicleTypeHints": {
+      "car": "Passenger car, SUVs and 4x4s included (registration certificate, box J.1: VP).",
+      "van": "Van of up to 3.5 t (registration certificate, box J.1: CTTE).",
+      "motorhome": "Vehicle fitted out to live in (registration certificate, box J.1: VASP)."
+    }
   },
   "Request": {
     "metaTitle": "Your request",
@@ -614,8 +614,7 @@
     },
     "vehicleTypes": {
       "car": "Car",
-      "van": "Van",
-      "four_by_four": "4x4",
+      "van": "Light van",
       "motorhome": "Motorhome"
     },
     "certifications": {
@@ -830,7 +829,26 @@
       "expired": "No reply"
     },
     "separator": " — ",
-    "inParentheses": "({text})"
+    "inParentheses": "({text})",
+    "progressSteps": {
+      "vehicle": "Vehicle",
+      "issues": "Issues",
+      "garages": "Garages",
+      "contact": "Contact details"
+    },
+    "aside": {
+      "title": "Your request",
+      "noVehicle": "Vehicle not chosen yet",
+      "vehicleSeparator": " · ",
+      "states": {
+        "done": "Done",
+        "current": "In progress",
+        "todo": "To do"
+      },
+      "remaining": "{count, plural, =0 {Everything is filled in} one {# step left} other {# steps left}}",
+      "issues": "{count, plural, one {# issue} other {# issues}}",
+      "garages": "{count, plural, one {# garage chosen} other {# garages chosen}}"
+    }
   },
   "GarageRequests": {
     "title": "Requests received",
@@ -1171,5 +1189,17 @@
     "draftNotice": "Draft awaiting legal review: this text may still change before launch.",
     "frenchOnly": "Until it has been reviewed, this draft is available in French only; translations will follow.",
     "privacyLink": "See also the privacy policy"
+  },
+  "Combobox": {
+    "hint": "Type a few letters, then choose from the list (up and down arrows, then Enter).",
+    "results": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "noMatch": "No suggestions: check the spelling.",
+    "listLabel": "Suggestions: {field}"
+  },
+  "Sources": {
+    "title": "Data sources",
+    "intro": "Vehicle information (makes, models, versions) comes from open data:",
+    "sourceLicense": "Licence: {license}",
+    "sourceUpdated": "Licence: {license} — data updated: {date}"
   }
 }

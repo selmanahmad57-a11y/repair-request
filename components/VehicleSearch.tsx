@@ -14,13 +14,15 @@ interface Props {
   /** Résultats calculés côté serveur (fonctionne sans JavaScript), ou null si aucune recherche. */
   initialSuggestions: VehicleSuggestion[] | null;
   minQueryLength: number;
+  /** Élément du titre : h3 dans « Changer de véhicule », sous le titre « Votre véhicule ». */
+  heading?: "h2" | "h3";
 }
 
 /**
  * Barre de recherche des véhicules (F1). Sans JavaScript : formulaire GET, résultats rendus par le serveur.
  * Avec JavaScript : suggestions en direct (API /api/vehicles/search), annoncées aux lecteurs d'écran.
  */
-export function VehicleSearch({ initialQuery, initialSuggestions, minQueryLength }: Props) {
+export function VehicleSearch({ initialQuery, initialSuggestions, minQueryLength, heading: Heading = "h2" }: Props) {
   const t = useTranslations("Vehicle");
   const [query, setQuery] = useState(initialQuery);
   const [suggestions, setSuggestions] = useState(initialSuggestions);
@@ -65,7 +67,7 @@ export function VehicleSearch({ initialQuery, initialSuggestions, minQueryLength
 
   return (
     <section className="vehicle-search" aria-labelledby="vehicle-search-title">
-      <h2 id="vehicle-search-title">{t("searchTitle")}</h2>
+      <Heading id="vehicle-search-title">{t("searchTitle")}</Heading>
       <form method="get" role="search" className="vehicle-search__form">
         <label htmlFor="vehicle-search-input">{t("searchLabel")}</label>
         <p id="vehicle-search-hint" className="field__hint">

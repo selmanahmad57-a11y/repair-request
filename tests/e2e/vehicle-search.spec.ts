@@ -17,25 +17,24 @@ test.describe("F1 — recherche du véhicule", () => {
     const first = page.locator(".vehicle-search__result").first();
     await expect(first).toContainText("Renault Clio Clio IV");
     await expect(first).toContainText("Diesel");
-    await expect(page.getByRole("status")).toContainText("trouvé");
+    await expect(page.locator(".vehicle-search__status")).toContainText("trouvé");
 
     const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
 
     await first.click();
-    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+    await expect(page.getByTestId("vehicle-selection").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
   });
 
   test("après une suggestion, la sélection pas à pas reprend les valeurs choisies", async ({ page }) => {
     await page.goto("/fr/vehicle");
     await page.getByRole("searchbox").fill("clio 4 diesel");
     await page.locator(".vehicle-search__result").first().click();
-    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
-    // La sélection pas à pas est repliée sous « Modifier le véhicule ».
-    await page.getByTestId("vehicle-change").getByText("Modifier le véhicule").click();
-    const make = page.getByLabel("Marque", { exact: true });
-    await expect(make.locator("option:checked")).toHaveText("Renault");
-    await expect(page.getByLabel("Modèle", { exact: true }).locator("option:checked")).toHaveText("Clio");
+    await expect(page.getByTestId("vehicle-selection").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+    // La sélection pas à pas est repliée sous « Changer de véhicule ».
+    await page.getByTestId("vehicle-change").getByText("Changer de véhicule").click();
+    await expect(page.getByRole("combobox", { name: "Marque", exact: true })).toHaveValue("Renault");
+    await expect(page.getByRole("combobox", { name: "Modèle", exact: true })).toHaveValue("Clio");
     await expect(page.getByRole("radio", { name: "Diesel" })).toBeChecked();
   });
 
@@ -70,7 +69,7 @@ test.describe("F1 — recherche du véhicule", () => {
 
   test("aucun résultat : message et sélection pas à pas toujours disponible", async ({ page }) => {
     await page.goto("/fr/vehicle?q=zzqxw");
-    await expect(page.getByRole("status")).toHaveText(/Aucun véhicule trouvé/);
+    await expect(page.locator(".vehicle-search__status")).toHaveText(/Aucun véhicule trouvé/);
     await expect(page.getByLabel("Marque", { exact: true })).toBeVisible();
   });
 

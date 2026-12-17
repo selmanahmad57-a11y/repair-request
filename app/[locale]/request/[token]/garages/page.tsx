@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { journeySummary } from "@/lib/requests/journey-summary";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { saveGaragesAction } from "@/app/[locale]/request/journey-actions";
@@ -39,7 +41,8 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
     loadCatalog(locale),
   ]);
   const t = await getTranslations("Journey");
-  const format = await getFormatter();
+
+  const summary = await journeySummary(journey, "garages");  const format = await getFormatter();
   const { request, issues, recipients } = journey;
   const chosen = new Set(
     recipients.length > 0 ? recipients.map((r) => r.garageId) : request.preferredGarageId !== null ? [request.preferredGarageId] : [],
@@ -48,7 +51,7 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
   const label = (key: string | null) => issueLabel(key, catalog) ?? t("toClarify");
 
   return (
-    <div className="journey">
+    <JourneyLayout summary={summary}>
       <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="garages" />
       <h1>{t("garages.title")}</h1>
       <p className="lead">{t("garages.intro", { max })}</p>
@@ -118,6 +121,6 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
           </div>
         </form>
       )}
-    </div>
+    </JourneyLayout>
   );
 }
