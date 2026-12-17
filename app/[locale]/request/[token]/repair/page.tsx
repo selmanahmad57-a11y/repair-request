@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Icon } from "@/components/icons/Icon";
 import { IssuePicker } from "@/components/request/IssuePicker";
+import { StepHeader } from "@/components/request/StepHeader";
 import { SafetyAlerts } from "@/components/safety/SafetyAlerts";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
 import { frequentEntries, pickerThemes } from "@/lib/catalog/picker";
@@ -16,7 +16,6 @@ import { getServerEnv } from "@/lib/env";
 import { clientIp } from "@/lib/http/client-ip";
 import { saveIssuesAction } from "@/app/[locale]/request/journey-actions";
 import { recordRepairSearchMissAction } from "./actions";
-import { JOURNEY_STEPS } from "@/lib/requests/journey";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { listRequestItems } from "@/lib/requests/journey-repository";
 import { isAcceptableToken } from "@/lib/requests/token";
@@ -27,9 +26,6 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/request/
   const t = await getTranslations({ locale: locale as Locale, namespace: "Repair" });
   return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
-
-/** Étapes affichées dans la barre de progression (l'envoi n'en est pas une). */
-const STEPS = JOURNEY_STEPS.filter((step) => step !== "sent");
 
 /**
  * F2, F4 étape 1 — choix des pannes dans le catalogue filtré selon le véhicule (énergie) : recherche en direct
@@ -51,7 +47,6 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
 
   const t = await getTranslations("Repair");
   const tv = await getTranslations("Vehicle");
-  const tj = await getTranslations("Journey");
   const config = getConfig();
   const [selected, maxIssues, catalog, minQueryLength, safetyAlerts, frequentKeys, frequentMax] = await Promise.all([
     listRequestItems(request.id),
@@ -96,25 +91,12 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   const model = request.generationName?.startsWith(request.modelName ?? "") ? null : request.modelName;
   const vehicle = [request.makeName, model, request.generationName].filter((part): part is string => Boolean(part)).join(" ");
   const engine = [request.variantLabel, tv(`energies.${request.energy}`)].filter((part): part is string => Boolean(part)).join(" ");
-  const current = STEPS.indexOf("issues") + 1;
 
   return (
-    <div className="repair-step">
-      <header className="repair-step__header">
-        <Link href={`/request/${token}`} className="repair-step__back" aria-label={t("backToRequest")} data-testid="back-to-request">
-          <Icon name="chevron" className="icon--flip" />
-        </Link>
-        <div className="repair-step__progress">
-          <p className="repair-step__step">{t("step", { current, total: STEPS.length, name: tj("steps.issues") })}</p>
-          <ol className="repair-step__bars" aria-hidden="true">
-            {STEPS.map((step, index) => (
-              <li key={step} data-done={index < current || undefined} />
-            ))}
-          </ol>
-        </div>
-      </header>
+    <div className="journey">
+      <StepHeader back={{ href: `/request/${token}`, label: t("backToRequest") }} step="issues" />
       <h1>{t("title")}</h1>
-      <p className="repair-step__vehicle" data-testid="vehicle">
+      <p className="journey__vehicle" data-testid="vehicle">
         <Icon name="car" />
         <span>{[vehicle, engine].filter(Boolean).join(" · ")}</span>
       </p>

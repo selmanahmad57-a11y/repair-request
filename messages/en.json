@@ -54,7 +54,6 @@
     "choose": "Choose…",
     "continue": "Continue",
     "summaryTitle": "Your vehicle",
-    "change": "Change",
     "noModels": "No models are available for this make.",
     "sourcesTitle": "Vehicle data sources",
     "sourceLicense": "Licence: {license}",
@@ -71,7 +70,7 @@
     "suggestionFrom": "since {start}",
     "stepTitle": "Or choose step by step",
     "changeTitle": "Change the vehicle",
-    "requestTitle": "Registration plate",
+    "requestTitle": "Vehicle type and plate",
     "plateLabel": "Registration plate (optional)",
     "plateHint": "Format: {example}. It is encrypted and only visible to the garages that receive your request.",
     "plateInvalid": "This number does not match the expected format ({example}). Correct it or leave the field empty.",
@@ -80,7 +79,18 @@
     "rateLimited": "Too many requests have been created from your connection. Please try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Quote request for the garage {name}.",
     "forgetPreferredGarage": "Don't choose this garage",
-    "vehicleType": "Vehicle type"
+    "vehicleType": "Vehicle type",
+    "kicker": "New quote request",
+    "backHome": "Back to home",
+    "update": "Update the vehicle",
+    "searchAgain": "Search for another vehicle",
+    "displacementRange": "Between {min, number} and {max, number} cc.",
+    "powerRange": "Between {min, number} and {max, number} hp.",
+    "displacementOutOfRange": "Enter an engine size between {min, number} and {max, number} cc, or leave the field empty.",
+    "powerOutOfRange": "Enter a power between {min, number} and {max, number} hp, or leave the field empty.",
+    "plateHintNoExample": "It is encrypted and only visible to the garages that receive your request.",
+    "plateInvalidNoExample": "This number does not match the expected format. Correct it or leave the field empty.",
+    "nextStep": "Next step: choose the problems."
   },
   "Request": {
     "metaTitle": "Your request",
@@ -103,7 +113,6 @@
     "metaTitle": "What is the problem?",
     "title": "What is the problem?",
     "backToRequest": "Back to my request",
-    "step": "Step {current} of {total} · {name}",
     "searchLabel": "Search for a symptom or a part",
     "searchPlaceholder": "E.g. it squeaks when I brake",
     "searchClear": "Clear the search",
@@ -688,6 +697,7 @@
   "Journey": {
     "toClarify": "To be clarified (free description)",
     "back": "Back to my request",
+    "progress": "Step {current} of {total} · {name}",
     "coverage": "covers {covered} of {total}",
     "steps": {
       "title": "Steps of your request",

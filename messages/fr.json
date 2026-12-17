@@ -54,7 +54,6 @@
     "choose": "Choisir…",
     "continue": "Continuer",
     "summaryTitle": "Votre véhicule",
-    "change": "Modifier",
     "noModels": "Aucun modèle n'est disponible pour cette marque.",
     "sourcesTitle": "Sources des données véhicules",
     "sourceLicense": "Licence : {license}",
@@ -71,7 +70,7 @@
     "suggestionFrom": "depuis {start}",
     "stepTitle": "Ou choisissez pas à pas",
     "changeTitle": "Modifier le véhicule",
-    "requestTitle": "Plaque d'immatriculation",
+    "requestTitle": "Type de véhicule et plaque",
     "plateLabel": "Plaque d'immatriculation (facultatif)",
     "plateHint": "Format : {example}. Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
     "plateInvalid": "Ce numéro ne correspond pas au format attendu ({example}). Corrigez-le ou laissez le champ vide.",
@@ -80,7 +79,18 @@
     "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Demande de devis pour le garage {name}.",
     "forgetPreferredGarage": "Ne plus choisir ce garage",
-    "vehicleType": "Type de véhicule"
+    "vehicleType": "Type de véhicule",
+    "kicker": "Nouvelle demande de devis",
+    "backHome": "Retour à l'accueil",
+    "update": "Mettre à jour le véhicule",
+    "searchAgain": "Chercher un autre véhicule",
+    "displacementRange": "Entre {min, number} et {max, number} cm³.",
+    "powerRange": "Entre {min, number} et {max, number} ch.",
+    "displacementOutOfRange": "Indiquez une cylindrée entre {min, number} et {max, number} cm³, ou laissez le champ vide.",
+    "powerOutOfRange": "Indiquez une puissance entre {min, number} et {max, number} ch, ou laissez le champ vide.",
+    "plateHintNoExample": "Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
+    "plateInvalidNoExample": "Ce numéro ne correspond pas au format attendu. Corrigez-le ou laissez le champ vide.",
+    "nextStep": "Étape suivante : choisir les pannes."
   },
   "Request": {
     "metaTitle": "Votre demande",
@@ -103,7 +113,6 @@
     "metaTitle": "Quel est le problème ?",
     "title": "Quel est le problème ?",
     "backToRequest": "Retour à ma demande",
-    "step": "Étape {current} sur {total} · {name}",
     "searchLabel": "Rechercher un symptôme ou une pièce",
     "searchPlaceholder": "Ex. : ça grince quand je freine",
     "searchClear": "Effacer la recherche",
@@ -688,6 +697,7 @@
   "Journey": {
     "toClarify": "À préciser (description libre)",
     "back": "Retour à ma demande",
+    "progress": "Étape {current} sur {total} · {name}",
     "coverage": "couvre {covered} sur {total}",
     "steps": {
       "title": "Étapes de votre demande",

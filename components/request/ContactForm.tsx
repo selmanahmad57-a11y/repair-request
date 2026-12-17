@@ -109,9 +109,11 @@ export function ContactForm({
           </Link>
         </li>
       </ul>
-      <button type="submit" className="button" disabled={pending} data-testid="send-request">
-        {t("submit")}
-      </button>
+      <div className="step-bar">
+        <button type="submit" className="button step-bar__submit" disabled={pending} data-testid="send-request">
+          {t("submit")}
+        </button>
+      </div>
     </form>
   );
 }

@@ -71,7 +71,7 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
     : null;
 
   return (
-    <>
+    <div className="journey">
       <h1>{draft ? t("title") : tj("tracking.title")}</h1>
       <p className="lead">{draft ? t("intro") : tj("tracking.intro")}</p>
       {justSent && !draft && (
@@ -300,6 +300,6 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
           </ul>
         </section>
       )}
-    </>
+    </div>
   );
 }

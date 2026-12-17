@@ -76,10 +76,11 @@ Paiement en ligne, avis clients, application mobile native, rappels d'entretien,
 - **Type de véhicule** (voiture, utilitaire, 4x4, camping-car : liste en paramètre `vehicle.types`, le premier présélectionné), enregistré avec la demande (`requests.vehicle_type`) et utilisé en F4.
 - Champ **plaque d'immatriculation facultatif** :
   - transmis tel quel au garage, **non décodé** ;
-  - format validé selon le pays (règle en configuration) ; un exemple de format est affiché ;
+  - format validé selon le pays (règle en configuration) ; un exemple au format du pays est affiché (aide et champ), tiré de la fiche du pays (`countries.plate_example`, vérifié contre `plate_pattern`) ;
   - chiffrée avant l'écriture en base, avec l'identifiant de la clé (changement de clé possible sans perte) ; jamais réaffichée à l'automobiliste après saisie (seule sa présence est indiquée) ;
   - donnée personnelle : visible uniquement par les garages destinataires, supprimée selon la durée de conservation (§9).
-- **Motorisation simplifiée** : énergie obligatoire (essence, diesel, hybride, électrique, GPL), cylindrée et puissance facultatives. Quand des versions précises sont connues (source ADEME), l'automobiliste peut en choisir une, ce qui renseigne cylindrée et puissance.
+- **Motorisation simplifiée** : énergie obligatoire (essence, diesel, hybride, électrique, GPL), cylindrée et puissance facultatives. Quand des versions précises sont connues (source ADEME), l'automobiliste peut en choisir une, ce qui renseigne cylindrée et puissance. Cylindrée et puissance saisies à la main : entre des bornes réalistes, en paramètres (`vehicle.displacement_cc_range`, `vehicle.power_hp_range`) ; hors bornes, la valeur est signalée sous le champ et n'est pas transmise (refus côté serveur si le formulaire est modifié).
+- **Présentation** (style de la maquette, commun à tout le parcours de demande) : en-tête avec retour, titre, puis, une fois le véhicule choisi, son récapitulatif avec « Modifier le véhicule » **replié par défaut** (ouvert seulement si une valeur est à corriger), le type de véhicule et la plaque, et **un seul bouton « Continuer ma demande »**, fixé en bas de l'écran. Titres dans l'ordre (un seul h1, aucun niveau sauté). Changer de langue conserve la sélection.
 - La génération est facultative : choix « Je ne sais pas » possible.
 - Catalogue des véhicules stocké en base, jamais dans le code. Import reproductible depuis Wikidata et ADEME (voir §12) ; les sources et leurs licences sont mentionnées sur la page de choix du véhicule.
 - Fin de F1 : la demande est créée en brouillon ; les étapes suivantes la complètent.

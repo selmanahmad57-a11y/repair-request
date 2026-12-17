@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { confirmProposalsAction } from "@/app/[locale]/request/actions";
 import { DescribeForm } from "@/components/describe/DescribeForm";
 import { SafetyAlerts } from "@/components/safety/SafetyAlerts";
+import { StepHeader } from "@/components/request/StepHeader";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { filterCatalog } from "@/lib/catalog/applicability";
@@ -63,14 +64,10 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
   const confirmed = analysis?.confirmedKeys ? new Set(analysis.confirmedKeys) : null;
 
   return (
-    <>
+    <div className="journey">
+      <StepHeader back={{ href: `/request/${token}`, label: t("backToRequest") }} step="issues" />
       <h1>{t("title")}</h1>
       <p className="lead">{t("intro")}</p>
-      <p>
-        <Link href={`/request/${token}`} className="button button--secondary">
-          {t("backToRequest")}
-        </Link>
-      </p>
 
       {analysis && (
         <section aria-labelledby="result-title" className="summary" data-testid="describe-result" data-status={analysis.status}>
@@ -161,6 +158,6 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
       <p>
         <Link href={`/request/${token}/repair`}>{t("backToCatalog")}</Link>
       </p>
-    </>
+    </div>
   );
 }

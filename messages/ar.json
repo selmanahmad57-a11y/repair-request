@@ -54,7 +54,6 @@
     "choose": "اختر…",
     "continue": "متابعة",
     "summaryTitle": "سيارتك",
-    "change": "تعديل",
     "noModels": "لا توجد طرازات متاحة لهذه العلامة.",
     "sourcesTitle": "مصادر بيانات السيارات",
     "sourceLicense": "الترخيص: {license}",
@@ -71,7 +70,7 @@
     "suggestionFrom": "منذ {start}",
     "stepTitle": "أو اختر خطوة بخطوة",
     "changeTitle": "تعديل السيارة",
-    "requestTitle": "لوحة التسجيل",
+    "requestTitle": "نوع المركبة واللوحة",
     "plateLabel": "رقم لوحة التسجيل (اختياري)",
     "plateHint": "الصيغة: {example}. يتم تشفيره ولن يراه إلا الكراجات التي ستتلقى طلبك.",
     "plateInvalid": "هذا الرقم لا يطابق الصيغة المطلوبة ({example}). صحّحه أو اترك الحقل فارغًا.",
@@ -80,7 +79,18 @@
     "rateLimited": "تم إنشاء عدد كبير جدًا من الطلبات من اتصالك. حاول مرة أخرى بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
     "preferredGarage": "طلب عرض سعر للمرآب {name}.",
     "forgetPreferredGarage": "إلغاء اختيار هذا المرآب",
-    "vehicleType": "نوع المركبة"
+    "vehicleType": "نوع المركبة",
+    "kicker": "طلب عرض سعر جديد",
+    "backHome": "العودة إلى الصفحة الرئيسية",
+    "update": "تحديث المركبة",
+    "searchAgain": "البحث عن مركبة أخرى",
+    "displacementRange": "بين {min, number} و{max, number} سم³.",
+    "powerRange": "بين {min, number} و{max, number} حصان.",
+    "displacementOutOfRange": "أدخل سعة محرك بين {min, number} و{max, number} سم³، أو اترك الحقل فارغًا.",
+    "powerOutOfRange": "أدخل قوة بين {min, number} و{max, number} حصان، أو اترك الحقل فارغًا.",
+    "plateHintNoExample": "تُشفَّر ولن تراها إلا الورشات التي ستتلقى طلبك.",
+    "plateInvalidNoExample": "هذا الرقم لا يطابق الصيغة المتوقعة. صحّحه أو اترك الحقل فارغًا.",
+    "nextStep": "الخطوة التالية: اختيار الأعطال."
   },
   "Request": {
     "metaTitle": "طلبك",
@@ -103,7 +113,6 @@
     "metaTitle": "ما هي المشكلة؟",
     "title": "ما هي المشكلة؟",
     "backToRequest": "العودة إلى طلبي",
-    "step": "الخطوة {current} من {total} · {name}",
     "searchLabel": "ابحث عن عَرَض أو قطعة",
     "searchPlaceholder": "مثال: صرير عند الفرملة",
     "searchClear": "مسح البحث",
@@ -688,6 +697,7 @@
   "Journey": {
     "toClarify": "يحتاج إلى توضيح (وصف حر)",
     "back": "العودة إلى طلبي",
+    "progress": "الخطوة {current} من {total} · {name}",
     "coverage": "يغطي {covered} من {total}",
     "steps": {
       "title": "مراحل طلبك",

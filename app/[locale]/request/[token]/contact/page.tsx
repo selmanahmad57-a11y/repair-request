@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactForm } from "@/components/request/ContactForm";
-import { Link, redirect } from "@/i18n/navigation";
+import { StepHeader } from "@/components/request/StepHeader";
+import { redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { loadCatalog } from "@/lib/catalog/repository";
 import { getConfig } from "@/lib/config";
@@ -36,10 +37,8 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/reque
   const { request, issues, recipients } = journey;
 
   return (
-    <>
-      <p>
-        <Link href={`/request/${token}`}>{t("back")}</Link>
-      </p>
+    <div className="journey">
+      <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="contact" />
       <h1>{t("contact.title")}</h1>
       <p className="lead">{t("contact.intro")}</p>
       <section className="summary" aria-labelledby="recap-title" data-testid="recap">
@@ -55,6 +54,6 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/reque
       </section>
       <ContactForm token={token} limits={{ name: nameMax, availability: availabilityMax }} channels={contactChannels()} />
       <p className="field__hint">{t("contact.privacy")}</p>
-    </>
+    </div>
   );
 }

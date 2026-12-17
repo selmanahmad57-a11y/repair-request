@@ -14,6 +14,7 @@ const FRANCE: Country = {
   currency: "EUR",
   vatRatePercent: 20,
   platePattern: "^[A-Z]{2}-[0-9]{3}-[A-Z]{2}$",
+  plateExample: "AB-123-CD",
   defaultLanguage: "fr",
   timezone: "Europe/Paris",
   active: true,

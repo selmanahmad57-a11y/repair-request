@@ -19,6 +19,12 @@ describe("plaque : format", () => {
     expect(checkPlate("AB-12-CD", pattern)).toEqual({ ok: false });
     expect(checkPlate("", pattern)).toEqual({ ok: false });
   });
+  it("l'exemple affiché de chaque pays respecte son format (fiche du pays)", () => {
+    for (const country of readSeedData().countries) {
+      if (country.plateExample !== null) expect(checkPlate(country.plateExample, country.platePattern), country.code).toMatchObject({ ok: true });
+    }
+    expect(france?.plateExample).toBeTruthy();
+  });
 });
 
 function keyring(activeId: string, active: Buffer, previous: Record<string, Buffer> = {}): PlateKeyring {

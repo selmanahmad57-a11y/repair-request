@@ -10,6 +10,10 @@ import { SAFETY_TOPICS } from "@/lib/safety/topics";
  * Ajouter un paramètre = une entrée ici + une ligne de seed/migration de données.
  */
 const positiveInteger = z.number().int().positive();
+/** Intervalle d'entiers positifs, bornes comprises. */
+const integerRange = z
+  .object({ min: positiveInteger, max: positiveInteger })
+  .refine((range) => range.min < range.max, "min doit être inférieur à max");
 
 export const settingSchemas = {
   /** Anti-abus — nombre maximal de demandes créées par adresse IP dans la fenêtre ci-dessous. */
@@ -130,8 +134,6 @@ export const settingSchemas = {
   "search.vehicle_min_similarity": z.number().gt(0).lte(1),
   /** F1 — longueur minimale d'un mot pour tolérer une faute de frappe sur l'énergie (« disel »). */
   "search.typo_min_word_length": positiveInteger,
-  /** F1 — exemple de plaque affiché à l'automobiliste (par pays, cohérent avec countries.plate_pattern). */
-  "plate.example": z.string().min(1),
   /** F2 — similarité minimale (pg_trgm word_similarity, entre 0 et 1) pour proposer une entrée du catalogue. */
   "search.catalog_min_similarity": z.number().gt(0).lte(1),
   /** F2 — ne garder que les résultats dont le score atteint cette part du meilleur score (entre 0 et 1). */
@@ -202,6 +204,9 @@ export const settingSchemas = {
   /** F8 — langues que le garage peut déclarer parler (codes ISO 639-1, noms affichés par Intl dans la langue du visiteur). */
   /** F1, F4, F8 — types de véhicules proposés (le premier est présélectionné à la création d'une demande). */
   "vehicle.types": z.array(z.enum(VEHICLE_TYPES)).min(1),
+  /** F1 — bornes acceptées pour la cylindrée (cm³) et la puissance (ch) saisies à la main, comprises. */
+  "vehicle.displacement_cc_range": integerRange,
+  "vehicle.power_hp_range": integerRange,
   /**
    * F4, F8 — domaines de spécialité proposés aux garages, et entrées du catalogue qui relèvent de chacun
    * (« system:<clé> », « item:<clé> », « symptom:<clé> ») ; un spécialiste ne reçoit que les demandes de ses domaines.
