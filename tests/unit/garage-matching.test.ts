@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { settingSchemas } from "@/lib/config/settings";
-import { CERTIFICATIONS, SPECIALTIES, VEHICLE_TYPES } from "@/lib/garages/capabilities";
+import { CERTIFICATIONS, SPECIALTIES } from "@/lib/garages/capabilities";
 import { distanceKm } from "@/lib/garages/distance";
 import {
   coversIssue,
@@ -27,6 +27,7 @@ const catalog: CatalogRefs = {
 const setting = <K extends keyof typeof settingSchemas>(key: K) =>
   settingSchemas[key].parse(readSeedData().settings.find((s) => s.key === key)?.value) as ReturnType<(typeof settingSchemas)[K]["parse"]>;
 const specialties = setting("garage.specialties");
+const VEHICLE_TYPES = setting("vehicle.types");
 
 /** Toutes les pièces du catalogue : un garage « qui fait tout » côté prestations. */
 const everything = new Set(raw.items.map((item) => item.key));
@@ -177,7 +178,6 @@ describe("paramètres et catalogue", () => {
     ]);
     for (const entry of Object.values(specialties).flat()) expect(known, entry).toContain(entry);
     expect(Object.keys(specialties).every((key) => (SPECIALTIES as readonly string[]).includes(key))).toBe(true);
-    expect(setting("vehicle.types").every((type) => (VEHICLE_TYPES as readonly string[]).includes(type))).toBe(true);
     expect(setting("garage.certifications").every((c) => (CERTIFICATIONS as readonly string[]).includes(c))).toBe(true);
     expect(ENERGIES).toEqual(["petrol", "diesel", "hybrid", "electric", "lpg"]);
   });

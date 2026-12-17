@@ -9,7 +9,9 @@
     "languageNav": "Choix de la langue",
     "disclaimer": "La plateforme ne fait ni diagnostic ni réparation. Le devis engage le garage.",
     "privacy": "Politique de confidentialité",
-    "terms": "Conditions d'utilisation"
+    "terms": "Conditions d'utilisation",
+    "languageButton": "Langue : {language}",
+    "sources": "Sources des données"
   },
   "Home": {
     "title": "Faites réparer votre voiture à un prix ferme",
@@ -52,12 +54,8 @@
     "displacement": "Cylindrée en cm³ (facultatif)",
     "power": "Puissance en ch (facultatif)",
     "choose": "Choisir…",
-    "continue": "Continuer",
     "summaryTitle": "Votre véhicule",
     "noModels": "Aucun modèle n'est disponible pour cette marque.",
-    "sourcesTitle": "Sources des données véhicules",
-    "sourceLicense": "Licence : {license}",
-    "sourceUpdated": "Licence : {license} — mise à jour des données : {date}",
     "displacementValue": "{value, number} cm³",
     "powerKwValue": "{value, number} kW",
     "searchTitle": "Rechercher votre véhicule",
@@ -69,12 +67,10 @@
     "suggestionYears": "{start}–{end}",
     "suggestionFrom": "depuis {start}",
     "stepTitle": "Ou choisissez pas à pas",
-    "changeTitle": "Modifier le véhicule",
     "requestTitle": "Type de véhicule et plaque",
     "plateLabel": "Plaque d'immatriculation (facultatif)",
     "plateHint": "Format : {example}. Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
     "plateInvalid": "Ce numéro ne correspond pas au format attendu ({example}). Corrigez-le ou laissez le champ vide.",
-    "vehicleInvalid": "Ce véhicule n'est plus disponible. Choisissez-le à nouveau.",
     "createRequest": "Continuer ma demande",
     "rateLimited": "Trop de demandes ont été créées depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
     "preferredGarage": "Demande de devis pour le garage {name}.",
@@ -82,15 +78,19 @@
     "vehicleType": "Type de véhicule",
     "kicker": "Nouvelle demande de devis",
     "backHome": "Retour à l'accueil",
-    "update": "Mettre à jour le véhicule",
-    "searchAgain": "Chercher un autre véhicule",
     "displacementRange": "Entre {min, number} et {max, number} cm³.",
     "powerRange": "Entre {min, number} et {max, number} ch.",
     "displacementOutOfRange": "Indiquez une cylindrée entre {min, number} et {max, number} cm³, ou laissez le champ vide.",
     "powerOutOfRange": "Indiquez une puissance entre {min, number} et {max, number} ch, ou laissez le champ vide.",
     "plateHintNoExample": "Elle est chiffrée et ne sera visible que par les garages qui recevront votre demande.",
     "plateInvalidNoExample": "Ce numéro ne correspond pas au format attendu. Corrigez-le ou laissez le champ vide.",
-    "nextStep": "Étape suivante : choisir les pannes."
+    "nextStep": "Étape suivante : choisir les pannes.",
+    "change": "Changer de véhicule",
+    "vehicleTypeHints": {
+      "car": "Voiture particulière, SUV et 4x4 compris (carte grise, case J.1 : VP).",
+      "van": "Fourgon ou fourgonnette de 3,5 t au plus (carte grise, case J.1 : CTTE).",
+      "motorhome": "Véhicule aménagé pour y loger (carte grise, case J.1 : VASP)."
+    }
   },
   "Request": {
     "metaTitle": "Votre demande",
@@ -614,8 +614,7 @@
     },
     "vehicleTypes": {
       "car": "Voiture",
-      "van": "Utilitaire",
-      "four_by_four": "4x4",
+      "van": "Utilitaire léger",
       "motorhome": "Camping-car"
     },
     "certifications": {
@@ -830,7 +829,26 @@
       "expired": "Pas de réponse"
     },
     "separator": " — ",
-    "inParentheses": "({text})"
+    "inParentheses": "({text})",
+    "progressSteps": {
+      "vehicle": "Véhicule",
+      "issues": "Pannes",
+      "garages": "Garages",
+      "contact": "Coordonnées"
+    },
+    "aside": {
+      "title": "Votre demande",
+      "noVehicle": "Véhicule à choisir",
+      "vehicleSeparator": " · ",
+      "states": {
+        "done": "Fait",
+        "current": "En cours",
+        "todo": "À faire"
+      },
+      "remaining": "{count, plural, =0 {Tout est renseigné} one {Il reste # étape} other {Il reste # étapes}}",
+      "issues": "{count, plural, one {# panne} other {# pannes}}",
+      "garages": "{count, plural, one {# garage choisi} other {# garages choisis}}"
+    }
   },
   "GarageRequests": {
     "title": "Demandes reçues",
@@ -1171,5 +1189,17 @@
     "draftNotice": "Projet en attente de relecture par un juriste : ce texte peut encore changer avant le lancement.",
     "frenchOnly": "Ce projet n'existe encore qu'en français ; les traductions suivront sa validation.",
     "privacyLink": "Voir aussi la politique de confidentialité"
+  },
+  "Combobox": {
+    "hint": "Tapez quelques lettres, puis choisissez dans la liste (flèches haut et bas, puis Entrée).",
+    "results": "{count, plural, one {# suggestion} other {# suggestions}}",
+    "noMatch": "Aucune suggestion : vérifiez l'orthographe.",
+    "listLabel": "Suggestions : {field}"
+  },
+  "Sources": {
+    "title": "Sources des données",
+    "intro": "Les informations sur les véhicules (marques, modèles, versions) proviennent de données ouvertes :",
+    "sourceLicense": "Licence : {license}",
+    "sourceUpdated": "Licence : {license} — mise à jour des données : {date}"
   }
 }

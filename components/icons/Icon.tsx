@@ -5,7 +5,7 @@ import type { ThemeIconName } from "@/lib/catalog/icons";
  * Icônes de l'interface (traits, couleur du texte), décoratives : toujours masquées aux lecteurs d'écran, le texte
  * voisin porte le sens. Grille 24 × 24.
  */
-export type IconName = ThemeIconName | "search" | "close" | "mic" | "chevron" | "check";
+export type IconName = ThemeIconName | "search" | "close" | "mic" | "chevron" | "check" | "globe" | "caret";
 
 const PATHS: Record<IconName, ReactNode> = {
   // hardcode-ok: tracé SVG (commandes « h » du dessin, pas des heures)
@@ -51,6 +51,14 @@ const PATHS: Record<IconName, ReactNode> = {
   // Pointe vers le début de la ligne (gauche en français) : retournée en écriture de droite à gauche (globals.css).
   chevron: <path d="M15 6l-6 6 6 6" />,
   check: <path d="M5 12l5 5 9-10" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z" />
+    </>
+  ),
+  // Pointe vers le bas (menu dépliant) : identique en RTL.
+  caret: <path d="M6 9l6 6 6-6" />,
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

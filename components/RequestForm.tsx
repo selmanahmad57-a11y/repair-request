@@ -1,21 +1,30 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState } from "react";
+import { useActionState, type ReactNode } from "react";
 import { createRequestAction, type VehicleFormState } from "@/app/[locale]/vehicle/actions";
-import type { VehicleType } from "@/lib/garages/capabilities";
+import { vehicleTypeHintKey, vehicleTypeLabelKey, type VehicleType } from "@/lib/garages/capabilities";
+
+/** Identifiant du formulaire : les champs du véhicule placés ailleurs dans la page y sont rattachés (attribut form). */
+export const VEHICLE_FORM_ID = "vehicle-form";
 
 interface Props {
-  /** Sélection du véhicule à renvoyer telle quelle : l'action la revalide contre le référentiel. */
-  selection: Record<string, string>;
+  /** Véhicule complet : type et plaque sont demandés. Sinon, le bouton fait avancer la sélection (sans JavaScript). */
+  vehicleChosen: boolean;
+  /** Champs du véhicule placés dans le formulaire (avant le choix d'un véhicule). */
+  children?: ReactNode;
   /** Exemple de plaque au format du pays (fiche du pays) ; null : aucun exemple. */
   plateExample: string | null;
   /** Paramètre vehicle.types ; le premier est présélectionné. */
   vehicleTypes: readonly VehicleType[];
 }
 
-/** Fin de F1 : type de véhicule, plaque facultative, puis création de la demande. Fonctionne aussi sans JavaScript. */
-export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
+/**
+ * F1 : véhicule (champs de VehicleFields), type de véhicule, plaque facultative, puis création de la demande par le
+ * seul bouton de la page. Fonctionne aussi sans JavaScript : tant que le véhicule n'est pas complet, l'action renvoie
+ * à la page avec la sélection reçue.
+ */
+export function RequestForm({ vehicleChosen, children, plateExample, vehicleTypes }: Props) {
   const t = useTranslations("Vehicle");
   const options = useTranslations("GarageOptions");
   const [state, action, pending] = useActionState<VehicleFormState, FormData>(createRequestAction, {});
@@ -23,21 +32,38 @@ export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
   const plateError = state.error === "invalidPlate";
 
   return (
-    <form action={action} className="form" key={state.vehicleType ?? ""}>
-      {Object.entries(selection).map(([name, value]) => (
-        <input key={name} type="hidden" name={name} value={value} />
-      ))}
-      <fieldset className="field">
-        <legend>{t("vehicleType")}</legend>
-        <div className="choices">
-          {vehicleTypes.map((value) => (
-            <label key={value} className="choice" htmlFor={`vehicleType-${value}`}>
-              <input type="radio" id={`vehicleType-${value}`} name="vehicleType" value={value} defaultChecked={value === vehicleType} />
-              {options(`vehicleTypes.${value}`)}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+    <form action={action} className="form" id={VEHICLE_FORM_ID} key={state.vehicleType ?? ""}>
+      {children}
+      {vehicleChosen && (
+        <>
+          <h2 id="request-title">{t("requestTitle")}</h2>
+          <fieldset className="field">
+            <legend>{t("vehicleType")}</legend>
+            <div className="choices choices--grid choices--described">
+              {vehicleTypes.map((value) => (
+                <label key={value} className="choice" htmlFor={`vehicleType-${value}`}>
+                  <input
+                    type="radio"
+                    id={`vehicleType-${value}`}
+                    name="vehicleType"
+                    value={value}
+                    defaultChecked={value === vehicleType}
+                    aria-labelledby={`vehicleType-${value}-label`}
+                    aria-describedby={`vehicleType-${value}-hint`}
+                  />
+                  <span className="choice__text">
+                    <span id={`vehicleType-${value}-label`}>{options(vehicleTypeLabelKey(value))}</span>
+                    <span id={`vehicleType-${value}-hint`} className="choice__hint">
+                      {t(vehicleTypeHintKey(value))}
+                    </span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
+      {vehicleChosen && (
       <div className="field">
         <label htmlFor="plate">{t("plateLabel")}</label>
         <p id="plate-hint" className="field__hint">
@@ -61,17 +87,13 @@ export function RequestForm({ selection, plateExample, vehicleTypes }: Props) {
           </p>
         )}
       </div>
+      )}
       {state.error === "rateLimited" && (
         <p className="field__error" role="alert">
           {t("rateLimited", { minutes: state.retryMinutes ?? 0 })}
         </p>
       )}
-      {state.error === "invalidVehicle" && (
-        <p className="field__error" role="alert">
-          {t("vehicleInvalid")}
-        </p>
-      )}
-      {/* Seul bouton « Continuer » de la page, fixé en bas de l'écran comme dans la maquette. */}
+      {/* Seul bouton de la page : fixé en bas de l'écran sur mobile, à la fin du formulaire sur ordinateur. */}
       <div className="step-bar">
         <button type="submit" className="button step-bar__submit" disabled={pending} aria-describedby="vehicle-next">
           {t("createRequest")}

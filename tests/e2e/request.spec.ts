@@ -11,7 +11,7 @@ const tokenFrom = (page: Page) => requests.tokenFrom(page);
 async function chooseClio4Diesel(page: Page) {
   await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
   await page.locator(".vehicle-search__result").first().click();
-  await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
+  await expect(page.getByTestId("vehicle-selection").getByRole("listitem")).toHaveText(["Renault", "Clio", "Clio IV", "Diesel"]);
 }
 
 test.describe("F1 — plaque facultative et création de la demande", () => {
@@ -79,7 +79,7 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
     await expect(first.locator(".vehicle-search__name")).toHaveText("Peugeot 208");
     await first.click();
 
-    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await expect(page.getByTestId("vehicle-selection").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
     await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
     const token = await tokenFrom(page);
@@ -95,11 +95,10 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
     await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "208" })}`);
     await page.locator(".vehicle-search__result").first().click();
     await expect(page.getByLabel("Génération", { exact: true })).toHaveValue("unknown");
-    await expect(page.getByRole("button", { name: "Continuer ma demande" })).toHaveCount(0);
-
+    // Énergie à choisir : pas encore de type ni de plaque ; le choix s'applique aussitôt.
+    await expect(page.getByLabel("Plaque d'immatriculation (facultatif)")).toHaveCount(0);
     await page.getByRole("radio", { name: "Électrique" }).check();
-    await page.getByRole("button", { name: "Continuer", exact: true }).click();
-    await expect(page.getByRole("status").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
+    await expect(page.getByTestId("vehicle-selection").getByRole("listitem")).toHaveText(["Peugeot", "208", "Électrique"]);
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
     await tokenFrom(page);
   });

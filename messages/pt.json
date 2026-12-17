@@ -9,7 +9,9 @@
     "languageNav": "Escolha do idioma",
     "disclaimer": "A plataforma não faz diagnósticos nem reparações. O orçamento vincula a oficina.",
     "privacy": "Política de privacidade",
-    "terms": "Condições de utilização"
+    "terms": "Condições de utilização",
+    "languageButton": "Idioma: {language}",
+    "sources": "Fontes dos dados"
   },
   "Home": {
     "title": "Repare o seu carro a um preço firme",
@@ -52,12 +54,8 @@
     "displacement": "Cilindrada em cm³ (facultativo)",
     "power": "Potência em cv (facultativo)",
     "choose": "Escolher…",
-    "continue": "Continuar",
     "summaryTitle": "O seu veículo",
     "noModels": "Não há modelos disponíveis para esta marca.",
-    "sourcesTitle": "Fontes dos dados dos veículos",
-    "sourceLicense": "Licença: {license}",
-    "sourceUpdated": "Licença: {license} — dados atualizados em: {date}",
     "displacementValue": "{value, number} cm³",
     "powerKwValue": "{value, number} kW",
     "searchTitle": "Procure o seu veículo",
@@ -69,12 +67,10 @@
     "suggestionYears": "{start}–{end}",
     "suggestionFrom": "desde {start}",
     "stepTitle": "Ou escolha passo a passo",
-    "changeTitle": "Alterar o veículo",
     "requestTitle": "Tipo de veículo e matrícula",
     "plateLabel": "Matrícula (opcional)",
     "plateHint": "Formato: {example}. É cifrada e só será visível para as oficinas que receberem o seu pedido.",
     "plateInvalid": "Este número não corresponde ao formato esperado ({example}). Corrija-o ou deixe o campo vazio.",
-    "vehicleInvalid": "Este veículo já não está disponível. Escolha-o novamente.",
     "createRequest": "Continuar o meu pedido",
     "rateLimited": "Foram criados demasiados pedidos a partir da sua ligação. Tente novamente dentro de {minutes, plural, one {# minuto} other {# minutos}}.",
     "preferredGarage": "Pedido de orçamento para a oficina {name}.",
@@ -82,15 +78,19 @@
     "vehicleType": "Tipo de veículo",
     "kicker": "Novo pedido de orçamento",
     "backHome": "Voltar à página inicial",
-    "update": "Atualizar o veículo",
-    "searchAgain": "Procurar outro veículo",
     "displacementRange": "Entre {min, number} e {max, number} cm³.",
     "powerRange": "Entre {min, number} e {max, number} cv.",
     "displacementOutOfRange": "Indique uma cilindrada entre {min, number} e {max, number} cm³, ou deixe o campo vazio.",
     "powerOutOfRange": "Indique uma potência entre {min, number} e {max, number} cv, ou deixe o campo vazio.",
     "plateHintNoExample": "É encriptada e só será visível para as oficinas que receberem o seu pedido.",
     "plateInvalidNoExample": "Este número não corresponde ao formato esperado. Corrija-o ou deixe o campo vazio.",
-    "nextStep": "Próxima etapa: escolher as avarias."
+    "nextStep": "Próxima etapa: escolher as avarias.",
+    "change": "Mudar de veículo",
+    "vehicleTypeHints": {
+      "car": "Ligeiro de passageiros, SUV e 4x4 incluídos (certificado de matrícula francês, campo J.1: VP).",
+      "van": "Furgão ou furgoneta até 3,5 t (certificado de matrícula francês, campo J.1: CTTE).",
+      "motorhome": "Veículo adaptado para habitação (certificado de matrícula francês, campo J.1: VASP)."
+    }
   },
   "Request": {
     "metaTitle": "O seu pedido",
@@ -614,8 +614,7 @@
     },
     "vehicleTypes": {
       "car": "Ligeiro de passageiros",
-      "van": "Comercial",
-      "four_by_four": "4x4",
+      "van": "Comercial ligeiro",
       "motorhome": "Autocaravana"
     },
     "certifications": {
@@ -830,7 +829,26 @@
       "expired": "Sem resposta"
     },
     "separator": " — ",
-    "inParentheses": "({text})"
+    "inParentheses": "({text})",
+    "progressSteps": {
+      "vehicle": "Veículo",
+      "issues": "Avarias",
+      "garages": "Oficinas",
+      "contact": "Contactos"
+    },
+    "aside": {
+      "title": "O seu pedido",
+      "noVehicle": "Veículo por escolher",
+      "vehicleSeparator": " · ",
+      "states": {
+        "done": "Concluído",
+        "current": "Em curso",
+        "todo": "Por fazer"
+      },
+      "remaining": "{count, plural, =0 {Tudo preenchido} one {Falta # passo} other {Faltam # passos}}",
+      "issues": "{count, plural, one {# avaria} other {# avarias}}",
+      "garages": "{count, plural, one {# oficina escolhida} other {# oficinas escolhidas}}"
+    }
   },
   "GarageRequests": {
     "title": "Pedidos recebidos",
@@ -1171,5 +1189,17 @@
     "draftNotice": "Projeto a aguardar revisão jurídica: este texto ainda pode mudar antes do lançamento.",
     "frenchOnly": "Enquanto não for revisto, este projeto só está disponível em francês; as traduções virão depois.",
     "privacyLink": "Ver também a política de privacidade"
+  },
+  "Combobox": {
+    "hint": "Escreva algumas letras e escolha na lista (setas para cima e para baixo, depois Enter).",
+    "results": "{count, plural, one {# sugestão} other {# sugestões}}",
+    "noMatch": "Nenhuma sugestão: verifique a ortografia.",
+    "listLabel": "Sugestões: {field}"
+  },
+  "Sources": {
+    "title": "Fontes dos dados",
+    "intro": "As informações sobre os veículos (marcas, modelos, versões) provêm de dados abertos:",
+    "sourceLicense": "Licença: {license}",
+    "sourceUpdated": "Licença: {license} — dados atualizados em: {date}"
   }
 }

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { journeySummary } from "@/lib/requests/journey-summary";
+import { loadJourney } from "@/lib/requests/journey-service";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -45,6 +48,9 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   const request = await getRequestSummaryByToken(token);
   if (!request) notFound();
 
+  const journey = await loadJourney(token);
+  if (!journey) notFound();
+  const summary = await journeySummary(journey, "issues");
   const t = await getTranslations("Repair");
   const tv = await getTranslations("Vehicle");
   const config = getConfig();
@@ -93,7 +99,7 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
   const engine = [request.variantLabel, tv(`energies.${request.energy}`)].filter((part): part is string => Boolean(part)).join(" ");
 
   return (
-    <div className="journey">
+    <JourneyLayout summary={summary}>
       <StepHeader back={{ href: `/request/${token}`, label: t("backToRequest") }} step="issues" />
       <h1>{t("title")}</h1>
       <p className="journey__vehicle" data-testid="vehicle">
@@ -120,6 +126,6 @@ export default async function RepairPage({ params, searchParams }: PageProps<"/[
         initialTheme={openTheme}
         minQueryLength={minQueryLength}
       />
-    </div>
+    </JourneyLayout>
   );
 }

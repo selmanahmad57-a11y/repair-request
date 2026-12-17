@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { bucketName } from "@/lib/env-schema";
 import { CHANNELS, NOTIFICATION_TYPES } from "@/lib/notify/channels";
-import { CATALOG_REFERENCE, CERTIFICATIONS, SPECIALTIES, VEHICLE_TYPES } from "@/lib/garages/capabilities";
+import { CATALOG_REFERENCE, CERTIFICATIONS, SPECIALTIES, VEHICLE_TYPE_KEY } from "@/lib/garages/capabilities";
 import { SAFETY_TOPICS } from "@/lib/safety/topics";
 
 /**
@@ -202,8 +202,14 @@ export const settingSchemas = {
   "garage.radius_min_km": positiveInteger,
   "garage.radius_max_km": positiveInteger,
   /** F8 — langues que le garage peut déclarer parler (codes ISO 639-1, noms affichés par Intl dans la langue du visiteur). */
-  /** F1, F4, F8 — types de véhicules proposés (le premier est présélectionné à la création d'une demande). */
-  "vehicle.types": z.array(z.enum(VEHICLE_TYPES)).min(1),
+  /**
+   * F1, F4, F8 — catégories de véhicules proposées, dans l'ordre (la première est présélectionnée à la création d'une
+   * demande). Elles ne se chevauchent pas : une par genre de la carte grise (voiture, utilitaire, camping-car…).
+   */
+  "vehicle.types": z
+    .array(z.string().regex(VEHICLE_TYPE_KEY))
+    .min(1)
+    .refine((types) => new Set(types).size === types.length, "catégorie en double"),
   /** F1 — bornes acceptées pour la cylindrée (cm³) et la puissance (ch) saisies à la main, comprises. */
   "vehicle.displacement_cc_range": integerRange,
   "vehicle.power_hp_range": integerRange,

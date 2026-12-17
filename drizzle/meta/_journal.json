@@ -162,6 +162,13 @@
       "when": 1797497117142,
       "tag": "0022_country_plate_example",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797517572877,
+      "tag": "0023_vehicle_categories_engine_bounds",
+      "breakpoints": true
     }
   ]
 }

@@ -11,16 +11,45 @@ import { forgetPreferredGarage, preferredGarage } from "@/lib/garages/preferred"
 import { checkPlate, sealPlate } from "@/lib/plate";
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { createDraftRequest } from "@/lib/requests/repository";
+import { listMakes, listModels } from "@/lib/vehicles/repository";
 import { resolveVehicleSelection } from "@/lib/vehicles/resolve";
-import { engineFiguresOutOfRange, parseVehicleSelection } from "@/lib/vehicles/selection";
+import { matchChoice } from "@/lib/vehicles/choice";
+import { engineFiguresOutOfRange, parseVehicleSelection, type VehicleSelection } from "@/lib/vehicles/selection";
 
 export interface VehicleFormState {
-  error?: "invalidPlate" | "invalidVehicle" | "rateLimited";
+  error?: "invalidPlate" | "rateLimited";
   /** Durée de la fenêtre de limite, pour le message « réessayez dans … ». */
   retryMinutes?: number;
   /** Saisie renvoyée pour la réafficher après une erreur (jamais loggée). */
   plate?: string;
   vehicleType?: VehicleType;
+}
+
+/**
+ * Marque et modèle saisis sans JavaScript (champs texte makeName / modelName) : retrouvés par leur nom, sans accents
+ * ni casse. Un nom qui ne correspond plus au choix précédent l'emporte sur lui, et tout ce qui en dépendait est oublié.
+ */
+async function withTypedNames(selection: VehicleSelection, fields: Record<string, string>): Promise<VehicleSelection> {
+  let result = selection;
+  const makes = await listMakes();
+  const typedMake = fields.makeName?.trim() ? matchChoice(makes, fields.makeName) : undefined;
+  if (fields.makeName?.trim() && typedMake?.id !== result.make) {
+    result = { make: typedMake?.id, energy: result.energy };
+  }
+  if (result.make && fields.modelName?.trim()) {
+    const typedModel = matchChoice(await listModels(result.make), fields.modelName);
+    if (typedModel?.id !== result.model) result = { make: result.make, model: typedModel?.id, energy: result.energy };
+  }
+  return result;
+}
+
+/** Sélection en paramètres d'URL (page du véhicule), sans les champs vides. */
+function selectionQuery(selection: VehicleSelection): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(selection)
+      .filter(([, value]) => value !== undefined)
+      .map(([key, value]) => [key, String(value)]),
+  );
 }
 
 /**
@@ -30,10 +59,9 @@ export interface VehicleFormState {
  */
 export async function createRequestAction(_previous: VehicleFormState, form: FormData): Promise<VehicleFormState> {
   const fields = Object.fromEntries([...form.entries()].filter((entry): entry is [string, string] => typeof entry[1] === "string"));
-  const selection = parseVehicleSelection(fields);
+  const selection = await withTypedNames(parseVehicleSelection(fields), fields);
   const { vehicle } = await resolveVehicleSelection(selection);
-  if (!vehicle) return { error: "invalidVehicle" };
-
+  const locale = await getLocale();
   const config = getConfig();
   const [country, vehicleTypes, displacementCc, powerHp] = await Promise.all([
     config.getSetting("platform.default_country").then((code) => config.getCountry(code)),
@@ -41,8 +69,14 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
     config.getSetting("vehicle.displacement_cc_range"),
     config.getSetting("vehicle.power_hp_range"),
   ]);
-  // Cylindrée ou puissance hors des bornes réalistes (paramètres) : la page ne les transmet jamais ; formulaire modifié.
-  if (engineFiguresOutOfRange(selection, { displacementCc, powerHp }).length > 0) return { error: "invalidVehicle" };
+  // Retour à la page avec la sélection, qui affiche le champ suivant ou l'erreur, sans rien enregistrer, si :
+  // - le véhicule est incomplet (sélection sans JavaScript) ;
+  // - le véhicule vient d'être complété : type et plaque n'étaient pas encore proposés (champ vehicleType absent) ;
+  // - la cylindrée ou la puissance sort des bornes réalistes (paramètres).
+  if (!vehicle || fields.vehicleType === undefined || engineFiguresOutOfRange(selection, { displacementCc, powerHp }).length > 0) {
+    redirect({ href: { pathname: "/vehicle", query: selectionQuery(selection) }, locale });
+    return {};
+  }
   // Type proposé par le paramètre vehicle.types ; sinon (formulaire modifié) le premier, présélectionné.
   const vehicleType = vehicleTypes.find((type) => type === fields.vehicleType) ?? vehicleTypes[0]!;
   const rawPlate = fields.plate ?? "";
@@ -63,7 +97,6 @@ export async function createRequestAction(_previous: VehicleFormState, form: For
   );
   if (!allowed) return { error: "rateLimited", retryMinutes: windowMinutes, plate: rawPlate, vehicleType };
 
-  const locale = await getLocale();
   // Garage choisi depuis sa page publique (s'il est toujours validé) : enregistré avec la demande.
   const preferred = await preferredGarage();
   const token = await createDraftRequest({

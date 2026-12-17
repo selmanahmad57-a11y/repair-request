@@ -15,9 +15,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return { title: t("title"), description: t("description") };
 }
 
-/** Nom de chaque langue dans cette même langue (« Français », « العربية »…), fourni par Intl. */
+/**
+ * Nom de chaque langue dans cette même langue (« Français », « العربية »…), fourni par Intl, avec une majuscule
+ * initiale comme dans un menu (Intl donne « français », « português »).
+ */
 function autonym(code: string): string {
-  return new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code;
+  const name = new Intl.DisplayNames([code], { type: "language" }).of(code) ?? code;
+  return name.charAt(0).toLocaleUpperCase(code) + name.slice(1);
 }
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
@@ -44,7 +48,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
           <header className="site-header">
             <div className="container site-header__inner">
               <span className="brand">{t("brand")}</span>
-              <LanguageSwitcher languages={options} label={t("languageNav")} />
+              <LanguageSwitcher languages={options} label={t("languageNav")} buttonLabel={t("languageButton", { language: autonym(locale) })} />
             </div>
           </header>
           <main id="main" tabIndex={-1} className="container">
@@ -59,6 +63,9 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
                 </li>
                 <li>
                   <Link href="/privacy">{t("privacy")}</Link>
+                </li>
+                <li>
+                  <Link href="/sources">{t("sources")}</Link>
                 </li>
               </ul>
             </div>

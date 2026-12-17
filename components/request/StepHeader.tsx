@@ -1,27 +1,15 @@
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/icons/Icon";
 import { Link } from "@/i18n/navigation";
-import { JOURNEY_STEPS, type JourneyStep } from "@/lib/requests/journey";
-
-/** Étapes affichées dans la barre de progression (l'envoi n'en est pas une). */
-export const PROGRESS_STEPS = JOURNEY_STEPS.filter((step) => step !== "sent");
+import { PROGRESS_STEPS, type ProgressStep } from "@/lib/requests/journey";
 
 /**
- * En-tête des pages du parcours de demande, d'après la maquette : bouton de retour, « Étape n sur N · Nom » et barre
- * de progression (décorative : l'étape est dite en toutes lettres). Sans `step` (page du véhicule, suivi), `label`
- * remplace l'étape et la barre n'est pas affichée.
+ * En-tête de chaque page du parcours de demande, d'après la maquette : bouton de retour, « Étape n sur 4 · Nom » et
+ * barre de progression (décorative : l'étape est dite en toutes lettres).
  */
-export function StepHeader({
-  back,
-  step,
-  label,
-}: {
-  back?: { href: string; label: string };
-  step?: Exclude<JourneyStep, "sent">;
-  label?: string;
-}) {
+export function StepHeader({ back, step }: { back?: { href: string; label: string }; step: ProgressStep }) {
   const t = useTranslations("Journey");
-  const current = step ? PROGRESS_STEPS.indexOf(step) + 1 : 0;
+  const current = PROGRESS_STEPS.indexOf(step) + 1;
 
   return (
     <header className="step-header">
@@ -31,16 +19,14 @@ export function StepHeader({
         </Link>
       )}
       <div className="step-header__progress">
-        <p className="step-header__step">
-          {step ? t("progress", { current, total: PROGRESS_STEPS.length, name: t(`steps.${step}`) }) : label}
+        <p className="step-header__step" data-testid="step-progress">
+          {t("progress", { current, total: PROGRESS_STEPS.length, name: t(`progressSteps.${step}`) })}
         </p>
-        {step && (
-          <ol className="step-header__bars" aria-hidden="true">
-            {PROGRESS_STEPS.map((item, index) => (
-              <li key={item} data-done={index < current || undefined} />
-            ))}
-          </ol>
-        )}
+        <ol className="step-header__bars" aria-hidden="true">
+          {PROGRESS_STEPS.map((item, index) => (
+            <li key={item} data-done={index < current || undefined} />
+          ))}
+        </ol>
       </div>
     </header>
   );

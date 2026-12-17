@@ -187,7 +187,7 @@ test.describe("Profil et page publique du garage (F8)", () => {
     await page.goto(`/fr/garages/${slug}`);
     await expect(page.getByTestId("garage-kind")).toHaveText("Spécialiste : Injection et Turbo");
     await expect(page.getByTestId("garage-energies")).toHaveText("Essence et Diesel");
-    await expect(page.getByTestId("garage-vehicle-types")).toHaveText("Voiture et Utilitaire");
+    await expect(page.getByTestId("garage-vehicle-types")).toHaveText("Voiture et Utilitaire léger");
     await expect(page.getByTestId("garage-brands")).toHaveText("Renault");
     await expect(page.getByTestId("garage-certifications")).toContainText("(déclarée par le garage)");
     await page.goto(`/en/garages/${slug}`);
@@ -213,8 +213,10 @@ test.describe("Profil et page publique du garage (F8)", () => {
 
     await page.goto(`/fr/garages/${slug}`);
     await page.getByTestId("request-quote").click();
+    await expect(page).toHaveURL(/\/fr\/vehicle$/);
     await page.goto(`/fr/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`);
     await page.locator(".vehicle-search__result").first().click();
+    await expect(page.getByTestId("vehicle-selection")).toBeVisible();
     await expect(page.getByTestId("preferred-garage-banner")).toBeVisible();
     await page.getByRole("button", { name: "Continuer ma demande" }).click();
     await expect(page).toHaveURL(REQUEST_URL);

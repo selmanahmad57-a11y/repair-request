@@ -33,6 +33,7 @@ test("la langue du navigateur est détectée", async ({ browser }) => {
 
 test("le sélecteur de langue garde la page et change la langue", async ({ page }) => {
   await page.goto("/fr");
+  await page.getByTestId("language-menu").click();
   await page.getByRole("navigation").getByRole("link", { name: "العربية" }).click();
   await expect(page).toHaveURL(/\/ar$/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");

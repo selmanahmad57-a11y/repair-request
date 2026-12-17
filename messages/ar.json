@@ -9,7 +9,9 @@
     "languageNav": "اختيار اللغة",
     "disclaimer": "لا تقوم المنصة بالتشخيص ولا بالإصلاح. عرض السعر ملزم للورشة.",
     "privacy": "سياسة الخصوصية",
-    "terms": "شروط الاستخدام"
+    "terms": "شروط الاستخدام",
+    "languageButton": "اللغة: {language}",
+    "sources": "مصادر البيانات"
   },
   "Home": {
     "title": "أصلح سيارتك بسعر ثابت",
@@ -52,12 +54,8 @@
     "displacement": "سعة المحرك بالسنتيمتر المكعب (اختياري)",
     "power": "القوة بالحصان (اختياري)",
     "choose": "اختر…",
-    "continue": "متابعة",
     "summaryTitle": "سيارتك",
     "noModels": "لا توجد طرازات متاحة لهذه العلامة.",
-    "sourcesTitle": "مصادر بيانات السيارات",
-    "sourceLicense": "الترخيص: {license}",
-    "sourceUpdated": "الترخيص: {license} — تحديث البيانات: {date}",
     "displacementValue": "{value, number} سم³",
     "powerKwValue": "{value, number} كيلوواط",
     "searchTitle": "ابحث عن سيارتك",
@@ -69,12 +67,10 @@
     "suggestionYears": "{start}–{end}",
     "suggestionFrom": "منذ {start}",
     "stepTitle": "أو اختر خطوة بخطوة",
-    "changeTitle": "تعديل السيارة",
     "requestTitle": "نوع المركبة واللوحة",
     "plateLabel": "رقم لوحة التسجيل (اختياري)",
     "plateHint": "الصيغة: {example}. يتم تشفيره ولن يراه إلا الكراجات التي ستتلقى طلبك.",
     "plateInvalid": "هذا الرقم لا يطابق الصيغة المطلوبة ({example}). صحّحه أو اترك الحقل فارغًا.",
-    "vehicleInvalid": "هذه السيارة لم تعد متوفرة. يرجى اختيارها من جديد.",
     "createRequest": "متابعة طلبي",
     "rateLimited": "تم إنشاء عدد كبير جدًا من الطلبات من اتصالك. حاول مرة أخرى بعد {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
     "preferredGarage": "طلب عرض سعر للمرآب {name}.",
@@ -82,15 +78,19 @@
     "vehicleType": "نوع المركبة",
     "kicker": "طلب عرض سعر جديد",
     "backHome": "العودة إلى الصفحة الرئيسية",
-    "update": "تحديث المركبة",
-    "searchAgain": "البحث عن مركبة أخرى",
     "displacementRange": "بين {min, number} و{max, number} سم³.",
     "powerRange": "بين {min, number} و{max, number} حصان.",
     "displacementOutOfRange": "أدخل سعة محرك بين {min, number} و{max, number} سم³، أو اترك الحقل فارغًا.",
     "powerOutOfRange": "أدخل قوة بين {min, number} و{max, number} حصان، أو اترك الحقل فارغًا.",
     "plateHintNoExample": "تُشفَّر ولن تراها إلا الورشات التي ستتلقى طلبك.",
     "plateInvalidNoExample": "هذا الرقم لا يطابق الصيغة المتوقعة. صحّحه أو اترك الحقل فارغًا.",
-    "nextStep": "الخطوة التالية: اختيار الأعطال."
+    "nextStep": "الخطوة التالية: اختيار الأعطال.",
+    "change": "تغيير السيارة",
+    "vehicleTypeHints": {
+      "car": "سيارة خاصة، بما في ذلك سيارات الدفع الرباعي و SUV (البطاقة الرمادية الفرنسية، الخانة J.1: VP).",
+      "van": "شاحنة صغيرة لا يتجاوز وزنها 3,5 طن (البطاقة الرمادية الفرنسية، الخانة J.1: CTTE).",
+      "motorhome": "مركبة مجهّزة للسكن (البطاقة الرمادية الفرنسية، الخانة J.1: VASP)."
+    }
   },
   "Request": {
     "metaTitle": "طلبك",
@@ -614,8 +614,7 @@
     },
     "vehicleTypes": {
       "car": "سيارة",
-      "van": "مركبة نفعية",
-      "four_by_four": "دفع رباعي",
+      "van": "مركبة نفعية خفيفة",
       "motorhome": "عربة تخييم"
     },
     "certifications": {
@@ -830,7 +829,26 @@
       "expired": "لا رد"
     },
     "separator": " — ",
-    "inParentheses": "({text})"
+    "inParentheses": "({text})",
+    "progressSteps": {
+      "vehicle": "السيارة",
+      "issues": "الأعطال",
+      "garages": "الورش",
+      "contact": "بيانات الاتصال"
+    },
+    "aside": {
+      "title": "طلبك",
+      "noVehicle": "لم تُختر السيارة بعد",
+      "vehicleSeparator": " · ",
+      "states": {
+        "done": "تمّ",
+        "current": "قيد الإنجاز",
+        "todo": "لم يبدأ"
+      },
+      "remaining": "{count, plural, =0 {اكتملت كل البيانات} one {بقيت خطوة واحدة} two {بقيت خطوتان} few {بقيت # خطوات} many {بقيت # خطوة} other {بقيت # خطوة}}",
+      "issues": "{count, plural, one {عطل واحد} two {عطلان} few {# أعطال} many {# عطلًا} other {# عطل}}",
+      "garages": "{count, plural, one {ورشة واحدة مختارة} two {ورشتان مختارتان} few {# ورش مختارة} many {# ورشة مختارة} other {# ورشة مختارة}}"
+    }
   },
   "GarageRequests": {
     "title": "الطلبات الواردة",
@@ -1171,5 +1189,17 @@
     "draftNotice": "مسودة بانتظار المراجعة القانونية: قد يتغيّر هذا النص قبل الإطلاق.",
     "frenchOnly": "إلى حين مراجعتها، هذه المسودة متاحة بالفرنسية فقط، وستتبعها الترجمات.",
     "privacyLink": "اطّلع أيضًا على سياسة الخصوصية"
+  },
+  "Combobox": {
+    "hint": "اكتب بضعة أحرف ثم اختر من القائمة (السهمان لأعلى ولأسفل ثم مفتاح الإدخال).",
+    "results": "{count, plural, zero {لا اقتراحات} one {اقتراح واحد} two {اقتراحان} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}",
+    "noMatch": "لا اقتراحات: تحقق من الإملاء.",
+    "listLabel": "اقتراحات: {field}"
+  },
+  "Sources": {
+    "title": "مصادر البيانات",
+    "intro": "تأتي معلومات السيارات (العلامات والطرازات والإصدارات) من بيانات مفتوحة:",
+    "sourceLicense": "الترخيص: {license}",
+    "sourceUpdated": "الترخيص: {license} — تحديث البيانات: {date}"
   }
 }

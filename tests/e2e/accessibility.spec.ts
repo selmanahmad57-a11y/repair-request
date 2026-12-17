@@ -31,7 +31,7 @@ interface Fixture {
   receivedId: string;
   garageId: number;
   admin: Awaited<ReturnType<typeof adminFixture>>;
-  /** Clio IV diesel choisie (page du véhicule avec récapitulatif, plaque et « Modifier le véhicule »). */
+  /** Clio IV diesel choisie (page du véhicule avec récapitulatif, plaque et « Changer de véhicule »). */
   vehicle: string;
 }
 let data: Fixture;
@@ -78,9 +78,10 @@ const GROUPS: Record<string, () => string[]> = {
     "/vehicle",
     `/vehicle?${new URLSearchParams({ q: "clio 4 diesel" })}`,
     `/vehicle?${data.vehicle}`,
-    // Cylindrée hors bornes : « Modifier le véhicule » ouvert, erreur affichée.
+    // Cylindrée hors bornes : « Changer de véhicule » ouvert, erreur affichée.
     `/vehicle?${data.vehicle}&displacementCc=1`,
     "/privacy",
+    "/sources",
     `/garages/${data.slug}`,
     "/garage/login",
     "/garage/signup",

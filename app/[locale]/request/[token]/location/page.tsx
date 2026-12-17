@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { journeySummary } from "@/lib/requests/journey-summary";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { saveLocationAction } from "@/app/[locale]/request/journey-actions";
@@ -30,9 +32,10 @@ export default async function LocationPage({ params, searchParams }: PageProps<"
   const error = ERRORS.find((value) => value === rawError) ?? null;
   const t = await getTranslations("Journey");
 
+  const summary = await journeySummary(journey, "garages");
   return (
-    <div className="journey">
-      <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="location" />
+    <JourneyLayout summary={summary}>
+      <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="garages" />
       <h1>{t("location.title")}</h1>
       <p className="lead">{t("location.intro")}</p>
       {journey.state.hasLocation && (
@@ -67,6 +70,6 @@ export default async function LocationPage({ params, searchParams }: PageProps<"
       </form>
       <p>{t("location.or")}</p>
       <GeolocateButton token={token} action={saveLocationAction} />
-    </div>
+    </JourneyLayout>
   );
 }

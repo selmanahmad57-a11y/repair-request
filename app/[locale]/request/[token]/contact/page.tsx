@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JourneyLayout } from "@/components/request/JourneyLayout";
+import { journeySummary } from "@/lib/requests/journey-summary";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactForm } from "@/components/request/ContactForm";
@@ -33,11 +35,12 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/reque
     config.getSetting("request.availability_max_length"),
   ]);
   const t = await getTranslations("Journey");
-  const format = await getFormatter();
+
+  const summary = await journeySummary(journey, "contact");  const format = await getFormatter();
   const { request, issues, recipients } = journey;
 
   return (
-    <div className="journey">
+    <JourneyLayout summary={summary}>
       <StepHeader back={{ href: `/request/${token}`, label: t("back") }} step="contact" />
       <h1>{t("contact.title")}</h1>
       <p className="lead">{t("contact.intro")}</p>
@@ -54,6 +57,6 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/reque
       </section>
       <ContactForm token={token} limits={{ name: nameMax, availability: availabilityMax }} channels={contactChannels()} />
       <p className="field__hint">{t("contact.privacy")}</p>
-    </div>
+    </JourneyLayout>
   );
 }
