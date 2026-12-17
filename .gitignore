@@ -1,5 +1,7 @@
 node_modules/
 .next/
+# Serveur de développement des tests e2e (pnpm test:e2e:dev), séparé de celui du poste
+.next-e2e-dev/
 out/
 coverage/
 playwright-report/

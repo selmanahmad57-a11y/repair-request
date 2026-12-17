@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { hashPassword } from "../../lib/admin/password";
 import { base32Decode, generateTotpSecret, hotp, totpCode, totpStep } from "../../lib/admin/totp";
 import { readSeedData } from "../../scripts/seed/data";

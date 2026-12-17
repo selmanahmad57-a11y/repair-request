@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { seedGarage, signInGarage } from "./fixtures";
 import { garageRun } from "./garage-support";
 import { sha256, sql, useOwnIp } from "./support";

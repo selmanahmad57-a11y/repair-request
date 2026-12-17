@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { fillRateLimit } from "./fixtures";
 import { REQUEST_URL, sha256, sql, trackRequests, useOwnIp, WCAG } from "./support";
 

@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { garageRun, inbox } from "./garage-support";
 import { seedGarage, seedSentRequest } from "./fixtures";
 import { readyGarage } from "./journey-support";

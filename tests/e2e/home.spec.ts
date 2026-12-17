@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { locales } from "../../i18n/locales.generated";
 import { readSeedData } from "../../scripts/seed/data";
 

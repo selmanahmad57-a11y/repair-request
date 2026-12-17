@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { parisSlot, sealPlateForTest, seedGarage, seedQuote, seedSentRequest } from "./fixtures";
 import { garageRun } from "./garage-support";
 import { sha256, sql, trackRequests } from "./support";

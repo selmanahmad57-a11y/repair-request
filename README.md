@@ -21,7 +21,8 @@ pnpm dev                     # http://localhost:3000
 
 ```sh
 pnpm check       # lint, typecheck, test, i18n:check, hardcode:check, db:check, build
-pnpm test:e2e    # parcours Playwright (nécessite une base Neon migrée et seedée)
+pnpm test:e2e      # parcours Playwright (nécessite une base Neon migrée et seedée)
+pnpm test:e2e:dev  # parcours complet de la demande sur le serveur de développement (pnpm dev)
 ```
 
 Navigateur des tests e2e : par défaut, celui de Playwright (`pnpm exec playwright install chromium`). Si Playwright n'en fournit
@@ -32,7 +33,9 @@ Tests e2e en local, comme en CI et **quelle que soit la configuration de `.env.l
 - données de départ préparées en base par des fixtures ([tests/e2e/fixtures.ts](tests/e2e/fixtures.ts) : garage au profil complet ou vide, à vérifier, sessions garage et administrateur, demande envoyée, devis, limite par IP) ; l'inscription, le profil, la demande et le devis à l'écran ne sont parcourus que par les tests qui les vérifient. Délais par défaut de Playwright, sans `test.slow()` : un test trop long est découpé ;
 - registre des entreprises et géocodage factices (`tests/e2e/mocks`), e-mails, SMS et WhatsApp écrits par l'adaptateur console, IA factice, stockage en mémoire. Ces valeurs sont imposées par [playwright.config.ts](playwright.config.ts) au serveur lancé et aux tests. Seules la base (`DATABASE_URL`, branche Neon dev) et les clés de `.env.local` sont utilisées ;
 - Playwright compile l'application, puis la lance sur un port dédié (`E2E_PORT`, 3100 par défaut). Il ne réutilise jamais le serveur de développement du port 3000 ;
-- avec `PLAYWRIGHT_BASE_URL`, Playwright teste un serveur déjà lancé. Il faut alors l'avoir démarré soi-même avec ces mêmes variables.
+- avec `PLAYWRIGHT_BASE_URL`, Playwright teste un serveur déjà lancé. Il faut alors l'avoir démarré soi-même avec ces mêmes variables ;
+- **erreurs de console** : chaque test importe `test` depuis [tests/e2e/test.ts](tests/e2e/test.ts) (règle ESLint). Il échoue dès qu'une page affiche une erreur dans la console du navigateur (violations de CSP comprises) ou lève une exception, dans tous les onglets du test. Une erreur voulue par un test se déclare avec `consoleErrors.allow(/motif/)` ;
+- **serveur de développement** : `pnpm test:e2e:dev` parcourt la demande de bout en bout ([tests/e2e/full-journey.spec.ts](tests/e2e/full-journey.spec.ts)) sur `pnpm dev` (port 3200, dossier `.next-e2e-dev`), à côté du serveur de développement du poste. La CI le lance avant la suite complète.
 
 | Commande | Rôle |
 |---|---|
@@ -264,6 +267,7 @@ Audits S18 : [docs/audit-accessibilite.md](docs/audit-accessibilite.md) (WCAG 2.
 ## Sécurité (§9)
 
 - En-têtes : [lib/security/headers.ts](lib/security/headers.ts). La CSP des pages, avec un nonce propre à chaque requête, est posée par [proxy.ts](proxy.ts) ; Next.js applique le nonce à ses scripts et styles, ce qui suppose des pages rendues à la demande (c'est le cas de toutes, sauf la 404 générique). Les en-têtes communs et la politique des API sont dans [next.config.ts](next.config.ts). Les routes de fichiers (photos, messages vocaux, justificatifs) posent leur propre politique (`sandbox`).
+- Serveur de développement seulement (`pnpm dev`, jamais `next start`) : `'unsafe-eval'` pour les scripts et `'unsafe-inline'` pour les styles. Next.js y injecte des balises `<style>` sans nonce (outils de développement, mise à jour à chaud du CSS) ; avec la politique de production, le navigateur les bloquait. Vérifié par `pnpm test:e2e:dev`.
 - Un script ou un style ajouté doit passer par Next.js (nonce automatique) : aucun attribut `style` ni script en ligne, aucune origine externe sans modifier la politique. Le test [tests/e2e/security.spec.ts](tests/e2e/security.spec.ts) échoue à la moindre violation.
 - Tâches planifiées : secret comparé en temps constant ([lib/jobs/secret.ts](lib/jobs/secret.ts)).
 

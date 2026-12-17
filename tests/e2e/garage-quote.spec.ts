@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Page } from "./test";
 import { garageRun, inbox } from "./garage-support";
 import { seedSentRequest } from "./fixtures";
 import { parisDay, readyGarage, sendRequest } from "./journey-support";

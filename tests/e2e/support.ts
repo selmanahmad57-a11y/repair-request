@@ -5,6 +5,9 @@ import { config as loadEnv } from "dotenv";
 
 loadEnv({ path: [".env.local"], quiet: true });
 
+/** Serveur testé : serveur de développement (pnpm test:e2e:dev), bien plus lent à la première visite de chaque page. */
+export const DEV_SERVER = process.env.E2E_DEV === "1";
+
 export const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 export const REQUEST_URL = /\/(?:fr|en|pt|ar)\/request\/([A-Za-z0-9_-]{43})$/;
 
@@ -41,7 +44,8 @@ export function trackRequests() {
     /** Jeton lu dans l'URL de la page de la demande ; son empreinte est retenue pour le nettoyage. */
     async tokenFrom(page: Page): Promise<string> {
       // Création de la demande (action serveur) : plus lente quand toute la suite tourne en parallèle.
-      await expect(page).toHaveURL(REQUEST_URL, { timeout: 15_000 });
+      // Serveur de développement : l'action et la page suivante sont compilées au premier appel.
+      await expect(page).toHaveURL(REQUEST_URL, { timeout: DEV_SERVER ? 120_000 : 15_000 });
       const token = REQUEST_URL.exec(new URL(page.url()).pathname)?.[1] ?? "";
       hashes.push(sha256(token));
       return token;
