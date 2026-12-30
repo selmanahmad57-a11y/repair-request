@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { addSynonymFromMissAction, type AddSynonymState } from "@/app/[locale]/admin/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 interface Props {
   /** Recherche sans résultat (texte normalisé). */
@@ -15,7 +16,7 @@ interface Props {
 /** Ajoute la recherche comme synonyme d'une entrée existante, dans la langue choisie. */
 export function AddSynonymForm({ miss, groups, languages, defaultLanguage }: Props) {
   const t = useTranslations("Admin.addMiss");
-  const [state, action, pending] = useActionState<AddSynonymState, FormData>(addSynonymFromMissAction, {});
+  const [state, action] = useActionState<AddSynonymState, FormData>(addSynonymFromMissAction, {});
   return (
     <form action={action} className="form admin-section">
       <input type="hidden" name="miss" value={miss} />
@@ -53,9 +54,9 @@ export function AddSynonymForm({ miss, groups, languages, defaultLanguage }: Pro
             ))}
           </select>
         </div>
-        <button type="submit" className="button" disabled={pending}>
+        <SubmitButton className="button">
           {t("synonymSubmit")}
-        </button>
+        </SubmitButton>
       </fieldset>
     </form>
   );

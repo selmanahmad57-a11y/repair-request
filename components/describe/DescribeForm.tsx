@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { describeIssueAction, type DescribeState } from "@/app/[locale]/request/actions";
 import { PhotoPicker } from "./PhotoPicker";
 import { VoiceRecorder } from "./VoiceRecorder";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export interface DescribeLimits {
   minLength: number;
@@ -71,9 +72,9 @@ export function DescribeForm({ token, limits }: Props) {
           {t(`errors.${error}`, messageArgs)}
         </p>
       )}
-      <button type="submit" className="button" disabled={pending || preparing} data-testid="describe-submit">
-        {pending ? t("pending") : preparing ? t("photos.processing") : t("submit")}
-      </button>
+      <SubmitButton className="button" disabled={preparing} pendingLabel={t("pending")} data-testid="describe-submit">
+        {preparing ? t("photos.processing") : t("submit")}
+      </SubmitButton>
     </form>
   );
 }

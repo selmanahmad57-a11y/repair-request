@@ -7,6 +7,7 @@ import { GARAGE_KINDS, vehicleTypeLabelKey, type Certification, type GarageKind,
 import { hoursFieldName, intervalsOf, SLOTS, type OpeningInterval, type ProfileErrors, type Weekday } from "@/lib/garages/profile";
 import type { ProfileList } from "@/lib/garages/profile-options";
 import type { Energy } from "@/lib/vehicles/selection";
+import { SubmitButton } from "@/components/SubmitButton";
 
 interface Props {
   weekdays: { weekday: Weekday; name: string }[];
@@ -41,7 +42,7 @@ export function ProfileForm(props: Props) {
   const t = useTranslations("Garage.profile");
   const options = useTranslations("GarageOptions");
   const vehicle = useTranslations("Vehicle");
-  const [state, action, pending] = useActionState<ProfileState, FormData>(saveProfileAction, {});
+  const [state, action] = useActionState<ProfileState, FormData>(saveProfileAction, {});
   const submitted = state.values;
   const checkedIn = (name: ProfileList, initialValues: readonly (string | number)[]) =>
     new Set(submitted ? submitted.lists[name] : initialValues.map(String));
@@ -295,9 +296,9 @@ export function ProfileForm(props: Props) {
         )}
       </div>
 
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

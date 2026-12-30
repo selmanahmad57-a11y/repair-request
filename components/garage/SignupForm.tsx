@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { Link } from "@/i18n/navigation";
 import { signupAction, type SignupField, type SignupState } from "@/app/[locale]/garage/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 interface Props {
   siret: string;
@@ -16,7 +17,7 @@ interface Props {
 /** Étape 2 de l'inscription : nom affiché, e-mail, (adresse), conditions. Fonctionne aussi sans JavaScript. */
 export function SignupForm({ siret, defaultName, manualAddress, textMaxLength }: Props) {
   const t = useTranslations("Garage.details");
-  const [state, action, pending] = useActionState<SignupState, FormData>(signupAction, {});
+  const [state, action] = useActionState<SignupState, FormData>(signupAction, {});
   const errors = state.fieldErrors ?? {};
   const value = (name: string, fallback = "") => state.values?.[name] ?? fallback;
 
@@ -119,9 +120,9 @@ export function SignupForm({ siret, defaultName, manualAddress, textMaxLength }:
           </li>
         </ul>
       </div>
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

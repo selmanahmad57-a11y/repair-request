@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, type ReactNode } from "react";
 import { createRequestAction, type VehicleFormState } from "@/app/[locale]/vehicle/actions";
 import { vehicleTypeHintKey, vehicleTypeLabelKey, type VehicleType } from "@/lib/garages/capabilities";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** Identifiant du formulaire : les champs du véhicule placés ailleurs dans la page y sont rattachés (attribut form). */
 export const VEHICLE_FORM_ID = "vehicle-form";
@@ -27,7 +28,7 @@ interface Props {
 export function RequestForm({ vehicleChosen, children, plateExample, vehicleTypes }: Props) {
   const t = useTranslations("Vehicle");
   const options = useTranslations("GarageOptions");
-  const [state, action, pending] = useActionState<VehicleFormState, FormData>(createRequestAction, {});
+  const [state, action] = useActionState<VehicleFormState, FormData>(createRequestAction, {});
   const vehicleType = state.vehicleType ?? vehicleTypes[0];
   const plateError = state.error === "invalidPlate";
 
@@ -95,9 +96,9 @@ export function RequestForm({ vehicleChosen, children, plateExample, vehicleType
       )}
       {/* Seul bouton de la page : fixé en bas de l'écran sur mobile, à la fin du formulaire sur ordinateur. */}
       <div className="step-bar">
-        <button type="submit" className="button step-bar__submit" disabled={pending} aria-describedby="vehicle-next">
+        <SubmitButton className="button step-bar__submit" aria-describedby="vehicle-next">
           {t("createRequest")}
-        </button>
+        </SubmitButton>
         <p id="vehicle-next" className="step-bar__next">
           {t("nextStep")}
         </p>

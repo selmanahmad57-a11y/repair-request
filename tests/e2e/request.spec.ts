@@ -20,6 +20,34 @@ test.describe("F1 — plaque facultative et création de la demande", () => {
   // Nettoyage des demandes créées par les tests.
   test.afterAll(async () => requests.cleanup());
 
+  test("bouton d'envoi : état « en cours » et un seul envoi malgré un double clic (§9)", async ({ page }) => {
+    await chooseClio4Diesel(page);
+    // Les actions serveur sont des POST portant l'en-tête Next-Action : on les compte et on retarde la première,
+    // pour observer l'état « en cours » et tenter un second envoi pendant ce temps.
+    let actions = 0;
+    await page.route("**/fr/vehicle**", async (route) => {
+      const request = route.request();
+      if (request.method() === "POST" && request.headers()["next-action"]) {
+        actions += 1;
+        await new Promise((resolve) => setTimeout(resolve, 1500)); // hardcode-ok: délai d'observation du test
+      }
+      await route.continue();
+    });
+    const submit = page.locator('button[type="submit"][aria-describedby="vehicle-next"]');
+    await expect(submit).toHaveText("Continuer ma demande");
+    await submit.click();
+    await expect(submit).toHaveText("Envoi en cours…");
+    await expect(submit).toHaveAttribute("aria-busy", "true");
+    await expect(submit).toHaveAttribute("aria-disabled", "true");
+    // Le bouton garde le focus ; un second clic et la touche Entrée sont ignorés.
+    await expect(submit).toBeFocused();
+    // force : Playwright refuse de cliquer un bouton aria-disabled, un utilisateur le peut.
+    await submit.click({ force: true });
+    await submit.press("Enter");
+    await tokenFrom(page);
+    expect(actions).toBe(1);
+  });
+
   test("plaque invalide refusée, puis plaque valide chiffrée en base avec l'id de clé", async ({ page }) => {
     await chooseClio4Diesel(page);
     const plate = page.getByLabel("Plaque d'immatriculation (facultatif)");

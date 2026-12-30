@@ -13,6 +13,7 @@ import { canOpen } from "@/lib/requests/journey";
 import { issueLabel } from "@/lib/requests/journey-repository";
 import { candidatesFor, loadJourney } from "@/lib/requests/journey-service";
 import { isAcceptableToken } from "@/lib/requests/token";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]/garages">): Promise<Metadata> {
   const { locale } = await params;
@@ -115,9 +116,9 @@ export default async function GaragesPage({ params, searchParams }: PageProps<"/
             )}
           </fieldset>
           <div className="step-bar">
-            <button type="submit" className="button step-bar__submit" data-testid="garages-submit">
+            <SubmitButton className="button step-bar__submit" data-testid="garages-submit">
               {t("garages.submit")}
-            </button>
+            </SubmitButton>
           </div>
         </form>
       )}

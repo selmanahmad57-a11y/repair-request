@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "@/components/icons/Icon";
+import { PendingProbe, SubmitButton } from "@/components/SubmitButton";
 import { Link } from "@/i18n/navigation";
 import { entryIndex, selectedByTheme, type PickerEntry, type PickerTheme } from "@/lib/catalog/picker";
 import type { CatalogSearchResult, CatalogThemeMatch } from "@/lib/catalog/search";
@@ -68,6 +69,8 @@ export function IssuePicker(props: Props) {
   const [query, setQuery] = useState(props.initialQuery);
   const [outcome, setOutcome] = useState(props.initialOutcome);
   const [openTheme, setOpenTheme] = useState(props.initialTheme);
+  // Envoi du formulaire des pannes en cours (le bouton est hors du formulaire : PendingProbe le signale).
+  const [submitting, setSubmitting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const inflight = useRef<AbortController>(undefined);
   /** Élément à focaliser après le prochain rendu (titre du thème ouvert, tuile au retour). */
@@ -411,13 +414,14 @@ export function IssuePicker(props: Props) {
       {draft && (
         <>
           <form id={FORM_ID} action={props.action}>
+            <PendingProbe onChange={setSubmitting} />
             <input type="hidden" name="token" value={token} />
             {hydrated && [...selected].map((id) => <input key={id} type="hidden" name="issue" value={id} />)}
           </form>
           <div className="step-bar">
-            <button
-              type="submit"
+            <SubmitButton
               form={FORM_ID}
+              pending={submitting}
               className="button step-bar__submit"
               // Sans JavaScript, le bouton reste actif : le serveur répond « Cochez au moins une panne ».
               disabled={hydrated && selected.size === 0}
@@ -425,7 +429,7 @@ export function IssuePicker(props: Props) {
               data-testid="issues-submit"
             >
               {t("continue", { count: selected.size })}
-            </button>
+            </SubmitButton>
             <p id="issues-next" className="step-bar__next">
               {t("nextStep")}
             </p>

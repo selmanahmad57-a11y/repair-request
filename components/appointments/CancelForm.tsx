@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { CANCEL_REASONS_BY_PARTY, type Party } from "@/lib/appointments/appointment";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /**
  * F6 — annulation d'un rendez-vous avec un motif (liste propre à chaque partie). Formulaire sans JavaScript : l'erreur
@@ -38,9 +39,9 @@ export async function CancelForm({
           </p>
         )}
       </fieldset>
-      <button type="submit" className="button button--secondary" data-testid="cancel-submit">
+      <SubmitButton className="button button--secondary" data-testid="cancel-submit">
         {t("cancelSubmit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

@@ -276,6 +276,7 @@ Audits S18 : [docs/audit-accessibilite.md](docs/audit-accessibilite.md) (WCAG 2.
 - Serveur de développement seulement (`pnpm dev`, jamais `next start`) : `'unsafe-eval'` pour les scripts et `'unsafe-inline'` pour les styles. Next.js y injecte des balises `<style>` sans nonce (outils de développement, mise à jour à chaud du CSS) ; avec la politique de production, le navigateur les bloquait. Vérifié par `pnpm test:e2e:dev`.
 - Un script ou un style ajouté doit passer par Next.js (nonce automatique) : aucun attribut `style` ni script en ligne, aucune origine externe sans modifier la politique. Le test [tests/e2e/security.spec.ts](tests/e2e/security.spec.ts) échoue à la moindre violation.
 - Tâches planifiées : secret comparé en temps constant ([lib/jobs/secret.ts](lib/jobs/secret.ts)).
+- Formulaires : tout bouton d'envoi d'une action serveur passe par [components/SubmitButton.tsx](components/SubmitButton.tsx) (état « en cours », second envoi ignoré tant que le premier n'a pas abouti). Seuls les formulaires de recherche en GET n'en ont pas besoin.
 
 ## Mise en production : garde-fous
 

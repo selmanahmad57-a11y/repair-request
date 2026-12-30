@@ -13,6 +13,7 @@ import { timeDate, weekdayDate } from "@/lib/garages/format";
 import { intervalsOf, WEEKDAYS } from "@/lib/garages/profile";
 import { getPublicGarage } from "@/lib/garages/profile-repository";
 import { publicGarageUrl, qrCodeDataUrl } from "@/lib/garages/share";
+import { SubmitButton } from "@/components/SubmitButton";
 
 // hardcode-ok: identifiant du vocabulaire schema.org (espace de noms des données structurées, pas un service appelé)
 const SCHEMA_ORG = "https://schema.org";
@@ -106,9 +107,9 @@ export default async function GaragePublicPage({ params }: PageProps<"/[locale]/
       </p>
       <form action={requestQuoteFromGarageAction}>
         <input type="hidden" name="slug" value={garage.slug} />
-        <button type="submit" className="button" data-testid="request-quote">
+        <SubmitButton className="button" data-testid="request-quote">
           {t("requestQuote")}
-        </button>
+        </SubmitButton>
       </form>
 
       <section aria-labelledby="hours-title">

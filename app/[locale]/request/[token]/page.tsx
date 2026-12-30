@@ -19,6 +19,7 @@ import { CancelForm } from "@/components/appointments/CancelForm";
 import { cancelByCustomerAction, chooseQuoteAction } from "@/app/[locale]/request/appointment-actions";
 import { canCancel } from "@/lib/appointments/appointment";
 import { garageAddress, listAppointments } from "@/lib/appointments/repository";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]">): Promise<Metadata> {
   const { locale } = await params;
@@ -295,9 +296,9 @@ export default async function RequestPage({ params, searchParams }: PageProps<"/
                             )}
                           </div>
                         </fieldset>
-                        <button type="submit" className="button" data-testid="choose-submit">
+                        <SubmitButton className="button" data-testid="choose-submit">
                           {ta("choose")}
-                        </button>
+                        </SubmitButton>
                       </form>
                     )
                   )}

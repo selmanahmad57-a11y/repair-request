@@ -45,6 +45,9 @@ async function enterCode(page: Page, code: string) {
     page.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/admin/login/totp")),
     page.locator("form.form button[type=submit]").click(),
   ]);
+  // Envoi terminé côté interface : tant qu'il est « en cours », un nouvel envoi est ignoré (anti-double envoi).
+  // Après un code accepté, la page change : aucun bouton « en cours » ne doit rester.
+  await expect(page.locator('form button[aria-busy="true"]')).toHaveCount(0);
 }
 
 const sessionCookie = async (page: Page) => (await page.context().cookies()).find((c) => c.name === "admin_session")?.value;
