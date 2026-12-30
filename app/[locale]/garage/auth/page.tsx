@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { confirmLoginAction } from "@/app/[locale]/garage/actions";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /**
  * F8 — page du lien de connexion. Ouvrir le lien ne consomme pas le jeton (un antivirus de messagerie peut l'ouvrir) :
@@ -32,9 +33,9 @@ export default async function GarageAuthPage({ params, searchParams }: PageProps
       <p className="lead">{t("text")}</p>
       <form action={confirmLoginAction}>
         <input type="hidden" name="token" value={token} />
-        <button type="submit" className="button">
+        <SubmitButton className="button">
           {t("submit")}
-        </button>
+        </SubmitButton>
       </form>
     </>
   );

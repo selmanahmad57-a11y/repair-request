@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { lookupSiretAction, type LookupState } from "@/app/[locale]/garage/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** Étape 1 de l'inscription : SIRET. Fonctionne aussi sans JavaScript. */
 export function SiretForm({ defaultSiret }: { defaultSiret?: string }) {
   const t = useTranslations("Garage.signup");
-  const [state, action, pending] = useActionState<LookupState, FormData>(lookupSiretAction, {});
+  const [state, action] = useActionState<LookupState, FormData>(lookupSiretAction, {});
   return (
     <form action={action} className="form">
       <div className="field">
@@ -33,9 +34,9 @@ export function SiretForm({ defaultSiret }: { defaultSiret?: string }) {
           </p>
         )}
       </div>
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

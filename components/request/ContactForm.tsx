@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { Link } from "@/i18n/navigation";
 import { sendRequestAction, type ContactState } from "@/app/[locale]/request/journey-actions";
 import { emailRequired, type ContactField, type ContactOptions } from "@/lib/requests/journey";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type ErrorKey =
   | "errors.name.required"
@@ -29,7 +30,7 @@ export function ContactForm({
 }) {
   const t = useTranslations("Journey.contact");
   const emailOnly = emailRequired(channels);
-  const [state, action, pending] = useActionState<ContactState, FormData>(sendRequestAction, {});
+  const [state, action] = useActionState<ContactState, FormData>(sendRequestAction, {});
   const errors = state.errors ?? {};
   const value = (name: string) => state.values?.[name] ?? "";
   const describedBy = (field: ContactField, hint?: string) =>
@@ -110,9 +111,9 @@ export function ContactForm({
         </li>
       </ul>
       <div className="step-bar">
-        <button type="submit" className="button step-bar__submit" disabled={pending} data-testid="send-request">
+        <SubmitButton className="button step-bar__submit" data-testid="send-request">
           {t("submit")}
-        </button>
+        </SubmitButton>
       </div>
     </form>
   );

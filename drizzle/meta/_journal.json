@@ -169,6 +169,13 @@
       "when": 1797517572877,
       "tag": "0023_vehicle_categories_engine_bounds",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798588767348,
+      "tag": "0024_drop_plate_example_setting",
+      "breakpoints": true
     }
   ]
 }

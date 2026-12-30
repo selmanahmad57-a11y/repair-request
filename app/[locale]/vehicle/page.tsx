@@ -12,6 +12,7 @@ import { preferredGarage } from "@/lib/garages/preferred";
 import { resolveVehicleSelection } from "@/lib/vehicles/resolve";
 import { searchVehicles } from "@/lib/vehicles/search";
 import { engineFiguresOutOfRange, ENERGIES, parseVehicleSelection } from "@/lib/vehicles/selection";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/vehicle">): Promise<Metadata> {
   const { locale } = await params;
@@ -111,9 +112,9 @@ export default async function VehiclePage({ params, searchParams }: PageProps<"/
         <div className="notice" data-testid="preferred-garage-banner">
           <p>{t("preferredGarage", { name: preferred.name })}</p>
           <form action={forgetPreferredGarageAction}>
-            <button type="submit" className="button button--secondary">
+            <SubmitButton className="button button--secondary">
               {t("forgetPreferredGarage")}
-            </button>
+            </SubmitButton>
           </form>
         </div>
       )}

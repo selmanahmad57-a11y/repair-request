@@ -513,6 +513,7 @@ Aucune donnée Google Maps / Places n'est stockée.
 - Objectif WCAG 2.1 niveau AA (RGAA en France).
 - Contrôle automatisé de chaque page dans chaque langue (axe, 320 px sans défilement horizontal, focus visible), rejoué en CI ; rapport : `docs/audit-accessibilite.md`.
 - Gros boutons, contrastes suffisants, parcours en peu d'étapes, compatible lecteurs d'écran, saisie vocale.
+- Boutons d'envoi : pendant l'envoi, état « en cours » visible et annoncé (« Envoi en cours… », `aria-busy`) ; un second clic ou une seconde validation est ignoré tant que la réponse n'est pas arrivée (anti-double envoi). Le bouton garde le focus. Côté serveur, les envois restent idempotents (une demande déjà envoyée ne l'est pas deux fois).
 
 **Performance**
 - Pages principales utilisables sur mobile 4G ; suggestions de recherche en moins de 300 ms côté serveur.

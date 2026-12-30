@@ -7,6 +7,7 @@ import { REJECTION_REASONS } from "@/lib/admin/rejection";
 import { requireAdmin } from "@/lib/admin/session";
 import { listProofs } from "@/lib/garages/proof";
 import { reviewGarageAction } from "../actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** F9 — vérification d'un garage : données du registre, motifs, justificatifs ; validation, refus, demande de justificatif. */
 export default async function AdminGaragePage({ params, searchParams }: PageProps<"/[locale]/admin/garages/[id]">) {
@@ -79,16 +80,16 @@ export default async function AdminGaragePage({ params, searchParams }: PageProp
             <form action={reviewGarageAction}>
               <input type="hidden" name="garageId" value={garage.id} />
               <input type="hidden" name="decision" value="validate" />
-              <button type="submit" className="button" data-testid="validate-garage">
+              <SubmitButton className="button" data-testid="validate-garage">
                 {t("validate")}
-              </button>
+              </SubmitButton>
             </form>
             <form action={reviewGarageAction}>
               <input type="hidden" name="garageId" value={garage.id} />
               <input type="hidden" name="decision" value="proof" />
-              <button type="submit" className="button button--secondary" data-testid="request-proof">
+              <SubmitButton className="button button--secondary" data-testid="request-proof">
                 {garage.proofRequestedAt ? t("requestProofAgain") : t("requestProof")}
-              </button>
+              </SubmitButton>
             </form>
           </div>
           <form action={reviewGarageAction} className="form" noValidate data-testid="reject-form">
@@ -110,9 +111,9 @@ export default async function AdminGaragePage({ params, searchParams }: PageProp
                 </p>
               )}
             </fieldset>
-            <button type="submit" className="button button--secondary" data-testid="reject-garage">
+            <SubmitButton className="button button--secondary" data-testid="reject-garage">
               {t("reject")}
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}

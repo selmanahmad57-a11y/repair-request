@@ -20,6 +20,7 @@ import { countDescriptionAnalyses, latestDescriptionAnalysis, listAnalysisMedia 
 import { safetyTopics } from "@/lib/safety/alerts";
 import { getRequestSummaryByToken } from "@/lib/requests/repository";
 import { isAcceptableToken } from "@/lib/requests/token";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]/describe">): Promise<Metadata> {
   const { locale } = await params;
@@ -122,9 +123,9 @@ export default async function DescribePage({ params, searchParams }: PageProps<"
                   ))}
                 </div>
               </fieldset>
-              <button type="submit" className="button" data-testid="confirm-proposals">
+              <SubmitButton className="button" data-testid="confirm-proposals">
                 {t("result.confirm")}
-              </button>
+              </SubmitButton>
               {(confirmedNow || confirmed) && (
                 <p className="notice" role="status" data-testid="proposals-confirmed">
                   {t("result.confirmed")}

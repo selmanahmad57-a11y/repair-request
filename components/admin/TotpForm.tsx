@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { totpAction, type TotpState } from "@/app/[locale]/admin/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** Saisie du code de l'application d'authentification. Fonctionne aussi sans JavaScript (action serveur). */
 export function TotpForm({ digits, seconds }: { digits: number; seconds: number }) {
   const t = useTranslations("Admin.totp");
-  const [state, action, pending] = useActionState<TotpState, FormData>(totpAction, {});
+  const [state, action] = useActionState<TotpState, FormData>(totpAction, {});
   return (
     <form action={action} className="form">
       {state.error && (
@@ -33,9 +34,9 @@ export function TotpForm({ digits, seconds }: { digits: number; seconds: number 
           aria-describedby={state.error ? "code-hint totp-error" : "code-hint"}
         />
       </div>
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

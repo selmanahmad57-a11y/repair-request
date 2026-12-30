@@ -3,11 +3,12 @@
 import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { requestLoginLinkAction, type LoginLinkState } from "@/app/[locale]/garage/actions";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** Demande d'un lien de connexion par e-mail. Fonctionne aussi sans JavaScript. */
 export function LoginLinkForm() {
   const t = useTranslations("Garage.login");
-  const [state, action, pending] = useActionState<LoginLinkState, FormData>(requestLoginLinkAction, {});
+  const [state, action] = useActionState<LoginLinkState, FormData>(requestLoginLinkAction, {});
   return (
     <form action={action} className="form">
       <div className="field">
@@ -29,9 +30,9 @@ export function LoginLinkForm() {
           </p>
         )}
       </div>
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

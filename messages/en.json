@@ -1201,5 +1201,8 @@
     "intro": "Vehicle information (makes, models, versions) comes from open data:",
     "sourceLicense": "Licence: {license}",
     "sourceUpdated": "Licence: {license} — data updated: {date}"
+  },
+  "Form": {
+    "pending": "Sending…"
   }
 }

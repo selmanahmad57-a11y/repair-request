@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { saveEntryAction, type EntryFormState } from "@/app/[locale]/admin/actions";
 import type { EntryType } from "@/lib/catalog/admin-input";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export interface EntryFormLanguage {
   code: string;
@@ -44,7 +45,7 @@ const SYNONYM_ROWS = 4;
 /** F9 — création ou modification d'une entrée du catalogue. Fonctionne aussi sans JavaScript. */
 export function EntryForm(props: EntryFormProps) {
   const t = useTranslations("Admin.entry");
-  const [state, action, pending] = useActionState<EntryFormState, FormData>(saveEntryAction, {});
+  const [state, action] = useActionState<EntryFormState, FormData>(saveEntryAction, {});
   const { defaults } = props;
   const values = state.values;
   const errors = state.errors ?? {};
@@ -238,9 +239,9 @@ export function EntryForm(props: EntryFormProps) {
         </fieldset>
       )}
 
-      <button type="submit" className="button" disabled={pending}>
+      <SubmitButton className="button">
         {t("save")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

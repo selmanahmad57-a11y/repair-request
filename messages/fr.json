@@ -1201,5 +1201,8 @@
     "intro": "Les informations sur les véhicules (marques, modèles, versions) proviennent de données ouvertes :",
     "sourceLicense": "Licence : {license}",
     "sourceUpdated": "Licence : {license} — mise à jour des données : {date}"
+  },
+  "Form": {
+    "pending": "Envoi en cours…"
   }
 }

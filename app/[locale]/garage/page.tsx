@@ -12,6 +12,7 @@ import { missingProfileParts } from "@/lib/garages/completeness";
 import { getGarageProfile } from "@/lib/garages/profile-repository";
 import { getGarage } from "@/lib/garages/repository";
 import { publicGarageUrl, qrCodeDataUrl } from "@/lib/garages/share";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** F8 — espace garage : profil à compléter (ce qui manque), statut, profil, localisation de l'adresse, page publique (lien et QR code). */
 export default async function GarageDashboardPage({ params, searchParams }: PageProps<"/[locale]/garage">) {
@@ -87,9 +88,9 @@ export default async function GarageDashboardPage({ params, searchParams }: Page
                 </p>
                 <input id="proof" name="proof" type="file" accept="application/pdf,image/jpeg,image/png" aria-describedby="proof-hint" />
               </div>
-              <button type="submit" className="button" data-testid="proof-submit">
+              <SubmitButton className="button" data-testid="proof-submit">
                 {tp("submit")}
-              </button>
+              </SubmitButton>
             </form>
           </div>
         )}
@@ -135,15 +136,15 @@ export default async function GarageDashboardPage({ params, searchParams }: Page
       <section aria-labelledby="sessions-title" className="garage-sessions">
         <h2 id="sessions-title">{t("dashboard.sessionsTitle")}</h2>
         <form action={logoutGarageAction}>
-          <button type="submit" className="button button--secondary">
+          <SubmitButton className="button button--secondary">
             {t("dashboard.logout")}
-          </button>
+          </SubmitButton>
         </form>
         <p id="logout-everywhere-hint">{t("dashboard.logoutEverywhereHint")}</p>
         <form action={logoutEverywhereGarageAction}>
-          <button type="submit" className="button button--secondary" aria-describedby="logout-everywhere-hint">
+          <SubmitButton className="button button--secondary" aria-describedby="logout-everywhere-hint">
             {t("dashboard.logoutEverywhere")}
-          </button>
+          </SubmitButton>
         </form>
       </section>
     </>

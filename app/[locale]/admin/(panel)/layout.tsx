@@ -3,6 +3,7 @@ import { logoutAction } from "@/app/[locale]/admin/actions";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/locales.generated";
 import { requireAdmin } from "@/lib/admin/session";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** Pages de l'administration réservées à un compte administrateur (chaque page et chaque action le vérifient aussi). */
 export default async function AdminPanelLayout({
@@ -35,9 +36,9 @@ export default async function AdminPanelLayout({
         </ul>
         <form action={logoutAction} className="admin-nav__account">
           <span>{t("signedInAs", { email: admin.email })}</span>
-          <button type="submit" className="button button--secondary">
+          <SubmitButton className="button button--secondary">
             {t("nav.logout")}
-          </button>
+          </SubmitButton>
         </form>
       </nav>
       {children}

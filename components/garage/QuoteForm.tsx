@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState } from "react";
 import { quoteAction, type QuoteState } from "@/app/[locale]/garage/requests/quote-actions";
 import { PARTS_AVAILABILITY } from "@/lib/quotes/quote";
+import { SubmitButton } from "@/components/SubmitButton";
 
 type ErrorKey =
   | "errors.price.required"
@@ -40,7 +41,7 @@ export type QuoteFormLimits = {
 /** F5 — devis du garage (fonctionne sans JavaScript ; la saisie est réaffichée après une erreur). */
 export function QuoteForm({ requestId, currency, limits }: { requestId: string; currency: string; limits: QuoteFormLimits }) {
   const t = useTranslations("GarageQuote");
-  const [state, action, pending] = useActionState<QuoteState, FormData>(quoteAction, {});
+  const [state, action] = useActionState<QuoteState, FormData>(quoteAction, {});
   const errors = state.errors ?? {};
   const value = (name: string) => state.values?.[name] ?? "";
   const message = (key: string) => t(key as ErrorKey, { ...limits, currency });
@@ -192,9 +193,9 @@ export function QuoteForm({ requestId, currency, limits }: { requestId: string; 
         )}
       </div>
 
-      <button type="submit" className="button" disabled={pending} data-testid="quote-submit">
+      <SubmitButton className="button" data-testid="quote-submit">
         {t("submit")}
-      </button>
+      </SubmitButton>
     </form>
   );
 }

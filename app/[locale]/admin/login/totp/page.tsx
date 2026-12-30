@@ -7,6 +7,7 @@ import { enrollmentSecret } from "@/lib/admin/second-factor";
 import { currentAdmin, pendingAdmin } from "@/lib/admin/session";
 import { base32Encode, otpauthUri, TOTP_DIGITS, TOTP_PERIOD_SECONDS } from "@/lib/admin/totp";
 import { qrCodeDataUrl } from "@/lib/garages/share";
+import { SubmitButton } from "@/components/SubmitButton";
 
 // hardcode-ok: groupes de 4 caractères pour recopier la clé à la main (présentation)
 const KEY_GROUP = /.{1,4}/g;
@@ -57,9 +58,9 @@ export default async function AdminTotpPage({ params }: PageProps<"/[locale]/adm
       )}
       <TotpForm digits={TOTP_DIGITS} seconds={TOTP_PERIOD_SECONDS} />
       <form action={logoutAction}>
-        <button type="submit" className="button button--secondary">
+        <SubmitButton className="button button--secondary">
           {t("cancel")}
-        </button>
+        </SubmitButton>
       </form>
     </>
   );

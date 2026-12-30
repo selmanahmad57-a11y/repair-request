@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/locales.generated";
 import { requireAdmin } from "@/lib/admin/session";
 import { listOpenMisses } from "@/lib/catalog/admin-repository";
 import { getConfig } from "@/lib/config";
+import { SubmitButton } from "@/components/SubmitButton";
 
 /** F9 — recherches sans résultat à traiter : ajouter au catalogue (synonyme ou nouvelle entrée) ou ignorer. */
 export default async function AdminMissesPage({ params, searchParams }: PageProps<"/[locale]/admin/misses">) {
@@ -59,13 +60,10 @@ export default async function AdminMissesPage({ params, searchParams }: PageProp
                       </Link>
                       <form action={ignoreMissAction}>
                         <input type="hidden" name="miss" value={miss.normalizedQuery} />
-                        <button
-                          type="submit"
-                          className="button button--secondary"
-                          aria-label={t("ignoreLabel", { query: miss.example })}
-                        >
+                        <SubmitButton className="button button--secondary"
+                          aria-label={t("ignoreLabel", { query: miss.example })}>
                           {t("ignore")}
-                        </button>
+                        </SubmitButton>
                       </form>
                     </div>
                   </td>

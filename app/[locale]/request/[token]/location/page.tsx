@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/locales.generated";
 import { canOpen } from "@/lib/requests/journey";
 import { loadJourney } from "@/lib/requests/journey-service";
 import { isAcceptableToken } from "@/lib/requests/token";
+import { SubmitButton } from "@/components/SubmitButton";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/request/[token]/location">): Promise<Metadata> {
   const { locale } = await params;
@@ -64,9 +65,9 @@ export default async function LocationPage({ params, searchParams }: PageProps<"
             </p>
           )}
         </div>
-        <button type="submit" className="button step-bar__submit">
+        <SubmitButton className="button step-bar__submit">
           {t("location.submit")}
-        </button>
+        </SubmitButton>
       </form>
       <p>{t("location.or")}</p>
       <GeolocateButton token={token} action={saveLocationAction} />
